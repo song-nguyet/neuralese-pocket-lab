@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "If you use Neuralese Pocket Lab in your research, please cite this work."
+title: "Neuralese Pocket Lab: Offline Android APK for 3D Post-Language AI Observatory, LLVM WASM SIMD128 Kernels, and Local Ollama Auditing"
+version: 1.0.0
+date-released: 2026-12-15
+license: MIT
+url: "https://github.com/song-nguyet/neuralese-pocket-lab"
+repository-code: "https://github.com/song-nguyet/neuralese-pocket-lab"
+authors:
+  - alias: "song-nguyet"
+    name: "Song Nguyet Research Collective"
