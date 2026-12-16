@@ -61,13 +61,19 @@
 
   <div class="card">
     <h2>
-      <span>⚡ 5× LLVM WASM SIMD128 + EDGE SPLIT PRIVACY + GIAO THỨC NHỊ PHÂN NTP/2</span>
+      <span>⚡ 5× LLVM WASM SIMD128 + NO-CLOUD LAN NTP/2 RELAY &amp; SSPJ PROXY v1</span>
       <div style="display:flex;gap:6px;flex-wrap:wrap;">
         <button class="btn green" onclick="runAudit()">🛡️ Audit 10 Tầng + 5 WASM</button>
-        <button class="btn cyan" onclick="simSplitNtp2()">🔒 Mô Phỏng Split Privacy &amp; NTP/2</button>
-        <button class="btn amber" onclick="probeProxy()">🧱 Quét Proxy :17890</button>
+        <button class="btn cyan" onclick="simSplitNtp2()">🔒 Split Privacy L26 &amp; NTP/2</button>
+        <button class="btn amber" onclick="probeProxy()">🧱 Health :17890</button>
+        <button class="btn green" onclick="runLanNtp2Relay()">📡 Gửi NTP/2 52B Qua LAN</button>
+        <button class="btn" onclick="viewProxyAuditLog()">📋 Nhật Ký SSPJ (/v1/audit-log)</button>
       </div>
     </h2>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+      <input id="lanProxyUrl" value="http://127.0.0.1:17890" style="flex:1;min-width:190px;background:#050914;border:1px solid #24365e;border-radius:7px;color:#eef4ff;padding:6px 9px;font-size:11.5px;" placeholder="http://192.168.43.1:17890" />
+      <input id="lanPromptText" value="Two phones no cloud 52-byte NTP/2 latent thought relay" style="flex:2;min-width:220px;background:#050914;border:1px solid #24365e;border-radius:7px;color:#eef4ff;padding:6px 9px;font-size:11.5px;" placeholder="Thought payload..." />
+    </div>
     <pre id="auditOut"></pre>
   </div>
 
@@ -161,12 +167,57 @@ function simSplitNtp2() {
 • Cryptographic Header : Magic="NTP2" | Flags=0x1F | 10L-Mask=0x03FF | CHSH=1.4142 | ntp1-zk://bcaeeea9d03949e5`;
 }
 
+function getProxyBase() {
+  const el = document.getElementById('lanProxyUrl');
+  return ((el && el.value) ? el.value : 'http://127.0.0.1:17890').replace(/\/+$/, '');
+}
+
 function probeProxy() {
-  fetch('http://127.0.0.1:17890/health').then(r => r.text()).then(t => {
-    document.getElementById('auditOut').textContent = "Local Neuralese-SDK v3.0 Firewall Proxy Connected (127.0.0.1:17890):\n" + t;
+  const base = getProxyBase();
+  fetch(base + '/health').then(r => r.text()).then(t => {
+    document.getElementById('auditOut').textContent = `SSPJ Firewall Proxy v1 Connected (${base}/health):\n` + t;
   }).catch(() => {
-    document.getElementById('auditOut').textContent = "Proxy 127.0.0.1:17890 chưa chạy. Khởi động bằng lệnh: ~/.local/bin/neuralese-cli serve-proxy 127.0.0.1:17890";
+    document.getElementById('auditOut').textContent = `Proxy ${base} chưa chạy. Khởi động trên Máy A: neuralese-cli serve-proxy 0.0.0.0:17890`;
   });
+}
+
+async function runLanNtp2Relay() {
+  const base = getProxyBase();
+  const txt = (document.getElementById('lanPromptText') || {}).value || 'No-cloud LAN latent thought';
+  const t0 = performance.now();
+  try {
+    const r = await fetch(base + '/v2/ntp2-relay', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text: txt })
+    });
+    const js = await r.json();
+    const dt = (performance.now() - t0).toFixed(2);
+    document.getElementById('auditOut').textContent =
+      `[NO-CLOUD LAN NTP/2 RELAY -> ${base} · ${dt} ms]\n` +
+      `Wire Bytes   : ${js.ntp2_wire_bytes}B NTP/2 vs ${js.raw_f32_bytes}B Raw Float32 (${js.vs_raw_reduction_x}x) | Text UTF-8: ${js.text_utf8_bytes}B\n` +
+      `Attestation  : 10-Layer Mask=${js.certified_10layer_mask} | Verified=${js.relay_ok}\n` +
+      `52B Hex Frame: ${js.frame_hex}\n` +
+      `MERA Bulk IR : [${(js.bulk_ir_state || []).join(', ')}]`;
+  } catch (_) {
+    document.getElementById('auditOut').textContent =
+      `Không kết nối được ${base}/v2/ntp2-relay.\nChạy trên Máy A (Termux/Laptop): ~/.local/bin/neuralese-cli serve-proxy 0.0.0.0:17890`;
+  }
+}
+
+async function viewProxyAuditLog() {
+  const base = getProxyBase();
+  try {
+    const r = await fetch(base + '/v1/audit-log');
+    const js = await r.json();
+    document.getElementById('auditOut').textContent =
+      `[SSPJ FIREWALL PROXY v1 AUDIT LOG — ${base}/v1/audit-log]\n` +
+      `Requests: ${js.total_requests} | Packed: ${js.ntp2_packed} | Verified: ${js.ntp2_verified} | Tamper Rejected: ${js.ntp2_rejected} | Ollama Sanitized: ${js.ollama_requests_intercepted} | Saved: ${js.wire_bytes_saved}B\n` +
+      JSON.stringify((js.recent_events || []).slice(-4), null, 2);
+  } catch (_) {
+    document.getElementById('auditOut').textContent =
+      `Chưa đọc được ${base}/v1/audit-log. Hãy bật neuralese-cli serve-proxy 0.0.0.0:17890.`;
+  }
 }
 
 function probeOllama() {
