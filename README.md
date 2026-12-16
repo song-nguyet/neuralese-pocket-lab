@@ -1,5 +1,7 @@
 # NEURALESE POCKET LAB v4.0 — Offline Android APK (Universal Cognitive Bus + Split Privacy + NTP/2 + 5 WASM SIMD128)
 
+> **📋 Evidence status (Baseline 2026):** claim IDs, seeds, artifacts and limits live in the [claims ledger](https://github.com/song-nguyet/song-nguyet.github.io/blob/main/CLAIMS.md); rerun instructions in [REPRO.md](https://github.com/song-nguyet/song-nguyet.github.io/blob/main/REPRO.md). **External independent reproductions: 0** (2026-12-16). This repository is a **demo** for **C13**, not a hardened or independently audited app.
+
 <p align="center">
   <a href="https://github.com/song-nguyet/neuralese-pocket-lab/actions"><img src="https://img.shields.io/github/actions/workflow/status/song-nguyet/neuralese-pocket-lab/build_android_apk.yml?branch=main&label=Signed%20Android%20APK%20CI" alt="Android APK CI" /></a>
   <a href="https://github.com/song-nguyet/neuralese-pocket-lab/releases/download/v4.0.0/Neuralese_Pocket_Lab_v4.0.0.apk"><img src="https://img.shields.io/badge/Download%20Signed%20APK-Neuralese__Pocket__Lab__v4.0.0.apk-10b981" alt="Download APK" /></a>
