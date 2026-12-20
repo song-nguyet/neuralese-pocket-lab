@@ -10,7 +10,7 @@
 
 **Neuralese Pocket Lab (`vn.songnguyet.neuralesepocketlab`, `v4.0.0`)** packages the complete **13-Repository `@song-nguyet` Universal Holographic Cognitive Bus Ecosystem** into a lightweight, zero-tracking, 100% offline-ready signed Android APK:
 - **8-Mode 60 FPS Touch-Rotatable 3D Observatory** (adding **Universal Holographic Cognitive Bus 3-LLM → 4-Node MERA Bulk Core**).
-- **5 Embedded Offline LLVM `wasm32` SIMD128 Kernels + On-Device Split Neuralese Privacy & 52-Byte `NTP/2` Wire Frame Inspector**.
+- **5 Embedded Offline LLVM `wasm32` SIMD128 Kernels + On-Device Split Neuralese Privacy & Offline NTP Frame Inspector** (`v0.1` header / `v0.2` HMAC-SHA-256-128 / `v0.3` ChaCha20-Poly1305, pure JS with 9 built-in test vectors, no WebCrypto needed).
 
 ## Download & Install on Android
 Download **[`Neuralese_Pocket_Lab_v4.0.0.apk`](https://github.com/song-nguyet/neuralese-pocket-lab/releases/download/v4.0.0/Neuralese_Pocket_Lab_v4.0.0.apk)** from [Release `v4.0.0`](https://github.com/song-nguyet/neuralese-pocket-lab/releases/tag/v4.0.0).

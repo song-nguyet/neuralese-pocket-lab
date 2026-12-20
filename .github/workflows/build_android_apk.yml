@@ -16,6 +16,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Verify offline NTP inspector (9 crypto vectors + HTML wiring)
+        run: node tests/ntp_inspector.test.js
+
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
