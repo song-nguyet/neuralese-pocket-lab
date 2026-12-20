@@ -1,8 +1,8 @@
 {
-  "title": "Neuralese Pocket Lab v3.0.0: Offline Android 3D Decalogy Mathematical Observatory & 4x LLVM WASM SIMD128 Runtime",
+  "title": "Neuralese Pocket Lab v4.0.0: Offline Android 3D Observatory, 5x LLVM WASM SIMD128, NTP Frame Inspector v0.1-v0.3 & Split Privacy",
   "upload_type": "software",
   "license": "MIT",
-  "version": "3.0.0",
-  "publication_date": "2026-12-15",
+  "version": "4.0.0",
+  "publication_date": "2026-12-16",
   "creators": [{"name": "Song Nguyệt"}]
 }

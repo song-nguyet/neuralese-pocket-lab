@@ -3,6 +3,14 @@ name: Build Signed Android Release APK
 on:
   push:
     branches: [main]
+    paths:
+      - 'app/**'
+      - 'docs/**'
+      - 'tests/**'
+      - 'build.gradle'
+      - 'settings.gradle'
+      - 'gradle.properties'
+      - '.github/workflows/build_android_apk.yml'
   release:
     types: [published, edited]
   workflow_dispatch:
@@ -54,9 +62,10 @@ jobs:
           path: Neuralese_Pocket_Lab_v4.0.0.apk
 
       - name: Attach Signed APK to GitHub Release
+        if: github.event_name != 'push'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           TAG="${{ github.event.release.tag_name }}"
           if [ -z "$TAG" ]; then TAG="v4.0.0"; fi
-          gh release upload "$TAG" Neuralese_Pocket_Lab_v4.0.0.apk --clobber || true
+          gh release upload "$TAG" Neuralese_Pocket_Lab_v4.0.0.apk --clobber
