@@ -1,5 +1,7 @@
 # NEURALESE POCKET LAB v4.0 — Offline Android APK (Universal Cognitive Bus + Split Privacy + NTP/2 + 5 WASM SIMD128)
 
+> **Zenodo DOI:** [`10.5281/zenodo.25467768`](https://doi.org/10.5281/zenodo.25467768) (record version `4.0.0`; archived from the archive-only patch release `v4.0.1`).
+
 > **📋 Evidence status (Baseline 2026):** claim IDs, seeds, artifacts and limits live in the [claims ledger](https://github.com/song-nguyet/song-nguyet.github.io/blob/main/CLAIMS.md); rerun instructions in [REPRO.md](https://github.com/song-nguyet/song-nguyet.github.io/blob/main/REPRO.md). **External independent reproductions: 0.** Current release asset is the 2026-12-20 CI rebuild (`637,776` bytes, SHA-256 `e095aad4734accacbed80c1ecede66a6efed76ac4520aa3112d194f9c68eec01`): CI-built and archive-inspected, **not reinstalled on a physical device** (the 2026-12-16 build was installed and run). This repository is a **demo** for **C13**, not a hardened or independently audited app.
 
 <p align="center">
