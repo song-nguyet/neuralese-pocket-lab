@@ -79,17 +79,28 @@
 
   <div class="card">
     <h2>
-      <span>🔬 NTP FRAME INSPECTOR v0.1–v0.3 (PURE JS, OFFLINE)</span>
+      <span>🔬 NTP FRAME INSPECTOR v0.1–v0.4 (PURE JS, OFFLINE + X25519)</span>
       <div style="display:flex;gap:6px;flex-wrap:wrap;">
-        <button class="btn" onclick="ntpInspectorLoad(2)">Nạp vector v0.2</button>
-        <button class="btn" onclick="ntpInspectorLoad(3)">Nạp vector v0.3</button>
+        <button class="btn" onclick="ntpInspectorLoad(2)">Nạp v0.2</button>
+        <button class="btn" onclick="ntpInspectorLoad(3)">Nạp v0.3</button>
+        <button class="btn" onclick="ntpInspectorLoad(4)">Nạp v0.4 (X25519)</button>
         <button class="btn cyan" onclick="ntpInspectorDecode()">🔎 Verify / Decrypt</button>
         <button class="btn amber" onclick="ntpInspectorViaProxy()">🧱 Seal qua Rust proxy</button>
-        <button class="btn green" onclick="ntpInspectorSelfTest()">✅ Self-test 9 vectors</button>
+        <button class="btn green" onclick="ntpInspectorSelfTest()">✅ Self-test 15 vectors</button>
       </div>
     </h2>
-    <textarea id="ntpHex" rows="3" spellcheck="false" placeholder="Dán frame hex: 52 B (v0.1) hoặc 76 B (v0.2/v0.3)" style="width:100%;background:#050914;border:1px solid #24365e;border-radius:7px;color:#eef4ff;padding:6px 9px;font-size:11px;font-family:ui-monospace,Menlo,Consolas,monospace;resize:vertical;"></textarea>
-    <pre id="ntpOut">Inspector offline sẵn sàng: giải mã header v0.1, HMAC-SHA-256-128 (v0.2) và ChaCha20-Poly1305 (v0.3) bằng khóa test công khai.</pre>
+    <textarea id="ntpHex" rows="3" spellcheck="false" placeholder="Dán frame hex: 52 B (v0.1) hoặc 76 B (v0.2/v0.3/v0.4)" style="width:100%;background:#050914;border:1px solid #24365e;border-radius:7px;color:#eef4ff;padding:6px 9px;font-size:11px;font-family:ui-monospace,Menlo,Consolas,monospace;resize:vertical;"></textarea>
+    <pre id="ntpOut">Inspector offline sẵn sàng: giải mã v0.1, HMAC-SHA-256-128 (v0.2), ChaCha20-Poly1305 (v0.3) và X25519+directional AEAD (v0.4) bằng khóa test công khai.</pre>
+  </div>
+
+  <div class="card">
+    <h2>
+      <span>🔍 TUNED LENS 30 TẦNG — SMOLLM2-135M (DỮ LIỆU ĐO THẬT C20, KL 18.19 → 2.01 BIT)</span>
+      <span id="lensBadge" class="pill">L12</span>
+    </h2>
+    <p style="font-size:11px;color:#8fa5d4;margin-bottom:6px;">Nguồn: <code>t05b_multislot_tuned_lens_report.json</code> (prompt <i>"Spain is to Madrid, and Italy is to Rome, so France is to"</i>; 400 prompt huấn luyện / 112 vị trí đánh giá; tái lập độc lập bên ngoài: <b>0</b>).</p>
+    <input id="lensSlider" type="range" min="0" max="9" value="3" oninput="renderTunedLens(this.value)" style="width:100%;accent-color:#34d399;margin-bottom:6px;" />
+    <pre id="lensOut"></pre>
   </div>
 
   <div class="card">
@@ -107,6 +118,29 @@
 
 <script src="ntp_inspector.js"></script>
 <script>
+const TUNED_LENS_DATA = [
+  { l: 0,  rk: 16.82, tk: 5.15, ra: 0.9,  ta: 37.5, raw: "Âł (72.4%), the (14.4%), a (11.0%)",   tuned: "the (32.2%), Ċ (28.1%), a (3.6%)" },
+  { l: 4,  rk: 19.62, tk: 2.63, ra: 0.0,  ta: 47.3, raw: "' ' (50.6%), ',' (22.4%), the (12.0%)", tuned: "Rome (21.0%), Paris (15.3%), the (6.7%)" },
+  { l: 8,  rk: 21.98, tk: 2.41, ra: 0.9,  ta: 56.3, raw: "',' (58.3%), ' ' (24.4%), Âł (6.6%)",    tuned: "Rome (20.2%), Paris (12.8%), the (8.1%)" },
+  { l: 12, rk: 22.00, tk: 2.32, ra: 1.8,  ta: 40.2, raw: "'.' (57.5%), ' ' (17.3%), '-' (13.0%)", tuned: "Paris (14.6%), Rome (13.5%), London (7.0%)" },
+  { l: 16, rk: 21.57, tk: 1.75, ra: 1.8,  ta: 67.0, raw: "'.' (59.2%), '-' (28.0%), ',' (7.3%)",  tuned: "Paris (11.7%), London (8.4%), Rome (7.3%)" },
+  { l: 20, rk: 18.17, tk: 1.47, ra: 14.3, ta: 50.0, raw: "',' (44.8%), '.' (43.3%), Ċ (6.1%)",    tuned: "Paris (20.7%), Naples (7.6%), Rome (7.2%)" },
+  { l: 24, rk: 9.57,  tk: 0.58, ra: 51.8, ta: 62.5, raw: "the (37.1%), Ċ (21.0%), ' ' (11.8%)",   tuned: "Paris (16.5%), London (11.5%), Rome (6.3%)" },
+  { l: 27, rk: 4.41,  tk: 0.23, ra: 82.1, ta: 89.3, raw: "the (34.9%), her (13.0%), Ċ (6.6%)",   tuned: "Paris (29.6%), London (7.6%), the (5.4%)" },
+  { l: 28, rk: 2.32,  tk: 0.18, ra: 82.1, ta: 93.8, raw: "the (7.5%), her (4.5%), Gen (3.9%)",    tuned: "Paris (31.3%), London (8.3%), Berlin (5.0%)" },
+  { l: 29, rk: 0.00,  tk: 0.00, ra: 100,  ta: 100,  raw: "(tầng cuối — không chiếu lại)",          tuned: "Paris (24.6%), London (8.8%), Madrid (5.8%)" }
+];
+function renderTunedLens(idx) {
+  const r = TUNED_LENS_DATA[Number(idx)] || TUNED_LENS_DATA[3];
+  const b = document.getElementById('lensBadge'); if (b) b.textContent = 'L' + r.l;
+  const o = document.getElementById('lensOut');
+  if (o) o.textContent =
+    `Tầng L${String(r.l).padStart(2,'0')} | KL so với tầng cuối: Raw ${r.rk.toFixed(2)} b  →  Tuned ${r.tk.toFixed(2)} b\n` +
+    `Đồng thuận Top-1 với L29  : Raw ${r.ra.toFixed(1)}%  →  Tuned ${r.ta.toFixed(1)}%\n` +
+    `Raw Logit Lens Top-3      : ${r.raw}\n` +
+    `Tuned Lens (Ridge) Top-3  : ${r.tuned}`;
+}
+setTimeout(() => renderTunedLens(3), 0);
 // Inline Base64-encoded freestanding LLVM wasm32 SIMD128 kernels (100% offline inside Android APK!)
 const QFISHER_WASM_B64 = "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";
 const YMRG_WASM_B64 = "AGFzbQEAAAABEANgAABgA39/fwBgAn9/AXwDBAMAAQIEBQFwAQEBBQMBAAIGRgt/AUGAiAQLfwBBgAgLfwBBgAgLfwBBgAgLfwBBgIgEC38AQYAIC38AQYCIBAt/AEGAgAgLfwBBAAt/AEEBC38AQYCABAsHiAIPBm1lbW9yeQIAEV9fd2FzbV9jYWxsX2N0b3JzAAAVd2FzbV9yZ19kZWNpbWF0ZV9zdGVwAAEYd2FzbV9zbzNfZnJvYmVuaXVzX2lubmVyAAIZX19pbmRpcmVjdF9mdW5jdGlvbl90YWJsZQEADF9fZHNvX2hhbmRsZQMBCl9fZGF0YV9lbmQDAgtfX3N0YWNrX2xvdwMDDF9fc3RhY2tfaGlnaAMEDV9fZ2xvYmFsX2Jhc2UDBQtfX2hlYXBfYmFzZQMGCl9faGVhcF9lbmQDBw1fX21lbW9yeV9iYXNlAwgMX190YWJsZV9iYXNlAwkVX193YXNtX2ZpcnN0X3BhZ2VfZW5kAwoKvQIDAgALwQECBH8BfAJAIAJBAXUiA0EBSA0AIAAhBEF/IQUDQCABIAAgBUECaiIGIAJvQQN0aisDAEQAAAAAAAAIQKIgBCsDAEQAAAAAAAAIQKIgACACIAVqIAJvQQN0aisDAKCgIAAgBUEDaiACb0EDdGorAwCgRAAAAAAAAMA/oiIHRPp+arx0k/A/oiAHRHsUrkfheoQ/oiAHokQAAAAAAADwP6CjOQMAIARBEGohBCABQQhqIQEgBiEFIANBf2oiAw0ACwsLdQEBeyAAKwNAIAErA0CiIAD9AAAAIAH9AAAA/fIB/QwAAAAAAAAAAAAAAAAAAAAA/fABIAD9AAAQIAH9AAAQ/fIB/fABIAD9AAAgIAH9AAAg/fIB/fABIAD9AAAwIAH9AAAw/fIB/fABIgL9IQAgAv0hAaCgCwB6BG5hbWUAGBd5YW5nX21pbGxzX2tlcm5lbHMud2FzbQFFAwARX193YXNtX2NhbGxfY3RvcnMBFXdhc21fcmdfZGVjaW1hdGVfc3RlcAIYd2FzbV9zbzNfZnJvYmVuaXVzX2lubmVyBxIBAA9fX3N0YWNrX3BvaW50ZXIAJglwcm9kdWNlcnMBDHByb2Nlc3NlZC1ieQEFY2xhbmcGMjEuMS44AJ0BD3RhcmdldF9mZWF0dXJlcwkrC2J1bGstbWVtb3J5Kw9idWxrLW1lbW9yeS1vcHQrFmNhbGwtaW5kaXJlY3Qtb3ZlcmxvbmcrCm11bHRpdmFsdWUrD211dGFibGUtZ2xvYmFscysTbm9udHJhcHBpbmctZnB0b2ludCsPcmVmZXJlbmNlLXR5cGVzKwhzaWduLWV4dCsHc2ltZDEyOA==";

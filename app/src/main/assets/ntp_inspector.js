@@ -1,4 +1,4 @@
-// Neuralese Pocket Lab — offline NTP frame inspector (v0.1 header / v0.2 HMAC-SHA-256-128 / v0.3 ChaCha20-Poly1305)
+// Neuralese Pocket Lab — offline NTP frame inspector (v0.1 header / v0.2 HMAC-SHA-256-128 / v0.3 ChaCha20-Poly1305 / v0.4 X25519)
 // Pure JavaScript (no WebCrypto: file:///android_asset is not a secure context). Reference keys are PUBLIC test keys.
 (function () {
   "use strict";
@@ -120,7 +120,68 @@
   const IKM_V03 = enc("Neuralese-NTPv0.3-AEADKey-202612");
   const VEC_V02 = "4e545032031f0100400004000100000000000000b60c95c8695b2746d20009fbaebfe70eff033e37d90200008135983fd95dbbbe193cfe3bccccf93a28f7ab91ce3ef6b910c089c7558de2ac";
   const VEC_V03 = "4e545032041f0100400004000100000000000000b60c95c8695b2746e08bdbdb8aa15434ff033e37d902000051d34aae74101de7740e2ab8f62e52356fc3bf54cf1026f694cf410e8ee313a0";
+  const VEC_V04 = "4e545032051fa2c6400004000100000000000000b60c95c8695b27460fc779dd4b4c73c0ff033e37d9020000ab36203f9f1cec6c3f3287d56a5fc3989710b8b6339263278ffabeef6a58a32c";
   const basisId = () => new DataView(sha256(BASIS_DESC).buffer).getBigUint64(0, true);
+
+  // RFC 7748 X25519 (pure BigInt over p = 2^255 - 19; research/interop only)
+  const _P25519 = (1n << 255n) - 19n;
+  const _A24 = 121665n;
+  const _modP = (x) => ((x % _P25519) + _P25519) % _P25519;
+  function _powP(base, exp) {
+    let r = 1n, b = _modP(base), e = exp;
+    while (e > 0n) { if (e & 1n) r = (r * b) % _P25519; b = (b * b) % _P25519; e >>= 1n; }
+    return r;
+  }
+  function x25519(scalar, uCoord) {
+    const kb = new Uint8Array(scalar); kb[0] &= 248; kb[31] &= 127; kb[31] |= 64;
+    const k = leBig(kb);
+    const ub = new Uint8Array(uCoord); ub[31] &= 127;
+    const x1 = leBig(ub) % _P25519;
+    let x2 = 1n, z2 = 0n, x3 = x1, z3 = 1n, swap = 0n;
+    const cswap = (sw, a, b) => { const d = sw * (a - b); return [_modP(a - d), _modP(b + d)]; };
+    for (let t = 254n; t >= 0n; t--) {
+      const kt = (k >> t) & 1n; swap ^= kt;
+      [x2, x3] = cswap(swap, x2, x3); [z2, z3] = cswap(swap, z2, z3); swap = kt;
+      const a = _modP(x2 + z2), aa = (a * a) % _P25519, b = _modP(x2 - z2), bb = (b * b) % _P25519;
+      const e = _modP(aa - bb), c = _modP(x3 + z3), d = _modP(x3 - z3);
+      const da = (d * a) % _P25519, cb = (c * b) % _P25519;
+      x3 = _modP((da + cb) * (da + cb));
+      z3 = (x1 * _modP((da - cb) * (da - cb))) % _P25519;
+      x2 = (aa * bb) % _P25519;
+      z2 = (e * _modP(aa + _A24 * e)) % _P25519;
+    }
+    [x2, x3] = cswap(swap, x2, x3); [z2, z3] = cswap(swap, z2, z3);
+    let res = (x2 * _powP(z2, _P25519 - 2n)) % _P25519;
+    const out = new Uint8Array(32);
+    for (let i = 0; i < 32; i++) { out[i] = Number(res & 0xffn); res >>= 8n; }
+    return out;
+  }
+  const X25519_BASE = (() => { const b = new Uint8Array(32); b[0] = 9; return b; })();
+  function x25519Dh(priv, peerPub) {
+    const s = x25519(priv, peerPub);
+    if (ctEq(s, new Uint8Array(32))) throw new Error("X25519 rejected low-order peer public key (all-zero secret)");
+    return s;
+  }
+  function deriveRefV04() {
+    const aPriv = unhex("77076d0a7318a57d3c16c17251b26645df4c2f87ebc0992ab177fba51db92c2a");
+    const bPriv = unhex("5dab087e624a8a4b79e17f8b83800ee66f3bb1292618b6fd1c2f8b27ff88e0eb");
+    const cPub = x25519(aPriv, X25519_BASE), sPub = x25519(bPriv, X25519_BASE);
+    const dh = x25519Dh(bPriv, cPub);
+    const th = sha256(cat(enc("NTPv0.4-X25519-Handshake-v1"), le64(basisId()), cPub, sPub, new Uint8Array(32).fill(0x11), new Uint8Array(32).fill(0x22), new Uint8Array([1])));
+    const master = hkdfExtract(th, cat(dh, enc("NTPv0.4-Bench-PSK")));
+    const sidB = hkdfExpand(master, enc("NTPv0.4-SessionID"), 2);
+    const sid = sidB[0] | (sidB[1] << 8);
+    const ep0 = hkdfExpand(master, enc("NTPv0.4-Epoch-0"), 32);
+    return {
+      sid,
+      c2sKey: hkdfExpand(ep0, enc("NTPv0.4-AEAD-Key-C2S"), 32),
+      c2sIv: hkdfExpand(ep0, enc("NTPv0.4-AEAD-IV12-C2S"), 12),
+      s2cKey: hkdfExpand(ep0, enc("NTPv0.4-AEAD-Key-S2C"), 32),
+      s2cIv: hkdfExpand(ep0, enc("NTPv0.4-AEAD-IV12-S2C"), 12),
+    };
+  }
+  let _refV04Cache = null;
+  const getRefV04 = () => (_refV04Cache || (_refV04Cache = deriveRefV04()));
 
   class ReplayWindow {
     constructor() { this.hi = 0n; this.bm = 0n; this.init = false; }
@@ -138,9 +199,9 @@
       else this.bm |= 1n << (this.hi - seq);
     }
   }
-  const windows = { 3: new ReplayWindow(), 4: new ReplayWindow() };
+  const windows = { 3: new ReplayWindow(), 4: new ReplayWindow(), 5: new ReplayWindow() };
 
-  function decodeFrame(h, useWindow) {
+  function decodeFrame(h, useWindow, dir = "C2S") {
     const b = unhex(h);
     if (b.length < 4 || String.fromCharCode(...b.slice(0, 4)) !== MAGIC) throw new Error("bad magic (expected 'NTP2')");
     const v = b[4], dv = new DataView(b.buffer);
@@ -148,37 +209,55 @@
       if (b.length !== 52) throw new Error("v0.1 frame must be 52 bytes");
       return { version: "v0.1 (0x02)", bytes: 52, note: "64-bit keyed MAC (project-specific) — verify via proxy /v2/ntp2-verify-unpack", payload: [0, 1, 2, 3].map((i) => dv.getFloat32(28 + 4 * i, true)) };
     }
-    if (v !== 0x03 && v !== 0x04) throw new Error(`unsupported wire version 0x${v.toString(16)}`);
+    if (v !== 0x03 && v !== 0x04 && v !== 0x05) throw new Error(`unsupported wire version 0x${v.toString(16)}`);
     if (b.length !== 76) throw new Error(`frame length ${b.length} != 76`);
     const flags = b[5];
     if (flags & 0xe0) throw new Error("reserved flag bits set");
     if (!(flags & 0x04)) throw new Error("missing FLAG_MERA_16X");
-    const kid = dv.getUint16(6, true), seq = dv.getBigUint64(12, true), basis = dv.getBigUint64(20, true), witness = dv.getBigUint64(36, true);
-    if (kid !== 1) throw new Error(`unknown kid=${kid} (reference key is kid=1)`);
+    const idField = dv.getUint16(6, true), seqRaw = dv.getBigUint64(12, true), basis = dv.getBigUint64(20, true), witness = dv.getBigUint64(36, true);
     if (dv.getUint16(8, true) !== 64 || dv.getUint16(10, true) !== 4) throw new Error("dimension mismatch");
-    if (seq === 0n) throw new Error("seq_nonce=0 invalid");
     if (basis !== basisId()) throw new Error(`basis_id mismatch 0x${basis.toString(16)}`);
-    let payload, scheme;
-    if (v === 0x03) {
-      if (!ctEq(hmacSha256(KEY_V02, b.slice(0, 60)).slice(0, 16), b.slice(60, 76))) throw new Error("HMAC-SHA-256-128 authentication failed");
-      payload = b.slice(44, 60); scheme = "HMAC-SHA-256-128 (payload cleartext on wire)";
+    let payload, scheme, seqForWindow = seqRaw, extra = {};
+    if (v === 0x03 || v === 0x04) {
+      if (idField !== 1) throw new Error(`unknown kid=${idField} (reference key is kid=1)`);
+      if (seqRaw === 0n) throw new Error("seq_nonce=0 invalid");
+      if (v === 0x03) {
+        if (!ctEq(hmacSha256(KEY_V02, b.slice(0, 60)).slice(0, 16), b.slice(60, 76))) throw new Error("HMAC-SHA-256-128 authentication failed");
+        payload = b.slice(44, 60); scheme = "HMAC-SHA-256-128 (payload cleartext on wire)";
+      } else {
+        const salt = cat(new Uint8Array([idField & 255, idField >> 8]), le64(basis));
+        const prk = hkdfExtract(salt, IKM_V03);
+        const key = hkdfExpand(prk, enc("NTPv0.3-ChaCha20Poly1305-Key"), 32);
+        const iv = hkdfExpand(prk, enc("NTPv0.3-ChaCha20Poly1305-IV12"), 12);
+        const nonce = iv.slice(); const sb = le64(seqRaw);
+        for (let i = 0; i < 8; i++) nonce[4 + i] ^= sb[i];
+        payload = aeadOpen(key, nonce, b.slice(0, 44), b.slice(44, 60), b.slice(60, 76));
+        scheme = "ChaCha20-Poly1305 AEAD + HKDF-SHA-256 (payload decrypted)";
+      }
+      extra = { kid: idField, seq_nonce: seqRaw.toString() };
     } else {
-      const salt = cat(new Uint8Array([kid & 255, kid >> 8]), le64(basis));
-      const prk = hkdfExtract(salt, IKM_V03);
-      const key = hkdfExpand(prk, enc("NTPv0.3-ChaCha20Poly1305-Key"), 32);
-      const iv = hkdfExpand(prk, enc("NTPv0.3-ChaCha20Poly1305-IV12"), 12);
-      const nonce = iv.slice(); const sb = le64(seq);
+      const ref = getRefV04();
+      const epoch = Number(seqRaw >> 48n), seq = seqRaw & ((1n << 48n) - 1n);
+      if (idField !== ref.sid) throw new Error(`session_id mismatch: got ${idField}, expected ${ref.sid}`);
+      if (epoch !== 0) throw new Error(`epoch=${epoch} != active epoch 0`);
+      if (seq === 0n) throw new Error("seq=0 invalid");
+      const key = dir === "C2S" ? ref.c2sKey : ref.s2cKey;
+      const iv = dir === "C2S" ? ref.c2sIv : ref.s2cIv;
+      const nonce = iv.slice(); const sb = le64(seqRaw);
       for (let i = 0; i < 8; i++) nonce[4 + i] ^= sb[i];
       payload = aeadOpen(key, nonce, b.slice(0, 44), b.slice(44, 60), b.slice(60, 76));
-      scheme = "ChaCha20-Poly1305 AEAD + HKDF-SHA-256 (payload decrypted)";
+      seqForWindow = seq;
+      scheme = `X25519 + directional ChaCha20-Poly1305 (${dir}, epoch=${epoch})`;
+      extra = { session_id: idField, epoch, seq: seq.toString(), direction: dir };
     }
-    if (useWindow) windows[v].check(seq);
+    if (useWindow) windows[v].check(seqForWindow);
     if (witness & 0xffff00000000fc00n) throw new Error("reserved witness bits set");
     const pdv = new DataView(payload.buffer, payload.byteOffset, 16);
     const floats = [0, 1, 2, 3].map((i) => pdv.getFloat32(4 * i, true));
     if (!floats.every(Number.isFinite)) throw new Error("non-finite payload float");
-    if (useWindow) windows[v].accept(seq);
-    return { version: v === 0x03 ? "v0.2 (0x03)" : "v0.3 (0x04)", bytes: 76, scheme, kid, seq_nonce: seq.toString(), basis_id: "0x" + basis.toString(16).padStart(16, "0"), wire_payload_hex: hex(b.slice(44, 60)), payload: floats };
+    if (useWindow) windows[v].accept(seqForWindow);
+    const vLbl = v === 0x03 ? "v0.2 (0x03)" : (v === 0x04 ? "v0.3 (0x04)" : "v0.4 (0x05)");
+    return { version: vLbl, bytes: 76, scheme, ...extra, basis_id: "0x" + basis.toString(16).padStart(16, "0"), wire_payload_hex: hex(b.slice(44, 60)), payload: floats };
   }
 
   function selfTest() {
@@ -198,6 +277,18 @@
     t("v0.3 decrypted floats == v0.2 cleartext floats", () => JSON.stringify(decodeFrame(VEC_V03, false).payload) === JSON.stringify(decodeFrame(VEC_V02, false).payload));
     t("v0.3 1-bit ciphertext tamper rejected", () => { const b = unhex(VEC_V03); b[50] ^= 1; try { decodeFrame(hex(b), false); return false; } catch (e) { return /tag/.test(e.message); } });
     t("v0.2 1-bit tamper rejected", () => { const b = unhex(VEC_V02); b[45] ^= 1; try { decodeFrame(hex(b), false); return false; } catch (e) { return /HMAC/.test(e.message); } });
+    t("RFC 7748 §5.2 X25519 vector #1", () => hex(x25519(unhex("a546e36bf0527c9d3b16154b82465edd62144c0ac1fc5a18506a2244ba449ac4"), unhex("e6db6867583030db3594c1a424b15f7c726624ec26b3353b10a903a6d0ab1c4c"))) === "c3da55379de9c6908e94ea4df28d084f32eccf03491c71f754b4075577a28552");
+    t("RFC 7748 §6.1 X25519 Alice/Bob DH", () => {
+      const a = unhex("77076d0a7318a57d3c16c17251b26645df4c2f87ebc0992ab177fba51db92c2a");
+      const b = unhex("5dab087e624a8a4b79e17f8b83800ee66f3bb1292618b6fd1c2f8b27ff88e0eb");
+      return hex(x25519Dh(a, x25519(b, X25519_BASE))) === "4a5d9d5ba4ce2de1728e3bf480350f25e07e21c947d19e3376f09b3c1e161742";
+    });
+    t("X25519 rejects all-zero low-order key", () => {
+      try { x25519Dh(new Uint8Array(32).fill(7), new Uint8Array(32)); return false; } catch (e) { return /low-order/.test(e.message); }
+    });
+    t("NTP v0.4 X25519 reference vector decrypts", () => decodeFrame(VEC_V04, false, "C2S").seq === "1");
+    t("v0.4 decrypted floats == v0.2 cleartext floats", () => JSON.stringify(decodeFrame(VEC_V04, false, "C2S").payload) === JSON.stringify(decodeFrame(VEC_V02, false).payload));
+    t("v0.4 reflection (C2S decoded as S2C) rejected", () => { try { decodeFrame(VEC_V04, false, "S2C"); return false; } catch (e) { return /tag/.test(e.message); } });
     return res;
   }
 
@@ -212,8 +303,9 @@
     show(r.map(([n, ok]) => `${ok ? "PASS" : "FAIL"}  ${n}`).join("\n") + `\n\n${r.filter((x) => x[1]).length}/${r.length} passed (pure JS, offline).`);
   };
   window.ntpInspectorLoad = function (which) {
-    document.getElementById("ntpHex").value = which === 2 ? VEC_V02 : VEC_V03;
-    show(`Loaded NTP-v0.${which === 2 ? 2 : 3}.md seq=1 test vector. Press "Verify / decrypt".`);
+    const map = { 2: VEC_V02, 3: VEC_V03, 4: VEC_V04 };
+    document.getElementById("ntpHex").value = map[which] || VEC_V04;
+    show(`Loaded NTP v0.${which === 2 ? 2 : which === 3 ? 3 : 4} seq=1 reference vector. Press "Verify / decrypt".`);
   };
   window.ntpInspectorViaProxy = async function () {
     const base = (document.getElementById("lanProxyUrl").value || "http://127.0.0.1:17890").replace(/\/+$/, "");
@@ -228,5 +320,5 @@
       show(`Could not use ${base}/v2/ntp03-pack (${e.message}).\nStart: neuralese-cli serve-proxy 0.0.0.0:17890  (neuralese-sdk ≥ v4.1.0)`);
     }
   };
-  window.NeuraleseNtpJs = { sha256, hmacSha256, hkdfExtract, hkdfExpand, chachaBlock, poly1305, decodeFrame, selfTest, VEC_V02, VEC_V03 };
+  window.NeuraleseNtpJs = { sha256, hmacSha256, hkdfExtract, hkdfExpand, chachaBlock, poly1305, x25519, x25519Dh, decodeFrame, selfTest, VEC_V02, VEC_V03, VEC_V04 };
 })();
