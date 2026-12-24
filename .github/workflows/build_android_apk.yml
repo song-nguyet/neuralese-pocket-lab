@@ -67,5 +67,5 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           TAG="${{ github.event.release.tag_name }}"
-          if [ -z "$TAG" ]; then TAG="v4.0.0"; fi
+          if [ -z "$TAG" ]; then TAG="v4.0.2"; fi
           gh release upload "$TAG" Neuralese_Pocket_Lab_v4.0.0.apk --clobber

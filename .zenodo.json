@@ -1,8 +1,8 @@
 {
-  "title": "Neuralese Pocket Lab v4.0.0: Offline Android 3D Observatory, 5x LLVM WASM SIMD128, NTP Frame Inspector v0.1-v0.3 & Split Privacy",
+  "title": "Neuralese Pocket Lab v4.0.2: Offline Android 3D Observatory, 5x LLVM WASM SIMD128, NTP Frame Verifier v0.1-v0.4 (X25519) + 30L Tuned Lens & Split Privacy",
   "upload_type": "software",
   "license": "MIT",
-  "version": "4.0.0",
-  "publication_date": "2026-12-16",
+  "version": "4.0.2",
+  "publication_date": "2026-12-23",
   "creators": [{"name": "Song Nguyệt"}]
 }
