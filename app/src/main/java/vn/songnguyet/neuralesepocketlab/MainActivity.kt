@@ -66,7 +66,13 @@ class MainActivity : Activity() {
         fun getDeviceSpecs(): String {
             val abi = if (Build.SUPPORTED_ABIS.isNotEmpty()) Build.SUPPORTED_ABIS[0] else "arm64-v8a"
             val cores = Runtime.getRuntime().availableProcessors()
-            return """{"platform":"Android Native APK v1.0.0","manufacturer":"${Build.MANUFACTURER}","model":"${Build.MODEL}","sdk":${Build.VERSION.SDK_INT},"abi":"$abi","cores":$cores}"""
+            val ver = try {
+                @Suppress("DEPRECATION")
+                packageManager.getPackageInfo(packageName, 0).versionName ?: "unknown"
+            } catch (_: Exception) {
+                "unknown"
+            }
+            return """{"platform":"Android Native APK v$ver","manufacturer":"${Build.MANUFACTURER}","model":"${Build.MODEL}","sdk":${Build.VERSION.SDK_INT},"abi":"$abi","cores":$cores}"""
         }
 
         @JavascriptInterface

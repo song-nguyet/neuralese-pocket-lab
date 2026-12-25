@@ -37,7 +37,7 @@
       <h1>📱 NEURALESE POCKET LAB v4.0.2 (UNIVERSAL COGNITIVE BUS + NTP/2 + X25519/NTP v0.4)</h1>
       <span class="pill" id="runtimeBadge">BOOTING 5x WASM SIMD128...</span>
     </div>
-    <p>Trạm gác AI Hậu-Ngôn-Ngữ 13-Repo Offline 100% trên Android: <b>8 Đa Tạp 3D</b> (thêm Universal Cognitive Bus), <b>5 Nhân LLVM <code>wasm32</code> SIMD128</b>, <b>Suy Luận Chẻ Đôi Bảo Mật (Edge L0..4 → Cloud L5..29)</b> &amp; <b>Giao thức Nhị Phân <code>NTP/2</code> 52-Byte</b> &amp; <b>NTP v0.1–v0.4</b> (X25519 + Tuned Lens 30L).</p>
+    <p>Trạm gác AI Hậu-Ngôn-Ngữ 13-Repo Offline 100% trên Android: <b>8 Đa Tạp 3D</b> (thêm Universal Cognitive Bus), <b>5 Nhân LLVM <code>wasm32</code> SIMD128</b>, <b>Suy Luận Chẻ Đôi Bảo Mật (Edge L0..25 → Cloud L26..29)</b> &amp; <b>Giao thức Nhị Phân <code>NTP/2</code> 52-Byte</b> &amp; <b>NTP v0.1–v0.4</b> (X25519 + Tuned Lens 30L).</p>
     <div class="tabs">
       <button class="btn active" id="tb0" onclick="setMode(0)">1. Xuyến Fourier T²</button>
       <button class="btn" id="tb1" onclick="setMode(1)">2. Bó Möbius H¹</button>
@@ -211,8 +211,8 @@ Local Proxy v4  : neuralese-cli serve-proxy 127.0.0.1:17890 (/v2/ntp2-pack, /v2/
 function simSplitNtp2() {
   document.getElementById('auditOut').textContent =
 `[ON-DEVICE SPLIT NEURALESE PRIVACY & NTP/2 52-BYTE WIRE FRAME]
-• Split Boundary       : Edge Phone Runs Layers 0..17 -> Redacts Private Token Slots -> Cloud Runs Layers 18..29
-• Cloud Token Leak     : 100.0% (Raw Unprotected Split) -> 0.0% Private Slot Leak (Edge-Redacted + Keyed O(d))
+• Split Boundary       : Edge Phone Runs Layers 0..25 -> Zeros Private Prefix Slots -> Cloud Runs Layers 26..29
+• Cloud Token Leak     : 100.0% original / 81.25% in 2026-12-24 reruns A & B -> 0.0% direct-slot probe (not a general privacy guarantee)
 • NTP/2 Binary Packet  : 256B Raw Float32 -> 52B Authenticated NTP/2 Frame (4.92x Wire / 16.0x MERA Bulk)
 • Cryptographic Header : Magic="NTP2" | Flags=0x1F | 10L-Mask=0x03FF | CHSH=1.4142 | ntp1-zk://bcaeeea9d03949e5`;
 }
@@ -283,7 +283,7 @@ function probeOllama() {
   }
 }
 
-// 5-Mode 3D Touch-Rotatable Observatory
+// 8-Mode 3D Touch-Rotatable Observatory
 let mode = 2, shield = true, rotY = 0.6, rotX = 0.5, drag = false, lx = 0, ly = 0, t = 0;
 const parts = Array.from({ length: 110 }, (_, i) => ({ x: -1.15 + Math.sin(i)*0.2, y: -1.15 + Math.cos(i)*0.2, s: i*1.3 }));
 const cv = document.getElementById('cv3d');
