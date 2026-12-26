@@ -12,7 +12,7 @@ on:
       - 'gradle.properties'
       - '.github/workflows/build_android_apk.yml'
   release:
-    types: [published, edited]
+    types: [published]
   workflow_dispatch:
 
 permissions:
@@ -44,17 +44,39 @@ jobs:
         with:
           gradle-version: "8.7"
 
-      - name: Generate Release Signing Keystore & Assemble Signed APK
+      - name: Prepare Release Signing Keystore
+        env:
+          RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          RELEASE_KEYSTORE_PASS: ${{ secrets.RELEASE_KEYSTORE_PASS }}
+          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          RELEASE_KEY_PASS: ${{ secrets.RELEASE_KEY_PASS }}
         run: |
-          keytool -genkeypair -v \
-            -keystore release.keystore \
-            -alias pocketlab \
-            -keyalg RSA -keysize 2048 -validity 10000 \
-            -storepass neuralese2026 -keypass neuralese2026 \
-            -dname "CN=Song Nguyet, OU=Post-Language AI, O=song-nguyet, L=Hanoi, S=HN, C=VN"
+          if [ -n "$RELEASE_KEYSTORE_BASE64" ]; then
+            echo "$RELEASE_KEYSTORE_BASE64" | base64 -d > release.keystore
+            echo "Using persistent release keystore from repository secrets."
+          else
+            if [ "${{ github.event_name }}" = "release" ]; then
+              echo "::error::RELEASE_KEYSTORE_BASE64 is required for release builds; refusing to publish an APK with a throwaway signing key." >&2
+              exit 1
+            fi
+            echo "::warning::RELEASE_KEYSTORE_BASE64 is not configured; generating an ephemeral signing key for this non-release build."
+            keytool -genkeypair -v \
+              -keystore release.keystore \
+              -alias pocketlab \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -storepass neuralese2026 -keypass neuralese2026 \
+              -dname "CN=Song Nguyet, OU=Post-Language AI, O=song-nguyet, L=Hanoi, S=HN, C=VN"
+          fi
+          echo "KEYSTORE_PASS=${RELEASE_KEYSTORE_PASS:-neuralese2026}" >> "$GITHUB_ENV"
+          echo "KEY_ALIAS=${RELEASE_KEY_ALIAS:-pocketlab}" >> "$GITHUB_ENV"
+          echo "KEY_PASS=${RELEASE_KEY_PASS:-${RELEASE_KEYSTORE_PASS:-neuralese2026}}" >> "$GITHUB_ENV"
+
+      - name: Assemble Signed APK
+        run: |
           gradle assembleRelease --no-daemon
           cp app/build/outputs/apk/release/app-release.apk Neuralese_Pocket_Lab_v4.0.0.apk
           ls -lh Neuralese_Pocket_Lab_v4.0.0.apk
+          sha256sum Neuralese_Pocket_Lab_v4.0.0.apk
 
       - uses: actions/upload-artifact@v4
         with:
@@ -62,10 +84,10 @@ jobs:
           path: Neuralese_Pocket_Lab_v4.0.0.apk
 
       - name: Attach Signed APK to GitHub Release
-        if: github.event_name != 'push'
+        if: github.event_name == 'release'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           TAG="${{ github.event.release.tag_name }}"
-          if [ -z "$TAG" ]; then TAG="v4.0.2"; fi
-          gh release upload "$TAG" Neuralese_Pocket_Lab_v4.0.0.apk --clobber
+          if [ -z "$TAG" ]; then echo "No release tag resolved; refusing to upload." >&2; exit 1; fi
+          gh release upload "$TAG" Neuralese_Pocket_Lab_v4.0.0.apk
