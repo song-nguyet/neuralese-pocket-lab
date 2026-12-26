@@ -3,6 +3,14 @@ plugins {
     id 'org.jetbrains.kotlin.android'
 }
 
+def releaseKeystore = rootProject.file("release.keystore")
+def releaseStorePass = System.getenv("KEYSTORE_PASS")
+def releaseKeyPass = System.getenv("KEY_PASS") ?: releaseStorePass
+def releaseTaskRequested = gradle.startParameter.taskNames.any { it.toLowerCase().contains("release") }
+if (releaseKeystore.exists() && releaseTaskRequested && (!releaseStorePass || !releaseKeyPass)) {
+    throw new GradleException("KEYSTORE_PASS and KEY_PASS are required when signing a release build with release.keystore")
+}
+
 android {
     namespace 'vn.songnguyet.neuralesepocketlab'
     compileSdk 34
@@ -17,12 +25,11 @@ android {
 
     signingConfigs {
         release {
-            def ksFile = rootProject.file("release.keystore")
-            if (ksFile.exists()) {
-                storeFile ksFile
-                storePassword System.getenv("KEYSTORE_PASS") ?: "neuralese2026"
+            if (releaseKeystore.exists() && releaseStorePass && releaseKeyPass) {
+                storeFile releaseKeystore
+                storePassword releaseStorePass
                 keyAlias System.getenv("KEY_ALIAS") ?: "pocketlab"
-                keyPassword System.getenv("KEY_PASS") ?: "neuralese2026"
+                keyPassword releaseKeyPass
                 enableV1Signing true
                 enableV2Signing true
             }
@@ -33,7 +40,7 @@ android {
         release {
             minifyEnabled false
             shrinkResources false
-            if (rootProject.file("release.keystore").exists()) {
+            if (releaseKeystore.exists() && releaseStorePass && releaseKeyPass) {
                 signingConfig signingConfigs.release
             }
         }
