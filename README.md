@@ -15,5 +15,11 @@
 - **5 Embedded Offline LLVM `wasm32` SIMD128 Kernels + On-Device Split Neuralese Privacy & Offline NTP Frame Verifier/Inspector** (`v0.1` header / `v0.2` HMAC-SHA-256-128 / `v0.3` ChaCha20-Poly1305 / `v0.4` offline X25519 + directional AEAD + epoch ratchet; pure JS with **15 built-in test vectors**, no WebCrypto needed).
 - **Real C20 Tuned Lens 30-Layer slider** (`t05b_multislot_tuned_lens_report.json`, KL 18.19 → 2.01 bits; external reproductions: 0).
 
+## Security & Evidence Boundaries
+- The Kotlin `runNativeDemoProbe()` bridge is a deterministic **UI demo probe** (`demo_only: true`, `certified: false`), not a reproducible cryptographic audit; use the Rust SDK/CLI for verification.
+- Release builds require `RELEASE_KEYSTORE_BASE64` and `RELEASE_KEYSTORE_PASS`; no default signing password is compiled into Gradle. Future workflow runs name the APK from `app/build.gradle` (`Neuralese_Pocket_Lab_v<versionName>.apk`) and refuse release-tag/version mismatches.
+- The published `v4.0.2` asset keeps its legacy filename `Neuralese_Pocket_Lab_v4.0.0.apk`; this is a historical release name, not the app version.
+- Cleartext HTTP is enabled only for local/offline Ollama and LAN proxy use. The native Ollama bridge rejects non-`http` schemes, credentials, redirects, and any target outside loopback/private IPv4 or local IPv6 addresses; WebView navigation is restricted to bundled `file:///android_asset/` content.
+
 ## Download & Install on Android
 Download **[`Neuralese_Pocket_Lab_v4.0.0.apk`](https://github.com/song-nguyet/neuralese-pocket-lab/releases/download/v4.0.2/Neuralese_Pocket_Lab_v4.0.0.apk)** (asset filename kept from the first release; current signed `v4.0.2` build) from [Release `v4.0.2`](https://github.com/song-nguyet/neuralese-pocket-lab/releases/tag/v4.0.2).

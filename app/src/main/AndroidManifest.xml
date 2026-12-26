@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Only used when user explicitly connects to local Termux Ollama on 127.0.0.1:11434; zero external telemetry -->
+    <!-- Used only for user-initiated local Ollama/LAN proxy HTTP; MainActivity restricts targets to loopback/private hosts and blocks external WebView navigation. -->
     <uses-permission android:name="android.permission.INTERNET" />
 
     <application

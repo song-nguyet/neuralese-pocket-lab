@@ -184,7 +184,7 @@ function runAudit() {
   let ktAudit = null;
   if (typeof window.AndroidPocketBridge !== 'undefined') {
     devInfo = window.AndroidPocketBridge.getDeviceSpecs();
-    ktAudit = window.AndroidPocketBridge.runNativeOctalogyAudit();
+    ktAudit = window.AndroidPocketBridge.runNativeDemoProbe();
   }
   let wasmCheck = 'Fallback Float64';
   if (qfWasm && ymWasm && adsWasm && toposWasm && ucbWasm) {
@@ -204,7 +204,7 @@ function runAudit() {
   document.getElementById('auditOut').textContent =
 `Device Hardware : ${devInfo}
 WASM SIMD128    : ${wasmCheck}
-Cognitive Bus   : ${ktAudit || '{"repos":13,"ntp2_frame_bytes":52,"ntp2_latency_us":4.8,"mera_compress":"16.0x","heyting_triples":729,"k3_3llm_top5":"68.75%"}'}
+Native Demo     : ${ktAudit || '{"demo_only":true,"certified":false,"mera_bulk_ir_ratio":"16.0x","mera_detail_scalars":60,"mera_storage_compression":"1.00x"}'}
 Local Proxy v4  : neuralese-cli serve-proxy 127.0.0.1:17890 (/v2/ntp2-pack, /v2/ntp2-verify-unpack)`;
 }
 
@@ -213,7 +213,7 @@ function simSplitNtp2() {
 `[ON-DEVICE SPLIT NEURALESE PRIVACY & NTP/2 52-BYTE WIRE FRAME]
 • Split Boundary       : Edge Phone Runs Layers 0..25 -> Zeros Private Prefix Slots -> Cloud Runs Layers 26..29
 • Cloud Token Leak     : 100.0% original / 81.25% in 2026-12-24 reruns A & B -> 0.0% direct-slot probe (not a general privacy guarantee)
-• NTP/2 Binary Packet  : 256B Raw Float32 -> 52B Authenticated NTP/2 Frame (4.92x Wire / 16.0x MERA Bulk)
+• NTP/2 Binary Packet  : 256B Raw Float32 -> 52B Authenticated NTP/2 Frame (4.92x wire reduction; 16.0x MERA IR shape ratio with 60 detail scalars retained)
 • Cryptographic Header : Magic="NTP2" | Flags=0x1F | 10L-Mask=0x03FF | CHSH=1.4142 | ntp1-zk://bcaeeea9d03949e5`;
 }
 
@@ -246,7 +246,7 @@ async function runLanNtp2Relay() {
     document.getElementById('auditOut').textContent =
       `[NO-CLOUD LAN NTP/2 RELAY -> ${base} · ${dt} ms]\n` +
       `Wire Bytes   : ${js.ntp2_wire_bytes}B NTP/2 vs ${js.raw_f32_bytes}B Raw Float32 (${js.vs_raw_reduction_x}x) | Text UTF-8: ${js.text_utf8_bytes}B\n` +
-      `Attestation  : 10-Layer Mask=${js.certified_10layer_mask} | Verified=${js.relay_ok}\n` +
+      `Sender Claim : 10-Layer Mask=${js.claimed_10layer_mask ?? js.certified_10layer_mask ?? 'n/a'} | Verified=${js.relay_ok}\n` +
       `52B Hex Frame: ${js.frame_hex}\n` +
       `MERA Bulk IR : [${(js.bulk_ir_state || []).join(', ')}]`;
   } catch (_) {
