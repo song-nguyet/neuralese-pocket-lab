@@ -24,6 +24,18 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
+      - name: Resolve app version
+        id: apk_version
+        run: |
+          VERSION=$(sed -nE 's/^[[:space:]]*versionName[[:space:]]+"([^"]+)".*/\1/p' app/build.gradle | head -n 1)
+          if [ -z "$VERSION" ]; then
+            echo "::error::Could not resolve versionName from app/build.gradle" >&2
+            exit 1
+          fi
+          APK_NAME="Neuralese_Pocket_Lab_v${VERSION}.apk"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "apk_name=$APK_NAME" >> "$GITHUB_OUTPUT"
+
       - name: Verify offline NTP inspector (15 crypto vectors v0.1-v0.4 + X25519 + Tuned Lens wiring)
         run: node tests/ntp_inspector.test.js
 
@@ -52,42 +64,59 @@ jobs:
           RELEASE_KEY_PASS: ${{ secrets.RELEASE_KEY_PASS }}
         run: |
           if [ -n "$RELEASE_KEYSTORE_BASE64" ]; then
+            if [ -z "$RELEASE_KEYSTORE_PASS" ]; then
+              echo "::error::RELEASE_KEYSTORE_PASS is required when RELEASE_KEYSTORE_BASE64 is configured." >&2
+              exit 1
+            fi
             echo "$RELEASE_KEYSTORE_BASE64" | base64 -d > release.keystore
             echo "Using persistent release keystore from repository secrets."
+            STORE_PASS="$RELEASE_KEYSTORE_PASS"
+            KEY_PASS_LOCAL="${RELEASE_KEY_PASS:-$RELEASE_KEYSTORE_PASS}"
           else
             if [ "${{ github.event_name }}" = "release" ]; then
               echo "::error::RELEASE_KEYSTORE_BASE64 is required for release builds; refusing to publish an APK with a throwaway signing key." >&2
               exit 1
             fi
-            echo "::warning::RELEASE_KEYSTORE_BASE64 is not configured; generating an ephemeral signing key for this non-release build."
+            echo "::warning::RELEASE_KEYSTORE_BASE64 is not configured; generating an ephemeral random signing key for this non-release build."
+            STORE_PASS="$(openssl rand -hex 24)"
+            KEY_PASS_LOCAL="$STORE_PASS"
             keytool -genkeypair -v \
               -keystore release.keystore \
-              -alias pocketlab \
+              -alias "${RELEASE_KEY_ALIAS:-pocketlab}" \
               -keyalg RSA -keysize 2048 -validity 10000 \
-              -storepass neuralese2026 -keypass neuralese2026 \
+              -storepass "$STORE_PASS" -keypass "$KEY_PASS_LOCAL" \
               -dname "CN=Song Nguyet, OU=Post-Language AI, O=song-nguyet, L=Hanoi, S=HN, C=VN"
           fi
-          echo "KEYSTORE_PASS=${RELEASE_KEYSTORE_PASS:-neuralese2026}" >> "$GITHUB_ENV"
-          echo "KEY_ALIAS=${RELEASE_KEY_ALIAS:-pocketlab}" >> "$GITHUB_ENV"
-          echo "KEY_PASS=${RELEASE_KEY_PASS:-${RELEASE_KEYSTORE_PASS:-neuralese2026}}" >> "$GITHUB_ENV"
+          {
+            echo "KEYSTORE_PASS=$STORE_PASS"
+            echo "KEY_ALIAS=${RELEASE_KEY_ALIAS:-pocketlab}"
+            echo "KEY_PASS=$KEY_PASS_LOCAL"
+          } >> "$GITHUB_ENV"
 
       - name: Assemble Signed APK
+        env:
+          APK_NAME: ${{ steps.apk_version.outputs.apk_name }}
         run: |
           gradle assembleRelease --no-daemon
-          cp app/build/outputs/apk/release/app-release.apk Neuralese_Pocket_Lab_v4.0.0.apk
-          ls -lh Neuralese_Pocket_Lab_v4.0.0.apk
-          sha256sum Neuralese_Pocket_Lab_v4.0.0.apk
+          cp app/build/outputs/apk/release/app-release.apk "$APK_NAME"
+          ls -lh "$APK_NAME"
+          sha256sum "$APK_NAME"
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: Neuralese_Pocket_Lab_v4.0.0_APK
-          path: Neuralese_Pocket_Lab_v4.0.0.apk
+          name: Neuralese_Pocket_Lab_v${{ steps.apk_version.outputs.version }}_APK
+          path: ${{ steps.apk_version.outputs.apk_name }}
 
       - name: Attach Signed APK to GitHub Release
         if: github.event_name == 'release'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          APK_NAME: ${{ steps.apk_version.outputs.apk_name }}
         run: |
           TAG="${{ github.event.release.tag_name }}"
           if [ -z "$TAG" ]; then echo "No release tag resolved; refusing to upload." >&2; exit 1; fi
-          gh release upload "$TAG" Neuralese_Pocket_Lab_v4.0.0.apk
+          if [ "$TAG" != "v${{ steps.apk_version.outputs.version }}" ]; then
+            echo "::error::Release tag $TAG does not match app version v${{ steps.apk_version.outputs.version }}." >&2
+            exit 1
+          fi
+          gh release upload "$TAG" "$APK_NAME"

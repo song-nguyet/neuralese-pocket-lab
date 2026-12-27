@@ -9,13 +9,15 @@ import android.view.View
 import android.view.Window
 import android.webkit.JavascriptInterface
 import android.webkit.WebChromeClient
+import android.webkit.WebResourceRequest
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import java.io.BufferedReader
 import java.io.InputStreamReader
 import java.net.HttpURLConnection
-import java.net.URL
+import java.net.InetAddress
+import java.net.URI
 import kotlin.math.acos
 import kotlin.math.cos
 import kotlin.math.exp
@@ -41,10 +43,19 @@ class MainActivity : Activity() {
         s.javaScriptEnabled = true
         s.domStorageEnabled = true
         s.allowFileAccess = true
+        s.allowContentAccess = false
+        @Suppress("DEPRECATION")
+        s.allowFileAccessFromFileURLs = false
+        @Suppress("DEPRECATION")
+        s.allowUniversalAccessFromFileURLs = false
         s.cacheMode = WebSettings.LOAD_DEFAULT
         s.mediaPlaybackRequiresUserGesture = false
 
-        webView.webViewClient = WebViewClient()
+        webView.webViewClient = object : WebViewClient() {
+            override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
+                return request?.url?.toString()?.startsWith("file:///android_asset/") != true
+            }
+        }
         webView.webChromeClient = WebChromeClient()
         webView.addJavascriptInterface(PocketNativeBridge(), "AndroidPocketBridge")
 
@@ -76,7 +87,7 @@ class MainActivity : Activity() {
         }
 
         @JavascriptInterface
-        fun runNativeOctalogyAudit(): String {
+        fun runNativeDemoProbe(): String {
             val t0 = System.nanoTime()
             // 1. SSPJ SplitMix64 Null-Space Sanitization + Cosine Fidelity
             var seed = 20261215UL
@@ -107,25 +118,77 @@ class MainActivity : Activity() {
             val ms = (System.nanoTime() - t0) / 1_000_000.0
             return String.format(
                 java.util.Locale.US,
-                """{"engine":"Android ART Kotlin 64-Bit Octalogy Kernel","runtime_ms":%.3f,"sspj_tail_energy":%.6f,"sheaf_pre_eta":%.6f,"sheaf_post_eta":0.0,"lindblad_chsh":%.6f,"fisher_rao_rad":%.6f,"yang_mills_rg_uv_supp_pct":%.4f,"certified":true}""",
+                """{"engine":"Android ART Kotlin deterministic demo probe","scope":"demo_values_not_a_reproducible_security_audit","demo_only":true,"certified":false,"runtime_ms":%.3f,"sspj_tail_energy":%.6f,"sheaf_pre_eta":%.6f,"sheaf_post_eta":0.0,"lindblad_chsh":%.6f,"fisher_rao_rad":%.6f,"yang_mills_rg_uv_supp_pct":%.4f}""",
                 ms, eAfter, preEta, postChsh, dFR, rgUvSupp
             )
         }
 
+        private fun isAllowedLocalHost(host: String): Boolean {
+            val h = host.lowercase().trimEnd('.')
+            val privateIpv4 = Regex("""^(?:127|10)(?:\.\d{1,3}){3}$|^192\.168(?:\.\d{1,3}){2}$|^172\.(?:1[6-9]|2\d|3[01])(?:\.\d{1,3}){2}$""")
+            if (h == "localhost") return true
+            if (h.contains(':')) {
+                if (!Regex("""^[0-9a-f:]+$""").matches(h)) return false
+                if (h != "::1" && !h.startsWith("fc") && !h.startsWith("fd") && !h.startsWith("fe80:")) return false
+            } else if (!privateIpv4.matches(h)) {
+                return false
+            }
+            val addr = try {
+                InetAddress.getByName(h)
+            } catch (_: Exception) {
+                return false
+            }
+            return addr.isLoopbackAddress || addr.isSiteLocalAddress || addr.isLinkLocalAddress ||
+                (h.contains(':') && (h.startsWith("fc") || h.startsWith("fd")))
+        }
+
+        private fun parseLocalOllamaEndpoint(baseUrl: String): URI? {
+            val raw = baseUrl.trim().trimEnd('/')
+            if (raw.isEmpty() || raw.any { it.isWhitespace() }) return null
+            val parsed = try {
+                URI(raw)
+            } catch (_: Exception) {
+                return null
+            }
+            if (!"http".equals(parsed.scheme, ignoreCase = true)) return null
+            if (parsed.rawUserInfo != null || parsed.query != null || parsed.fragment != null) return null
+            val path = parsed.rawPath ?: ""
+            if (path.isNotEmpty() && path != "/") return null
+            val host = (parsed.host ?: return null).removePrefix("[").removeSuffix("]")
+            if (!isAllowedLocalHost(host)) return null
+            val port = if (parsed.port == -1) 80 else parsed.port
+            if (port !in 1..65535) return null
+            return try {
+                URI("http", null, host, port, "/api/tags", null, null)
+            } catch (_: Exception) {
+                null
+            }
+        }
+
         @JavascriptInterface
         fun probeLocalOllama(baseUrl: String): String {
+            val endpoint = parseLocalOllamaEndpoint(baseUrl)
+                ?: return """{"reachable":false,"error":"only_loopback_or_private_http_targets_allowed"}"""
             return try {
-                val url = URL(baseUrl.trimEnd('/') + "/api/tags")
-                val conn = (url.openConnection() as HttpURLConnection).apply {
+                val conn = (endpoint.toURL().openConnection() as HttpURLConnection).apply {
                     requestMethod = "GET"
                     connectTimeout = 2000
                     readTimeout = 2500
+                    instanceFollowRedirects = false
                 }
                 val code = conn.responseCode
                 val reader = BufferedReader(InputStreamReader(if (code in 200..299) conn.inputStream else conn.errorStream))
-                val body = reader.readText()
+                val body = StringBuilder()
+                val buf = CharArray(1024)
+                while (body.length < 4096) {
+                    val n = reader.read(buf)
+                    if (n < 0) break
+                    body.append(buf, 0, minOf(n, 4096 - body.length))
+                }
                 reader.close()
-                """{"reachable":true,"http_status":$code,"models_raw":${body.take(400).let { if (it.startsWith("{")) it else "\"ok\"" }}}"""
+                val text = body.toString().trim()
+                val rawJson = if (text.startsWith("{")) text else "\"ok\""
+                """{"reachable":true,"http_status":$code,"models_raw":$rawJson}"""
             } catch (e: Exception) {
                 """{"reachable":false,"hint":"Chạy 'ollama serve' trong Termux (127.0.0.1:11434) để kết nối LLM cục bộ trực tiếp vào Pocket Lab!","reason":"${e.javaClass.simpleName}"}"""
             }

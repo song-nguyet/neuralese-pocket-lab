@@ -47,5 +47,40 @@ assert.ok(
   fs.existsSync(path.join(root, "app", "src", "main", "assets", "ntp_inspector.js")),
   "Android asset copy of ntp_inspector.js is missing",
 );
+assert.equal(docsHtml, appHtml, "docs and Android asset index.html must stay identical");
 
-console.log("ntp_inspector: 15/15 crypto vectors (v0.1-v0.4 + X25519) + Tuned Lens + HTML OK");
+const activity = fs.readFileSync(
+  path.join(root, "app", "src", "main", "java", "vn", "songnguyet", "neuralesepocketlab", "MainActivity.kt"),
+  "utf8",
+);
+const gradle = fs.readFileSync(path.join(root, "app", "build.gradle"), "utf8");
+const workflow = fs.readFileSync(
+  path.join(root, ".github", "workflows", "build_android_apk.yml"),
+  "utf8",
+);
+
+assert.match(activity, /fun runNativeDemoProbe\(\)/);
+assert.doesNotMatch(activity, /runNativeOctalogyAudit/);
+assert.match(activity, /"demo_only":true,"certified":false/);
+assert.doesNotMatch(activity, /"certified":true/);
+assert.match(activity, /parseLocalOllamaEndpoint/);
+assert.match(activity, /only_loopback_or_private_http_targets_allowed/);
+assert.match(activity, /allowUniversalAccessFromFileURLs = false/);
+assert.match(activity, /instanceFollowRedirects = false/);
+for (const [label, html] of [
+  ["docs/index.html", docsHtml],
+  ["app/src/main/assets/index.html", appHtml],
+]) {
+  assert.doesNotMatch(html, /runNativeOctalogyAudit/, `${label}: stale native audit name`);
+  assert.match(html, /runNativeDemoProbe/, `${label}: missing demo probe bridge`);
+  assert.match(html, /claimed_10layer_mask/, `${label}: missing sender-claim field`);
+  assert.match(html, /mera_storage_compression/, `${label}: missing MERA storage disclosure`);
+}
+
+assert.doesNotMatch(gradle, /neuralese2026/, "default signing password must not be embedded in Gradle");
+assert.doesNotMatch(workflow, /Neuralese_Pocket_Lab_v4\.0\.0\.apk/, "workflow must not hardcode legacy APK name");
+assert.doesNotMatch(workflow, /neuralese2026/, "workflow must not embed a default signing password");
+assert.match(workflow, /steps\.apk_version\.outputs\.apk_name/);
+assert.match(workflow, /Release tag \$TAG does not match app version/);
+
+console.log("ntp_inspector: 15/15 crypto vectors + Android hardening + claim scope OK");
