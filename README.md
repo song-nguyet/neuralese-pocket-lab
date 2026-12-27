@@ -1,5 +1,8 @@
 # NEURALESE POCKET LAB v4.0.2 — Offline Android APK (Universal Cognitive Bus + Split Privacy + NTP/2 + X25519/NTP v0.4 Verifier + 30L Tuned Lens + 5 WASM SIMD128)
 
+> 📖 **[Neuralese Pocket Lab Explained — full scientific explainer (EN/VI) / Giải thích khoa học đầy đủ song ngữ Anh–Việt](https://song-nguyet.github.io/neuralese-pocket-lab-explained.html)**
+
+
 > **Zenodo DOI:** [`10.5281/zenodo.25467768`](https://doi.org/10.5281/zenodo.25467768) (record version `4.0.0`; archived from the archive-only patch release `v4.0.1`).
 
 > **📋 Evidence status (Baseline 2026):** claim IDs, seeds, artifacts and limits live in the [claims ledger](https://github.com/song-nguyet/song-nguyet.github.io/blob/main/CLAIMS.md); rerun instructions in [REPRO.md](https://github.com/song-nguyet/song-nguyet.github.io/blob/main/REPRO.md). **External independent reproductions: 0** (2026-12-24); one third-party wire-level check of NTP v0.3 (Pactrover, AI agent, 2026-12-17; uses §5 floats/`phase_commit` inputs, not end-to-end or a security audit) is recorded under C22 in the claims ledger; external third-party implementations of NTP v0.4: **0**. Current release asset was rebuilt on 2026-12-25 by the `release` event from commit `57dc123` (`640,843` bytes, SHA-256 `bafa80dc37d6c89cd098d11e1fb83d457cd7d4bab3a06aba8c27ad0ecf4a6f4d`; it replaced the earlier 2026-12-23 build, `640,844` bytes, SHA-256 `f68affad5955f9719fd3f2d6e4c1f5ef2ffb3e762d52f774bfa2b2a0cf5b1af9`, in place): CI-built and archive-inspected (`versionCode 402`, `versionName 4.0.2`), **not reinstalled on a physical device** (the 2026-12-16 build was installed and run). This repository is a **demo** for **C13**, not a hardened or independently audited app.
