@@ -1,21 +1,26 @@
 {
-  "sourceCommit": "87597048ffbaa20185d44a68136d587cb5f0cf54",
+  "sourceCommit": "64913ce87e65a14d19335c19127fa2857d78c2f4",
   "source": "academy/",
   "files": [
     {
+      "path": "README.md",
+      "size": 3705,
+      "sha256": "65d3efd5502608ab8b756ee8bc16c46aabe1b58e25cd5acdb00976006c4f56cf"
+    },
+    {
       "path": "app.mjs",
-      "size": 32955,
-      "sha256": "c4c704ef9639a6ad313ae9c4cac4b1907a9ed0d589b5990dc8f8290ae2104823"
+      "size": 36425,
+      "sha256": "d94af3ed520877e21e4c14bfe26c2bf153a6e6e917255ff544a5241e9bea68d7"
     },
     {
       "path": "content.mjs",
-      "size": 15570,
-      "sha256": "919fb7e2fc0d4e46550ae2e64136667d161067b3864f27a59ac658d12201b0d0"
+      "size": 15694,
+      "sha256": "885d82752a7dc974b750e89dbe0dd339ba3fe760b08d51685cf95589bf15ce43"
     },
     {
       "path": "experiments.mjs",
-      "size": 4864,
-      "sha256": "c015e8c96e540c5f95cbd2d29ff21d615d23f7f7b9f7915725b3b01b64bd48b6"
+      "size": 5182,
+      "sha256": "83cf6ead59cb3dde50fdbabf528fbf242d4879e36e7d084c1dca567523b5813c"
     },
     {
       "path": "index.html",
@@ -34,8 +39,8 @@
     },
     {
       "path": "styles.css",
-      "size": 9884,
-      "sha256": "02a91e8c97e79c066b93a63322523181d5ab60650cb74aa3bfdd478082ef90e0"
+      "size": 10063,
+      "sha256": "4d14fe1b5bba3d1f316bedfbd6572e489349c573039008d917c4b3e0e713c35f"
     }
   ]
 }
