@@ -17,6 +17,7 @@
 - **8-Mode 60 FPS Touch-Rotatable 3D Observatory** (adding **Universal Holographic Cognitive Bus 3-LLM → 4-Node MERA Bulk Core**).
 - **5 Embedded Offline LLVM `wasm32` SIMD128 Kernels + On-Device Split Neuralese Privacy & Offline NTP Frame Verifier/Inspector** (`v0.1` header / `v0.2` HMAC-SHA-256-128 / `v0.3` ChaCha20-Poly1305 / `v0.4` offline X25519 + directional AEAD + epoch ratchet; pure JS with **15 built-in test vectors**, no WebCrypto needed).
 - **Real C20 Tuned Lens 30-Layer slider** (`t05b_multislot_tuned_lens_report.json`, KL 18.19 → 2.01 bits; external reproductions: 0).
+- **Neuralese Academy (offline)** — the bundled [`academy/index.html`](app/src/main/assets/academy/index.html) path teaches vector states, latent relay, NTP wire frames, SSPJ limits, and evidence cards across five bilingual lessons. It works offline from the APK assets with no network call, never depends on WebGL/WebGPU/WASM or the Android bridge for lesson completion, and its optional embedded lab (`academy/lab.html → ../index.html`) loads the Pocket Lab root page locally. The web preview at [`docs/index.html`](docs/index.html) also links to the online Academy.
 
 ## Security & Evidence Boundaries
 - The Kotlin `runNativeDemoProbe()` bridge is a deterministic **UI demo probe** (`demo_only: true`, `certified: false`), not a reproducible cryptographic audit; use the Rust SDK/CLI for verification.
