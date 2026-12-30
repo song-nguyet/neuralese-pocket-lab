@@ -1,0 +1,41 @@
+{
+  "sourceCommit": "87597048ffbaa20185d44a68136d587cb5f0cf54",
+  "source": "academy/",
+  "files": [
+    {
+      "path": "app.mjs",
+      "size": 32955,
+      "sha256": "c4c704ef9639a6ad313ae9c4cac4b1907a9ed0d589b5990dc8f8290ae2104823"
+    },
+    {
+      "path": "content.mjs",
+      "size": 15570,
+      "sha256": "919fb7e2fc0d4e46550ae2e64136667d161067b3864f27a59ac658d12201b0d0"
+    },
+    {
+      "path": "experiments.mjs",
+      "size": 4864,
+      "sha256": "c015e8c96e540c5f95cbd2d29ff21d615d23f7f7b9f7915725b3b01b64bd48b6"
+    },
+    {
+      "path": "index.html",
+      "size": 7050,
+      "sha256": "8b0025586355cb3500d0d0dacfec269ff0a97ccc83f0423956cef0dd5487c0d0"
+    },
+    {
+      "path": "lab.html",
+      "size": 10926,
+      "sha256": "01f45ff61d035bc4067cce0fe810710db9bb6ef92eeeb019871603c47ed0724a"
+    },
+    {
+      "path": "runtime.mjs",
+      "size": 4187,
+      "sha256": "40934db454ab372340a00e6b2e3735b5e2c1f6d346d0b738413a43dde34cdf66"
+    },
+    {
+      "path": "styles.css",
+      "size": 9884,
+      "sha256": "02a91e8c97e79c066b93a63322523181d5ab60650cb74aa3bfdd478082ef90e0"
+    }
+  ]
+}
