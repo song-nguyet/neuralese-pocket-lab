@@ -93,7 +93,8 @@ const labHtml = fs.readFileSync(path.join(mirrorDir, "lab.html"), "utf8");
 assert.match(labHtml, /<iframe\b[^>]*\bsrc=["']\.\.\/index\.html["']/i, "lab iframe must use the relative ../index.html path");
 
 assert.match(appRootHtml, /href=["'](?:\.\/)?academy\/index\.html["']/i, "Android root asset must link to academy/index.html");
-assert.match(docsHtml, /href=["'](?:\.\/)?academy\/index\.html["']/i, "docs/index.html must link to the Academy");
+assert.match(docsHtml, /href=["']https:\/\/song-nguyet\.github\.io\/academy\/["']/i, "docs/index.html must link to the hosted Academy");
+assert.doesNotMatch(docsHtml, /href=["'](?:\.\/)?academy\/index\.html["']/i, "docs/index.html must not use an invalid local academy mirror link");
 
 assert.ok(/Neuralese Academy/i.test(readme), "README must mention Neuralese Academy");
 assert.match(readme, /offline[\s\S]{0,200}academy|academy[\s\S]{0,200}offline/i, "README must document offline Academy behavior");
