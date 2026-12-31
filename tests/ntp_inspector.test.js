@@ -47,7 +47,18 @@ assert.ok(
   fs.existsSync(path.join(root, "app", "src", "main", "assets", "ntp_inspector.js")),
   "Android asset copy of ntp_inspector.js is missing",
 );
-assert.equal(docsHtml, appHtml, "docs and Android asset index.html must stay identical");
+const docsWithoutAcademyLink = docsHtml.replace(
+  /<a class="btn green" href="https:\/\/song-nguyet\.github\.io\/academy\/">🎓 Neuralese Academy — 5 bài học \(offline trong APK tại <code>app\/src\/main\/assets\/academy\/index\.html<\/code>\)<\/a>/,
+  '<a class="btn green" href="academy/index.html">🎓 Neuralese Academy — 5 bài học offline</a>',
+);
+assert.doesNotMatch(docsWithoutAcademyLink, /Neuralese Academy — 5 bài học \(offline trong APK/, "docs preview must link to hosted Academy");
+assert.match(docsHtml, /href="https:\/\/song-nguyet\.github\.io\/academy\/"/, "docs preview must link to hosted Academy");
+assert.match(appHtml, /href="academy\/index\.html"/, "Android asset must keep the relative Academy link");
+assert.equal(
+  docsWithoutAcademyLink,
+  appHtml,
+  "docs and Android asset index.html must stay identical apart from the hosted-vs-relative Academy link",
+);
 
 const activity = fs.readFileSync(
   path.join(root, "app", "src", "main", "java", "vn", "songnguyet", "neuralesepocketlab", "MainActivity.kt"),
