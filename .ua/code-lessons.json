@@ -1245,20 +1245,6 @@
         }
       ]
     },
-    "lean/lake-manifest.json": {
-      "overview": "`lake-manifest.json` ghi lại trạng thái resolved dependency của Lake. Với dự án này, mảng `packages` rỗng khẳng định không có phụ thuộc bên ngoài — điều kiện để build được hoàn toàn offline và để chứng minh kernel chỉ dựa trên thư viện chuẩn. File thuộc Bước 9 của tour.",
-      "sections": [
-        {
-          "title": "Manifest không phụ thuộc",
-          "lineRange": [
-            1,
-            6
-          ],
-          "explanation": "`version: \"1.3.0\"` là phiên bản format manifest của Lake, không phải phiên bản package. `packages: []` là chi tiết quan trọng nhất: không có Lake package nào được fetch, nên `lake build` chạy được không cần mạng và đường ống chứng minh không lén kéo phụ thuộc lạ. `name` được escape kiểu `«neuralese-lean-neuralese_pocket_lab»` vì chứa dấu gạch dưới — quy tắc định danh của Lean. `fixedToolchain: false` nghĩa là toolchain do người dùng quản lý, khớp yêu cầu Lean 4.39+.",
-          "tourOrder": 9
-        }
-      ]
-    },
     "lean/NeuraleseVerify.lean": {
       "overview": "`NeuraleseVerify.lean` là điểm vào thư viện Lean: chỉ hai dòng `import` gom `NeuraleseVerify.Basic` và `NeuraleseVerify.PocketLab`. Dù tối giản, đây là mảnh ghép khiến mọi định lý trong hai module con được kernel kiểm chứng trong một lần `lake build`. File thuộc Bước 9 của tour.",
       "sections": [

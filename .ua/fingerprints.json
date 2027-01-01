@@ -1,8 +1,8 @@
 {
   "version": "1.0.0",
   "analysisPolicy": "raw-bytes-v3",
-  "gitCommitHash": "388d636f19574850963a7a043a5bb74d4f1f9f7e",
-  "generatedAt": "2027-01-01T01:51:23.444Z",
+  "gitCommitHash": "29cb7e443232647c48e24dd5ed39eb6ab621dcc0",
+  "generatedAt": "2027-01-01T01:59:39.929Z",
   "files": {
     ".github/workflows/build_android_apk.yml": {
       "filePath": ".github/workflows/build_android_apk.yml",
@@ -940,27 +940,17 @@
     },
     "lean/README.md": {
       "filePath": "lean/README.md",
-      "contentHash": "b6d0173072b9165486752e0d19af8bf705b5060fa25aa4037e4a0c6850088ac7",
+      "contentHash": "6dd877d922fdf69095ee00eff155130d9579bb9e840e7243a6cbc2bb1207a422",
       "functions": [],
       "classes": [],
       "imports": [],
       "exports": [],
-      "totalLines": 30,
-      "hasStructuralAnalysis": false
-    },
-    "lean/lake-manifest.json": {
-      "filePath": "lean/lake-manifest.json",
-      "contentHash": "79c868b5ec4fde832d15889eb84e44aee7193f0e65f9440168898e8f10203791",
-      "functions": [],
-      "classes": [],
-      "imports": [],
-      "exports": [],
-      "totalLines": 7,
+      "totalLines": 19,
       "hasStructuralAnalysis": false
     },
     "lean/lakefile.toml": {
       "filePath": "lean/lakefile.toml",
-      "contentHash": "a9ea4a564a5796dc096211df7c38e3eec0c03cbef5cf221e3546386fd46544d1",
+      "contentHash": "19367ff1d11c088bb82a211b65ee5cb7d8517e321ab417e86cd019705cf0f6c1",
       "functions": [],
       "classes": [],
       "imports": [],

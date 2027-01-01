@@ -2,7 +2,7 @@
   "version": "1.0.0",
   "analysis": {
     "version": 1,
-    "runId": "a38f7caa-fa3e-41f9-beac-cd93b2b8f2c7",
+    "runId": "3109d6c6-8b64-4886-8d33-935088037cd1",
     "status": "complete",
     "expectedFiles": [
       ".github/workflows/build_android_apk.yml",
@@ -34,7 +34,6 @@
       "lean/NeuraleseVerify/Basic.lean",
       "lean/NeuraleseVerify/PocketLab.lean",
       "lean/README.md",
-      "lean/lake-manifest.json",
       "lean/lakefile.toml",
       "scripts/sync_academy_assets.py",
       "settings.gradle",
@@ -71,7 +70,6 @@
       "lean/NeuraleseVerify/Basic.lean",
       "lean/NeuraleseVerify/PocketLab.lean",
       "lean/README.md",
-      "lean/lake-manifest.json",
       "lean/lakefile.toml",
       "scripts/sync_academy_assets.py",
       "settings.gradle",
@@ -105,8 +103,8 @@
       "Lean 4"
     ],
     "description": "Neuralese Pocket Lab là ứng dụng Android offline (APK) đóng gói một observatory 3D tương tác, 5 kernel WASM SIMD128, trình kiểm tra/verifier khung NTP không cần mạng và Neuralese Academy với các bài học song ngữ. Dự án được xây dựng bằng Kotlin và WebView (HTML/JavaScript/CSS), Gradle cho Android, một mô hình xác minh bằng Lean 4 và script Python để đồng bộ tài nguyên.",
-    "analyzedAt": "2027-01-01T01:51:23.631Z",
-    "gitCommitHash": "388d636f19574850963a7a043a5bb74d4f1f9f7e"
+    "analyzedAt": "2027-01-01T01:59:37.915Z",
+    "gitCommitHash": "29cb7e443232647c48e24dd5ed39eb6ab621dcc0"
   },
   "nodes": [
     {
@@ -734,52 +732,6 @@
       ],
       "complexity": "complex",
       "languageNotes": "Dùng CSS custom properties, selector :has(), clamp() cho typography và media query cho reduced-motion/forced-colors."
-    },
-    {
-      "id": "document:lean/README.md",
-      "type": "document",
-      "name": "README.md",
-      "filePath": "lean/README.md",
-      "summary": "Tài liệu hướng dẫn cho thư mục Lean 4 của dự án: liệt kê các file model (PocketLab.lean, Basic.lean), cách build bằng `lake build` với toolchain Lean 4.39+, danh sách tên định lý chính (các vector X25519 RFC 7748, low-order check) và phạm vi giới hạn của mô hình đại số rút gọn.",
-      "tags": [
-        "documentation",
-        "lean4",
-        "formal-verification",
-        "x25519",
-        "entry-point"
-      ],
-      "complexity": "simple",
-      "languageNotes": "README tiếng Anh nêu rõ chỉ dùng `decide +kernel`, không có `sorry` hay axiom tùy chỉnh; các axiom bắc cầu mong đợi chỉ là propext, Classical.choice và Quot.sound."
-    },
-    {
-      "id": "config:lean/lake-manifest.json",
-      "type": "config",
-      "name": "lake-manifest.json",
-      "filePath": "lean/lake-manifest.json",
-      "summary": "Manifest do Lake sinh ra (version 1.3.0) ghi nhận danh sách package rỗng, tên package `neuralese-lean-neuralese_pocket_lab` và thư mục `.lake`, cho thấy dự án Lean không phụ thuộc package bên ngoài.",
-      "tags": [
-        "configuration",
-        "lean4",
-        "lake",
-        "manifest",
-        "build-system"
-      ],
-      "complexity": "simple"
-    },
-    {
-      "id": "config:lean/lakefile.toml",
-      "type": "config",
-      "name": "lakefile.toml",
-      "filePath": "lean/lakefile.toml",
-      "summary": "Cấu hình build Lake cho dự án Lean: khai báo package `neuralese-lean-neuralese_pocket_lab` phiên bản 1.0.0 với target mặc định và thư viện `NeuraleseVerify`, nơi chứa các định lý kiểm chứng X25519.",
-      "tags": [
-        "configuration",
-        "lean4",
-        "lake",
-        "build-system",
-        "toml"
-      ],
-      "complexity": "simple"
     },
     {
       "id": "file:CITATION.cff",
@@ -1672,6 +1624,35 @@
         "manifest"
       ],
       "complexity": "moderate"
+    },
+    {
+      "id": "document:lean/README.md",
+      "type": "document",
+      "name": "README.md",
+      "filePath": "lean/README.md",
+      "summary": "Tài liệu hướng dẫn về mô hình xác minh Lean 4 cho Neuralese Pocket Lab: mô hình chỉ-kernel gồm bộ 182 định lý cho phần đại số cốt lõi, cách chạy `lake build`, danh sách tên định lý chính (vector NTP và X25519 RFC 7748) và phạm vi giới hạn của mô hình rút gọn.",
+      "tags": [
+        "documentation",
+        "lean4",
+        "verification",
+        "model",
+        "entry-point"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:lean/lakefile.toml",
+      "type": "config",
+      "name": "lakefile.toml",
+      "filePath": "lean/lakefile.toml",
+      "summary": "Cấu hình Lake cho dự án Lean 4 `neuralese-lean-neuralese_pocket_lab` phiên bản 1.1.0, khai báo thư viện `NeuraleseVerify` là mục tiêu mặc định để `lake build` dựng toàn bộ mô hình xác minh.",
+      "tags": [
+        "configuration",
+        "lean4",
+        "build-system",
+        "lake"
+      ],
+      "complexity": "simple"
     }
   ],
   "edges": [
@@ -2252,55 +2233,6 @@
     {
       "source": "file:app/src/main/assets/academy/styles.css",
       "target": "file:app/src/main/assets/academy/lab.html",
-      "type": "related",
-      "direction": "forward",
-      "weight": 0.5
-    },
-    {
-      "source": "document:lean/README.md",
-      "target": "file:lean/NeuraleseVerify/PocketLab.lean",
-      "type": "documents",
-      "direction": "forward",
-      "weight": 0.5
-    },
-    {
-      "source": "document:lean/README.md",
-      "target": "file:lean/NeuraleseVerify/Basic.lean",
-      "type": "documents",
-      "direction": "forward",
-      "weight": 0.5
-    },
-    {
-      "source": "document:lean/README.md",
-      "target": "config:lean/lakefile.toml",
-      "type": "related",
-      "direction": "forward",
-      "weight": 0.5
-    },
-    {
-      "source": "config:lean/lakefile.toml",
-      "target": "file:lean/NeuraleseVerify.lean",
-      "type": "configures",
-      "direction": "forward",
-      "weight": 0.6
-    },
-    {
-      "source": "config:lean/lakefile.toml",
-      "target": "file:lean/NeuraleseVerify/PocketLab.lean",
-      "type": "configures",
-      "direction": "forward",
-      "weight": 0.6
-    },
-    {
-      "source": "config:lean/lakefile.toml",
-      "target": "file:lean/NeuraleseVerify/Basic.lean",
-      "type": "configures",
-      "direction": "forward",
-      "weight": 0.6
-    },
-    {
-      "source": "config:lean/lake-manifest.json",
-      "target": "config:lean/lakefile.toml",
       "type": "related",
       "direction": "forward",
       "weight": 0.5
@@ -3202,6 +3134,41 @@
       "weight": 1
     },
     {
+      "source": "document:lean/README.md",
+      "target": "file:lean/NeuraleseVerify/Basic.lean",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:lean/README.md",
+      "target": "file:lean/NeuraleseVerify/PocketLab.lean",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "config:lean/lakefile.toml",
+      "target": "file:lean/NeuraleseVerify.lean",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:lean/lakefile.toml",
+      "target": "file:lean/NeuraleseVerify/Basic.lean",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:lean/lakefile.toml",
+      "target": "file:lean/NeuraleseVerify/PocketLab.lean",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
       "source": "file:app/src/main/assets/academy/app.mjs",
       "target": "file:app/src/main/assets/academy/content.mjs",
       "type": "imports",
@@ -3282,8 +3249,7 @@
         "file:lean/NeuraleseVerify.lean",
         "file:lean/NeuraleseVerify/Basic.lean",
         "file:lean/NeuraleseVerify/PocketLab.lean",
-        "config:lean/lakefile.toml",
-        "config:lean/lake-manifest.json"
+        "config:lean/lakefile.toml"
       ]
     },
     {
@@ -3408,7 +3374,6 @@
       "nodeIds": [
         "document:lean/README.md",
         "config:lean/lakefile.toml",
-        "config:lean/lake-manifest.json",
         "file:lean/NeuraleseVerify.lean"
       ]
     },
