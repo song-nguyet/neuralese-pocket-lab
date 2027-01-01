@@ -302,6 +302,16 @@ def main() -> int:
             "&& document.querySelector('[data-lesson-title]')?.textContent === 'Trạng thái vectơ'",
             description="seven Academy lessons and initial lesson",
         )
+        def click_next(expected_hash: str) -> None:
+            cdp.evaluate("document.querySelector('#academy-next [data-action=\"next\"]').click()")
+            wait_for(
+                cdp,
+                "location.hash",
+                predicate=lambda value: value == expected_hash,
+                description=f"Academy navigation to {expected_hash}",
+            )
+
+        # Complete all seven lessons through the same DOM controls a learner uses.
         cdp.evaluate(
             """(() => {
               const input = document.getElementById('vector-x');
@@ -313,18 +323,114 @@ def main() -> int:
         wait_for(
             cdp,
             "document.getElementById('academy-progress')?.textContent.includes('1 / 7')",
-            description="first Academy check completion",
+            description="lesson 1 (vectors) completion",
         )
+        click_next("#lesson/relay")
+        cdp.evaluate(
+            """(() => {
+              document.querySelectorAll('#academy-experiment input[type="checkbox"]')[0].click();
+              document.querySelectorAll('#academy-experiment input[type="checkbox"]')[2].click();
+              return true;
+            })()"""
+        )
+        wait_for(
+            cdp,
+            "document.getElementById('academy-progress')?.textContent.includes('2 / 7')",
+            description="lesson 2 (relay) completion",
+        )
+        click_next("#lesson/wire")
+        cdp.evaluate(
+            """(() => {
+              document.querySelector('#academy-experiment input[type="checkbox"]').click();
+              const before = document.getElementById('wire-before');
+              before.value = 'accepted';
+              before.dispatchEvent(new Event('change', { bubbles: true }));
+              const after = document.getElementById('wire-after');
+              after.value = 'rejected';
+              after.dispatchEvent(new Event('change', { bubbles: true }));
+              return true;
+            })()"""
+        )
+        wait_for(
+            cdp,
+            "document.getElementById('academy-progress')?.textContent.includes('3 / 7')",
+            description="lesson 3 (wire frames) completion",
+        )
+        click_next("#lesson/firewall")
+        cdp.evaluate(
+            """(() => {
+              document.querySelector('input[name="firewall-conclusion"][value="scoped-probe"]').click();
+              return true;
+            })()"""
+        )
+        wait_for(
+            cdp,
+            "document.getElementById('academy-progress')?.textContent.includes('4 / 7')",
+            description="lesson 4 (firewall) completion",
+        )
+        click_next("#lesson/evidence")
+        cdp.evaluate(
+            """(() => {
+              const card = document.getElementById('evidence-card');
+              card.value = '0';
+              card.dispatchEvent(new Event('change', { bubbles: true }));
+              document.querySelector('input[name="evidence-answer"]').click();
+              return true;
+            })()"""
+        )
+        wait_for(
+            cdp,
+            "document.getElementById('academy-progress')?.textContent.includes('5 / 7')",
+            description="lesson 5 (evidence cards) completion",
+        )
+        click_next("#lesson/depth")
+        cdp.evaluate(
+            """(() => {
+              let target = document.getElementById('depth-target');
+              target.value = '8';
+              target.dispatchEvent(new Event('change', { bubbles: true }));
+              target = document.getElementById('depth-target');
+              target.value = '24';
+              target.dispatchEvent(new Event('change', { bubbles: true }));
+              return true;
+            })()"""
+        )
+        wait_for(
+            cdp,
+            "document.getElementById('academy-progress')?.textContent.includes('6 / 7')",
+            description="lesson 6 (depth) completion",
+        )
+        click_next("#lesson/multislot")
+        cdp.evaluate(
+            """(() => {
+              document.querySelector('input[name="multislot-mode"][value="k4"]').click();
+              document.querySelector('input[name="multislot-mode"][value="repeat"]').click();
+              return true;
+            })()"""
+        )
+        wait_for(
+            cdp,
+            "document.getElementById('academy-progress')?.textContent.includes('7 / 7')",
+            description="lesson 7 (multislot) completion",
+        )
+        click_next("#lesson/multislot")
+        wait_for(
+            cdp,
+            "document.getElementById('academy-checkpoint')?.textContent || ''",
+            predicate=lambda value: "Đã hoàn thành" in str(value),
+            description="Academy completion checkpoint",
+        )
+
         cdp.evaluate("document.getElementById('academy-export').click()")
         exported = wait_for(
             cdp,
             "document.getElementById('academy-transfer-json')?.value || ''",
             predicate=lambda value: "neuralese-academy-progress" in str(value)
-            and "vectors" in str(value),
+            and "multislot" in str(value),
             description="progress JSON export in WebView",
         )
         parsed_export = json.loads(exported)
-        assert "vectors" in parsed_export["progress"]["completedLessons"], parsed_export
+        assert len(parsed_export["progress"]["completedLessons"]) == 7, parsed_export
         cdp.evaluate("document.getElementById('academy-close-transfer').click()")
         cdp.evaluate("document.getElementById('academy-reset').click()")
         wait_for(
@@ -334,19 +440,32 @@ def main() -> int:
         )
         cdp.evaluate("document.getElementById('academy-import').click()")
         cdp.evaluate(
-            "(() => { const area = document.getElementById('academy-transfer-json'); "
-            f"area.value = {json.dumps(exported)}; "
-            "document.getElementById('academy-apply-import').click(); return true; })()"
+            """(() => {
+              const input = document.getElementById('academy-import-file');
+              const file = new File([EXPORTED_JSON], 'progress.json', { type: 'application/json' });
+              const transfer = new DataTransfer();
+              transfer.items.add(file);
+              input.files = transfer.files;
+              input.dispatchEvent(new Event('change', { bubbles: true }));
+              return true;
+            })()""".replace("EXPORTED_JSON", json.dumps(exported))
         )
         wait_for(
             cdp,
-            "document.getElementById('academy-progress')?.textContent.includes('1 / 7') "
-            "&& (localStorage.getItem('neuralese.academy.progress.v1') || '').includes('vectors')",
+            "document.getElementById('academy-transfer-json')?.value || ''",
+            predicate=lambda value: "neuralese-academy-progress" in str(value),
+            description="progress JSON file load in WebView",
+        )
+        cdp.evaluate("document.getElementById('academy-apply-import').click()")
+        wait_for(
+            cdp,
+            "document.getElementById('academy-progress')?.textContent.includes('7 / 7') "
+            "&& (localStorage.getItem('neuralese.academy.progress.v1') || '').includes('multislot')",
             description="progress JSON import in WebView",
         )
-        print("Academy WebView OK: 7 lessons, check progress, export/import")
+        print("Academy WebView OK: all 7 lesson checks, export/import")
 
-        # 3. Full C01-C56 Claim Explorer in the WebView.
+        # 3. Full C01-C56 Claim Explorer, search and status filter in the WebView.
         navigate(cdp, "https://appassets.androidplatform.net/assets/academy/reference.html", "Thuật ngữ")
         wait_for(
             cdp,
@@ -371,15 +490,49 @@ def main() -> int:
             })()""",
             description="Claim Explorer search filter",
         )
-        print("Claim Explorer WebView OK: 56 cards, C56 search")
+        cdp.evaluate(
+            """(() => {
+              const input = document.getElementById('reference-search');
+              input.value = '';
+              input.dispatchEvent(new Event('input', { bubbles: true }));
+              const status = document.getElementById('reference-status');
+              status.value = 'demo';
+              status.dispatchEvent(new Event('change', { bubbles: true }));
+              return true;
+            })()"""
+        )
+        wait_for(
+            cdp,
+            """(() => {
+              const cards = document.querySelectorAll('#reference-claims .claim-card');
+              return cards.length > 0 && cards.length < 56 &&
+                [...cards].every(card => card.querySelector('.academy-status')?.textContent.includes('demo'));
+            })()""",
+            description="Claim Explorer demo status filter",
+        )
+        print("Claim Explorer WebView OK: 56 cards, C56 search, demo filter")
 
-        # 4. Appendix renders offline.
+        # 4. Appendix renders offline and recalculates layer remaining.
         navigate(cdp, "https://appassets.androidplatform.net/assets/academy/appendix.html", "Advanced appendix")
         wait_for(
             cdp,
             "document.getElementById('appendix-remaining')?.textContent || ''",
             predicate=lambda value: str(value).strip() == "13",
             description="appendix initial remaining layers",
+        )
+        cdp.evaluate(
+            """(() => {
+              const target = document.getElementById('appendix-target');
+              target.value = '24';
+              target.dispatchEvent(new Event('change', { bubbles: true }));
+              return true;
+            })()"""
+        )
+        wait_for(
+            cdp,
+            "document.getElementById('appendix-remaining')?.textContent || ''",
+            predicate=lambda value: str(value).strip() == "5",
+            description="appendix recalculated remaining layers",
         )
 
         # 5. Lab page and its bundled root iframe.
