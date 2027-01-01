@@ -560,7 +560,31 @@ def main() -> int:
                 break
             time.sleep(0.5)
         if not point:
-            xml_snippet = adb("shell", "cat", "/sdcard/window.xml", check=False)[:3000]
+            # DocumentsUI often opens on "Recent", which may not index a freshly
+            # pushed file. Open the roots drawer and browse Downloads directly.
+            adb("shell", "input", "swipe", "5", "1200", "850", "1200", "250")
+            downloads_point = None
+            drawer_deadline = time.monotonic() + 10
+            while time.monotonic() < drawer_deadline:
+                downloads_point = (
+                    document_picker_point("Downloads")
+                    or document_picker_point("Tải xuống")
+                )
+                if downloads_point:
+                    break
+                time.sleep(0.5)
+            if not downloads_point:
+                xml = adb("shell", "cat", "/sdcard/window.xml", check=False)[:6000]
+                raise AssertionError(f"Downloads root not visible in Android document picker: {xml}")
+            adb("shell", "input", "tap", str(downloads_point[0]), str(downloads_point[1]))
+            deadline = time.monotonic() + 15
+            while time.monotonic() < deadline:
+                point = document_picker_point("neuralese-smoke-progress")
+                if point:
+                    break
+                time.sleep(0.5)
+        if not point:
+            xml_snippet = adb("shell", "cat", "/sdcard/window.xml", check=False)[:6000]
             raise AssertionError(f"pushed file not visible in Android document picker: {xml_snippet}")
         adb("shell", "input", "tap", str(point[0]), str(point[1]))
         wait_resumed(
