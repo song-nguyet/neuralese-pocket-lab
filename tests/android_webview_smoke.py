@@ -63,6 +63,27 @@ def wait_for_boot(timeout: int = 120) -> None:
     raise TimeoutError("Android emulator did not finish booting")
 
 
+def resumed_activity() -> str:
+    output = adb("shell", "dumpsys", "activity", "activities", check=False)
+    lines = [
+        line.strip()
+        for line in output.splitlines()
+        if "ResumedActivity" in line or "resumedActivity" in line
+    ]
+    return lines[0] if lines else ""
+
+
+def wait_resumed(predicate, description: str, timeout: int = 20) -> str:
+    deadline = time.monotonic() + timeout
+    last = ""
+    while time.monotonic() < deadline:
+        last = resumed_activity()
+        if last and predicate(last):
+            return last
+        time.sleep(0.25)
+    raise AssertionError(f"Timed out waiting for resumed activity: {description}; last={last!r}")
+
+
 def launch_app() -> None:
     adb("shell", "am", "force-stop", PACKAGE)
     # Explicit opt-in extra: normal release launches keep WebView debugging off.
@@ -456,6 +477,26 @@ def main() -> int:
             description="Academy reset",
         )
         cdp.evaluate("document.getElementById('academy-import').click()")
+        # Exercise the native WebChromeClient file chooser: it should open a
+        # system document picker, and BACK should cleanly return to the WebView.
+        cdp.evaluate("document.getElementById('academy-import-file').click()")
+        chooser = wait_resumed(
+            lambda line: "neuralesepocketlab" not in line
+            and any(key in line for key in ("documentsui", "DocumentsActivity", "ResolverActivity", "ChooserActivity")),
+            "Android system file chooser",
+        )
+        print(f"native file chooser opened: {chooser.split('u0 ')[-1].split(' ')[0]}")
+        adb("shell", "input", "keyevent", "4")
+        wait_resumed(
+            lambda line: PACKAGE in line,
+            "return to Pocket Lab after cancelling file chooser",
+        )
+        wait_for(
+            cdp,
+            "document.querySelectorAll('#academy-transfer-panel').length === 1 "
+            "&& !document.getElementById('academy-transfer-panel').hidden",
+            description="Academy import panel after file chooser cancel",
+        )
         cdp.evaluate(
             """(() => {
               const input = document.getElementById('academy-import-file');
