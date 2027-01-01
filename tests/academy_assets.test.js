@@ -28,6 +28,8 @@ const requiredAssets = [
   "reference.html",
   "reference.mjs",
   "claims-data.mjs",
+  "icon-192.png",
+  "icon-512.png",
 ];
 
 function sha256(file) {

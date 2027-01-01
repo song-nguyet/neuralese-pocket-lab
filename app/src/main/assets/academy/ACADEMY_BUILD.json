@@ -1,11 +1,11 @@
 {
-  "sourceCommit": "27b606a3ea59dbdc7a843cec6aa1661500502701",
+  "sourceCommit": "f0d3fbbe884c934cf119ad334a3d6d81f4df4e50",
   "source": "academy/",
   "files": [
     {
       "path": "README.md",
-      "size": 5170,
-      "sha256": "57f55da6206beb53250a86060098ff6a61ecd58aeab284b168867cbe4796fc26"
+      "size": 5233,
+      "sha256": "dfec61dabd4e3f800f2c9a6f71827e8801f73651feb2cf21e1ba9c3983d38409"
     },
     {
       "path": "app.mjs",
@@ -38,6 +38,16 @@
       "sha256": "fd65ed41e4754270075cb995a304f83a2160839b100c4e0ebfe91c8e6f020a76"
     },
     {
+      "path": "icon-192.png",
+      "size": 28322,
+      "sha256": "7a34c413037fd1897860e6c3f21ada05f1d1827d007bfe30c6fc38904df57514"
+    },
+    {
+      "path": "icon-512.png",
+      "size": 67422,
+      "sha256": "b7a18c695da0888d2c8e98f893fcea781a0a4d2dde3e736fbfb5cab5b9fd1b89"
+    },
+    {
       "path": "index.html",
       "size": 9241,
       "sha256": "c0036d3caf655a0f2359338a1de6fd95a795a1e932f2cb0f0fb29292525421e5"
@@ -49,8 +59,8 @@
     },
     {
       "path": "manifest.webmanifest",
-      "size": 482,
-      "sha256": "ad3c2fa451cec4237c5a1f92c7ae7dacb349bed0d340cef75e924b9b74d5eaaa"
+      "size": 873,
+      "sha256": "12763c62cfd3fab2703a211ed51e7e75811c8af0e88da3962eb1b033ff4a263a"
     },
     {
       "path": "reference.html",
