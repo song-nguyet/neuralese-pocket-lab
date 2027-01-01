@@ -226,7 +226,7 @@ def navigate(cdp: CDP, url: str, title_contains: str, timeout: int = 30) -> None
     try:
         wait_for(
             cdp,
-            "document.readyState === 'complete' && location.href === "
+            "document.readyState === 'complete' && location.href.split('#')[0] === "
             + json.dumps(url)
             + " ? document.title : ''",
             predicate=lambda value: title_contains in str(value),
