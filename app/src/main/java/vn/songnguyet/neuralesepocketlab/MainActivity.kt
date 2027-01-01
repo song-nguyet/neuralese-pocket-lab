@@ -2,12 +2,15 @@ package vn.songnguyet.neuralesepocketlab
 
 import android.annotation.SuppressLint
 import android.app.Activity
+import android.content.ContentValues
 import android.content.Intent
 import android.content.pm.ApplicationInfo
 import android.graphics.Color
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.Environment
+import android.provider.MediaStore
 import android.view.View
 import android.view.Window
 import android.webkit.JavascriptInterface
@@ -20,6 +23,7 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import java.io.BufferedReader
 import java.io.ByteArrayInputStream
+import java.io.File
 import java.io.InputStreamReader
 import java.net.HttpURLConnection
 import java.net.InetAddress
@@ -29,6 +33,7 @@ import kotlin.math.cos
 import kotlin.math.exp
 import kotlin.math.ln
 import kotlin.math.sqrt
+import org.json.JSONObject
 
 class MainActivity : Activity() {
 
@@ -235,8 +240,55 @@ class MainActivity : Activity() {
             )
         }
 
-        private fun isAllowedLocalHost(host: String): Boolean {
-            val h = host.lowercase().trimEnd('.')
+        @JavascriptInterface
+        fun saveProgressJson(filename: String, content: String): String {
+            val safeName = filename
+                .replace(Regex("[^A-Za-z0-9._-]"), "_")
+                .take(120)
+                .ifBlank { "neuralese-academy-progress.json" }
+            if (content.length > 512 * 1024) {
+                return JSONObject().put("ok", false).put("error", "payload_too_large").toString()
+            }
+            return try {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    val values = ContentValues().apply {
+                        put(MediaStore.Downloads.DISPLAY_NAME, safeName)
+                        put(MediaStore.Downloads.MIME_TYPE, "application/json")
+                        put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/NeuraleseAcademy")
+                        put(MediaStore.Downloads.IS_PENDING, 1)
+                    }
+                    val uri = contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
+                        ?: throw IllegalStateException("media_store_insert_failed")
+                    try {
+                        contentResolver.openOutputStream(uri)?.use { it.write(content.toByteArray(Charsets.UTF_8)) }
+                            ?: throw IllegalStateException("open_output_stream_failed")
+                        values.clear()
+                        values.put(MediaStore.Downloads.IS_PENDING, 0)
+                        contentResolver.update(uri, values, null, null)
+                        JSONObject()
+                            .put("ok", true)
+                            .put("location", "Download/NeuraleseAcademy/$safeName")
+                            .toString()
+                    } catch (inner: Exception) {
+                        runCatching { contentResolver.delete(uri, null, null) }
+                        throw inner
+                    }
+                } else {
+                    val dir = getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS) ?: filesDir
+                    if (!dir.exists()) dir.mkdirs()
+                    val target = File(dir, safeName)
+                    target.writeText(content, Charsets.UTF_8)
+                    JSONObject()
+                        .put("ok", true)
+                        .put("location", target.absolutePath)
+                        .toString()
+                }
+            } catch (e: Exception) {
+                JSONObject().put("ok", false).put("error", e.javaClass.simpleName).toString()
+            }
+        }
+
+        private fun isAllowedLocalHost(host: String): Boolean {            val h = host.lowercase().trimEnd('.')
             val privateIpv4 = Regex("""^(?:127|10)(?:\.\d{1,3}){3}$|^192\.168(?:\.\d{1,3}){2}$|^172\.(?:1[6-9]|2\d|3[01])(?:\.\d{1,3}){2}$""")
             if (h == "localhost") return true
             if (h.contains(':')) {

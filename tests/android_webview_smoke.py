@@ -431,6 +431,23 @@ def main() -> int:
         )
         parsed_export = json.loads(exported)
         assert len(parsed_export["progress"]["completedLessons"]) == 7, parsed_export
+        cdp.evaluate("document.getElementById('academy-download').click()")
+        save_status = wait_for(
+            cdp,
+            "document.getElementById('academy-transfer-status')?.textContent || ''",
+            predicate=lambda value: "Download/NeuraleseAcademy" in str(value),
+            description="native Android progress JSON save",
+        )
+        assert "neuralese-academy-progress.json" in save_status, save_status
+        saved_raw = adb(
+            "shell",
+            "cat",
+            "/sdcard/Download/NeuraleseAcademy/neuralese-academy-progress.json",
+            check=False,
+        )
+        saved_json = json.loads(saved_raw)
+        assert saved_json == parsed_export, saved_json
+        adb("shell", "rm", "-rf", "/sdcard/Download/NeuraleseAcademy", check=False)
         cdp.evaluate("document.getElementById('academy-close-transfer').click()")
         cdp.evaluate("document.getElementById('academy-reset').click()")
         wait_for(

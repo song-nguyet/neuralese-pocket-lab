@@ -1,16 +1,16 @@
 {
-  "sourceCommit": "4c6f9770b627b90a8a96a9e564a56cd033e36559",
+  "sourceCommit": "773a78347fe289529f8caf1e386d4f0b09e898d7",
   "source": "academy/",
   "files": [
     {
       "path": "README.md",
-      "size": 5011,
-      "sha256": "424b11b1e00ae9315a7fbc15f44e778e3c73c989e8abcf26414162661a175c1d"
+      "size": 5170,
+      "sha256": "57f55da6206beb53250a86060098ff6a61ecd58aeab284b168867cbe4796fc26"
     },
     {
       "path": "app.mjs",
-      "size": 52377,
-      "sha256": "7d43364e082a048f349e86b96f6c44750a92992032428d7c0b2a5848ccbcb6ef"
+      "size": 53212,
+      "sha256": "8ea20736e635d8c2ed189bb127706788b21c981cdf636aa97b7cc5937458aee9"
     },
     {
       "path": "appendix.html",

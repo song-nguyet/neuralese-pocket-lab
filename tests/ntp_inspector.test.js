@@ -71,6 +71,9 @@ const workflow = fs.readFileSync(
 );
 
 assert.match(activity, /fun runNativeDemoProbe\(\)/);
+assert.match(activity, /fun saveProgressJson\(/);
+assert.match(activity, /MediaStore\.Downloads\.EXTERNAL_CONTENT_URI/);
+assert.match(activity, /"Download\/NeuraleseAcademy\/\$safeName"/);
 assert.doesNotMatch(activity, /runNativeOctalogyAudit/);
 assert.match(activity, /"demo_only":true,"certified":false/);
 assert.doesNotMatch(activity, /"certified":true/);
