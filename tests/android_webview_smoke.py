@@ -211,6 +211,29 @@ class CDP:
         return result.get("result", {}).get("value")
 
 
+def click_element(cdp: CDP, selector: str) -> None:
+    rect = cdp.evaluate(
+        f"""(() => {{
+          const element = document.querySelector({json.dumps(selector)});
+          if (!element) throw new Error('missing element: {selector}');
+          element.scrollIntoView({{ block: 'center' }});
+          const box = element.getBoundingClientRect();
+          return {{ x: box.x + box.width / 2, y: box.y + box.height / 2 }};
+        }})()"""
+    )
+    for event_type in ("mousePressed", "mouseReleased"):
+        cdp.call(
+            "Input.dispatchMouseEvent",
+            {
+                "type": event_type,
+                "x": rect["x"],
+                "y": rect["y"],
+                "button": "left",
+                "clickCount": 1,
+            },
+        )
+
+
 def wait_for(
     cdp: CDP,
     expression: str,
@@ -477,9 +500,10 @@ def main() -> int:
             description="Academy reset",
         )
         cdp.evaluate("document.getElementById('academy-import').click()")
-        # Exercise the native WebChromeClient file chooser: it should open a
-        # system document picker, and BACK should cleanly return to the WebView.
-        cdp.evaluate("document.getElementById('academy-import-file').click()")
+        # Exercise the native WebChromeClient file chooser with a real user
+        # gesture (CDP mouse click): it should open a system document picker,
+        # and BACK should cleanly return to the WebView.
+        click_element(cdp, "#academy-import-file")
         chooser = wait_resumed(
             lambda line: "neuralesepocketlab" not in line
             and any(key in line for key in ("documentsui", "DocumentsActivity", "ResolverActivity", "ChooserActivity")),
