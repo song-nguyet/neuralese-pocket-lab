@@ -165,4 +165,4 @@ jobs:
           disable-animations: true
           emulator-options: -no-snapshot -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -camera-back none
           script: |
-            APK=$(find "$RUNNER_TEMP/apk" -name '*.apk' -print -quit) && test -n "$APK" && adb install -r "$APK" && python3 tests/android_webview_smoke.py "$APK"
+            APK=$(find "$RUNNER_TEMP/apk" -name '*.apk' -print -quit) && test -n "$APK" && adb install -r "$APK" && (python3 tests/android_webview_smoke.py "$APK" || (adb logcat -d -t 600; exit 1))

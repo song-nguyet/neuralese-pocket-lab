@@ -217,18 +217,32 @@ def wait_for(
 
 def navigate(cdp: CDP, url: str, title_contains: str, timeout: int = 30) -> None:
     try:
-        cdp.evaluate(f"location.href = {json.dumps(url)};")
-    except Exception:  # noqa: BLE001 - navigation often destroys the execution context
-        pass
-    wait_for(
-        cdp,
-        "document.readyState === 'complete' && location.href === "
-        + json.dumps(url)
-        + " ? document.title : ''",
-        predicate=lambda value: title_contains in str(value),
-        timeout=timeout,
-        description=f"navigation to {url} ({title_contains})",
-    )
+        result = cdp.call("Page.navigate", {"url": url})
+    except Exception as error:  # noqa: BLE001
+        print(f"Page.navigate({url}) raised: {error}", flush=True)
+        result = {}
+    if result.get("errorText"):
+        print(f"Page.navigate({url}) errorText: {result['errorText']}", flush=True)
+    try:
+        wait_for(
+            cdp,
+            "document.readyState === 'complete' && location.href === "
+            + json.dumps(url)
+            + " ? document.title : ''",
+            predicate=lambda value: title_contains in str(value),
+            timeout=timeout,
+            description=f"navigation to {url} ({title_contains})",
+        )
+    except AssertionError:
+        try:
+            state = cdp.evaluate(
+                "({ href: location.href, title: document.title, ready: document.readyState, "
+                "body: (document.body?.innerText || '').slice(0, 300) })"
+            )
+            print(f"navigation diagnostic for {url}: {state!r}", flush=True)
+        except Exception as error:  # noqa: BLE001
+            print(f"navigation diagnostic for {url} failed: {error}", flush=True)
+        raise
 
 
 def local_websocket_url(websocket_url: str, local_port: int) -> str:
