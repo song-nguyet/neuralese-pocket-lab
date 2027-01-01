@@ -4,3 +4,9 @@ app/build/
 release.keystore
 *.apk
 local.properties
+
+# Understand Anything scratch (knowledge graph artifacts are committed)
+.ua/intermediate/
+.ua/cache/
+.ua/tmp/
+.ua/.trash*/

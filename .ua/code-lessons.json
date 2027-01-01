@@ -1,0 +1,1873 @@
+{
+  "version": 1,
+  "generatedAt": "2027-01-01T01:56:30Z",
+  "files": {
+    "README.md": {
+      "overview": "Đây là tài liệu mở đầu của Neuralese Pocket Lab v4.0.2, một APK Android offline đóng gói đài quan sát 3D 8 chế độ, 5 kernel LLVM wasm32 SIMD128, trình xác minh khung NTP/2 và Neuralese Academy song ngữ. Tệp đóng vai trò bản đồ tổng thể của tour: nó nêu tuyên bố kỹ thuật, trạng thái bằng chứng và ranh giới an toàn trước khi người đọc đi vào mã nguồn. Cách đọc tốt nhất là đối chiếu từng tuyên bố ở đây với tệp tương ứng được giới thiệu ở các bước sau.",
+      "sections": [
+        {
+          "title": "Tiêu đề, liên kết giải thích và trạng thái bằng chứng",
+          "lineRange": [
+            1,
+            8
+          ],
+          "explanation": "Khối đầu tiên đặt tiêu đề phiên bản và ba liên kết quan trọng: bài giải thích khoa học song ngữ, DOI Zenodo và claims ledger. Đoạn **Evidence status** là phần đáng chú ý nhất: nó ghi rõ số lần tái lập độc lập bên ngoài là 0, kích thước và SHA-256 của artifact phát hành, và khẳng định đây là **demo** chứ không phải ứng dụng đã được kiểm toán. Cách viết này cố ý hạ thấp tuyên bố xuống đúng mức bằng chứng thay vì quảng cáo quá mức.",
+          "tourOrder": 1
+        },
+        {
+          "title": "Badge CI, tải APK và bản xem web",
+          "lineRange": [
+            10,
+            14
+          ],
+          "explanation": "Ba badge SVG trỏ tới trạng thái workflow GitHub Actions, trang tải APK đã ký và bản xem trước GitHub Pages. Chúng là các liên kết tĩnh tới shields.io, không phải mã thực thi, nhưng cho biết pipeline `build_android_apk.yml` và thư mục `docs/` chính là hai kênh phát hành của dự án.",
+          "tourOrder": 1
+        },
+        {
+          "title": "Tóm tắt gói và các năng lực chính",
+          "lineRange": [
+            16,
+            20
+          ],
+          "explanation": "Đoạn này liệt kê bốn trụ cột: đài quan sát 3D 8 chế độ, 5 kernel WASM SIMD128 kèm bộ xác minh NTP v0.1–v0.4, thanh trượt Tuned Lens 30 tầng và Neuralese Academy offline. Điểm cần nhớ là Academy được thiết kế để hoàn thành bài học **không** phụ thuộc WebGL/WebGPU/WASM hay cầu Android, và lab của nó chỉ nhúng lại `../index.html` thay vì sao chép mã. Những tuyên bố này chính là các node mà tour sẽ mở ra ở các bước 3–5.",
+          "tourOrder": 1
+        },
+        {
+          "title": "Ranh giới an ninh và hướng dẫn cài đặt",
+          "lineRange": [
+            22,
+            29
+          ],
+          "explanation": "Phần **Security & Evidence Boundaries** giải thích rằng bridge `runNativeDemoProbe()` chỉ là probe UI tất định (`demo_only: true`, `certified: false`), rằng khóa ký release đến từ biến môi trường chứ không hard-code, và rằng HTTP cleartext chỉ dành cho Ollama/proxy LAN với danh sách đích bị giới hạn. Đây là ngữ cảnh trực tiếp cho `MainActivity.kt` và `AndroidManifest.xml` ở bước 2. Lưu ý chi tiết filename APK `v4.0.0` được giữ lại như tên lịch sử dù phiên bản thực là 4.0.2.",
+          "tourOrder": 1
+        }
+      ]
+    },
+    "app/src/main/java/vn/songnguyet/neuralesepocketlab/MainActivity.kt": {
+      "overview": "Đây là toàn bộ lớp Java/Kotlin của ứng dụng: một `Activity` duy nhất dựng `WebView` và nạp `file:///android_asset/index.html`, tức mọi giao diện thực chất là web đóng gói trong APK. Ngoài việc cấu hình WebView an toàn, tệp còn cung cấp cầu `AndroidPocketBridge` với ba khả năng: đọc thông số thiết bị, chạy demo probe tất định và dò Ollama cục bộ. Đây là bước tour 2 — lớp vỏ mỏng nhưng chứa toàn bộ ranh giới an ninh của ứng dụng.",
+      "sections": [
+        {
+          "title": "Package, import và khai báo lớp",
+          "lineRange": [
+            1,
+            27
+          ],
+          "explanation": "Phần import cho thấy chính xác những gì Activity cần: `WebView`/`WebSettings`, `JavascriptInterface`, và các lớp mạng `HttpURLConnection`, `InetAddress`, `URI`. Sự có mặt của `kotlin.math.{acos, cos, exp, ln, sqrt}` là dấu hiệu cho thấy phần demo probe tính toán số học ngay trong Kotlin chứ không gọi native. Lớp kế thừa trực tiếp `Activity` thay vì `AppCompatActivity`, nên ứng dụng không kéo theo thư viện AndroidX nào.",
+          "tourOrder": 2
+        },
+        {
+          "title": "onCreate: cấu hình WebView và chặn điều hướng",
+          "lineRange": [
+            29,
+            64
+          ],
+          "explanation": "`onCreate` bật JavaScript và DOM storage nhưng tắt `allowContentAccess`, `allowFileAccessFromFileURLs` và `allowUniversalAccessFromFileURLs` — đây là các cờ quan trọng để nội dung `file://` không đọc được tệp tùy ý. `WebViewClient.shouldOverrideUrlLoading` trả về `true` (chặn) cho mọi URL không bắt đầu bằng `file:///android_asset/`, nên các liên kết ngoài không thể điều hướng WebView ra khỏi asset. Cuối cùng bridge được gắn với tên `AndroidPocketBridge` và trang chính được nạp từ asset.",
+          "tourOrder": 2
+        },
+        {
+          "title": "Xử lý nút Back",
+          "lineRange": [
+            66,
+            72
+          ],
+          "explanation": "`onBackPressed` ưu tiên `webView.goBack()` khi còn lịch sử duyệt web, chỉ thoát ứng dụng khi đã ở đầu. Kiểm tra `this::webView.isInitialized` bảo vệ trường hợp hiếm khi Back được gọi trước khi `onCreate` hoàn tất. Đây là chi tiết nhỏ nhưng cần thiết vì WebView có lịch sử điều hướng riêng tách khỏi back stack của Activity.",
+          "tourOrder": 2
+        },
+        {
+          "title": "getDeviceSpecs: thông số thiết bị cho UI",
+          "lineRange": [
+            74,
+            87
+          ],
+          "explanation": "Hàm `@JavascriptInterface` trả về một chuỗi JSON thủ công gồm ABI đầu tiên, số nhân CPU, phiên bản ứng dụng, nhà sản xuất và model. Toàn bộ phần đọc `packageManager` được bọc `try/catch` để trả `\"unknown\"` thay vì làm sập bridge. Vì chuỗi được ghép trực tiếp, các giá trị này phải là dữ liệu hệ thống đáng tin — không có đầu vào người dùng nào đi vào đây.",
+          "tourOrder": 2
+        },
+        {
+          "title": "runNativeDemoProbe: probe tất định có nhãn demo",
+          "lineRange": [
+            89,
+            124
+          ],
+          "explanation": "Hàm mô phỏng năm phép tính minh họa (SSPJ, sheaf η, Lindblad CHSH, Fisher–Rao, Yang–Mills RG) bằng công thức đóng, không đo mô hình thật. `nextGauss()` là SplitMix64 tự cài, nhưng lưu ý nó dùng `cos(1.7320508 * u1)` thay vì biến đổi Box–Muller chuẩn nên phân phối bị lệch — đúng như tài liệu dự án đã thừa nhận. Điểm thiết kế quan trọng là JSON trả về tự khai báo `demo_only: true` và `certified: false`, biến đây thành minh họa UI chứ không phải bằng chứng mật mã.",
+          "tourOrder": 2
+        },
+        {
+          "title": "isAllowedLocalHost: danh sách trắng loopback/private",
+          "lineRange": [
+            126,
+            143
+          ],
+          "explanation": "Đây là hàng rào an ninh chính của cầu Ollama: chỉ `localhost`, IPv4 riêng (10/8, 127/8, 192.168/16, 172.16–31) và IPv6 loopback/ULA/link-local mới được chấp nhận. Hàm kiểm tra cả bằng regex lẫn bằng `InetAddress.getByName`, rồi xác nhận lại bằng `isLoopbackAddress`/`isSiteLocalAddress`/`isLinkLocalAddress`. Việc phân giải tên miền được giới hạn bằng regex trước khi phân giải, nên một hostname công khai không thể lọt qua.",
+          "tourOrder": 2
+        },
+        {
+          "title": "parseLocalOllamaEndpoint: chuẩn hóa URL an toàn",
+          "lineRange": [
+            145,
+            166
+          ],
+          "explanation": "Hàm từ chối URL rỗng, có khoảng trắng, sai scheme (chỉ `http`), có userinfo/query/fragment, hoặc có path khác `/`. Sau đó nó dựng lại một `URI` mới trỏ cố định tới `/api/tags`, nhờ vậy đầu vào của người dùng không thể chèn path hay tham số tùy ý vào request. Cổng mặc định là 80 khi URL không ghi cổng, và giá trị phải nằm trong 1..65535.",
+          "tourOrder": 2
+        },
+        {
+          "title": "probeLocalOllama: gọi HTTP có giới hạn",
+          "lineRange": [
+            168,
+            197
+          ],
+          "explanation": "Hàm dùng `HttpURLConnection` với timeout 2s/2.5s, tắt follow redirect và đọc tối đa 4096 ký tự để tránh treo WebView. Nếu body không bắt đầu bằng `{`, nó thay bằng `\"ok\"` để chuỗi JSON trả về luôn hợp lệ. Nhánh lỗi trả về gợi ý tiếng Việt kèm tên lớp exception, giúp người dùng phân biệt \"proxy chưa chạy\" với \"bị chặn đích\".",
+          "tourOrder": 2
+        }
+      ]
+    },
+    "app/src/main/AndroidManifest.xml": {
+      "overview": "Manifest khai báo một ứng dụng Android tối giản: quyền INTERNET, application không cho backup, bật cleartext traffic và một activity launcher duy nhất. Nó là bước tour 2 cùng với `MainActivity.kt` và icon launcher, giải thích vì sao APK chỉ cần một Activity và tại sao HTTP thường lại được phép. Mọi ràng buộc chi tiết hơn (chỉ loopback/private host) nằm trong mã Kotlin chứ không ở manifest.",
+      "sections": [
+        {
+          "title": "Quyền INTERNET và chú thích phạm vi",
+          "lineRange": [
+            1,
+            5
+          ],
+          "explanation": "Chỉ một quyền được khai báo là `INTERNET`, kèm chú thích nói rõ nó phục vụ Ollama/proxy LAN do người dùng chủ động gọi. Chú thích này quan trọng vì quyền INTERNET thường bị coi là dấu hiệu theo dõi; ở đây nó đi kèm giới hạn đích được cài trong `MainActivity`. Không có quyền vị trí, camera hay đọc bộ nhớ ngoài.",
+          "tourOrder": 2
+        },
+        {
+          "title": "Thuộc tính application",
+          "lineRange": [
+            7,
+            14
+          ],
+          "explanation": "`android:allowBackup=\"false\"` ngăn dữ liệu WebView/localStorage bị sao lưu tự động; `usesCleartextTraffic=\"true\"` là điều kiện cần để gọi `http://127.0.0.1:17890` hoặc Ollama trong Termux. Icon trỏ tới `@drawable/ic_launcher` (vector sẽ đọc ở tệp kế tiếp) và theme dùng `Theme.DeviceDefault.NoActionBar` để không phụ thuộc AppCompat. Đây là toàn bộ cấu hình ứng dụng — không có provider, service hay receiver.",
+          "tourOrder": 2
+        },
+        {
+          "title": "Activity launcher duy nhất",
+          "lineRange": [
+            15,
+            25
+          ],
+          "explanation": "`.MainActivity` được export và nhận intent MAIN/LAUNCHER, tức đây là điểm vào duy nhất của APK. `configChanges=\"orientation|screenSize|keyboardHidden\"` khiến xoay màn hình không tái tạo Activity, nhờ đó trạng thái WebView (canvas, tiến độ Academy) không bị mất khi người dùng xoay máy. Việc không khai báo `screenOrientation` cho phép cả chế độ dọc và ngang.",
+          "tourOrder": 2
+        }
+      ]
+    },
+    "app/src/main/res/drawable/ic_launcher.xml": {
+      "overview": "Đây là biểu tượng launcher dạng vector 108dp, vẽ một lục giác viền xanh ngọc trên nền tối với các đường chéo và một điểm sáng ở tâm. Tệp thuộc bước tour 2 vì nó là một trong ba mảnh của lớp vỏ Android, và vì vector drawable cho phép APK có icon sắc nét mà không cần nhiều mật độ ảnh. Cấu trúc rất đơn giản: bốn thẻ `path` trong một `vector`.",
+      "sections": [
+        {
+          "title": "Root vector 108dp",
+          "lineRange": [
+            1,
+            6
+          ],
+          "explanation": "`viewportWidth/Height` bằng 108 trùng với `width/height` tính bằng dp, nên hệ tọa độ path ánh xạ 1:1 và không cần scale. Đây là kích thước chuẩn của adaptive icon legacy; Android sẽ tự cắt theo mask của launcher.",
+          "tourOrder": 2
+        },
+        {
+          "title": "Nền tối và lục giác",
+          "lineRange": [
+            7,
+            14
+          ],
+          "explanation": "Path đầu tiên tô kín toàn bộ khung bằng màu nền `#070C1A`, đảm bảo icon không trong suốt trên wallpaper sáng. Path thứ hai vẽ lục giác bằng `pathData` thủ công (`M54,18 L85,36 ... Z`) với viền `#34D399` dày 3.5 và ruột `#0E1833`. Các màu này khớp với bảng màu của trang `index.html`.",
+          "tourOrder": 2
+        },
+        {
+          "title": "Đường chéo và tâm phát sáng",
+          "lineRange": [
+            15,
+            23
+          ],
+          "explanation": "Path thứ ba dùng `fillColor=\"#00000000\"` (trong suốt) nên chỉ hiện ba nét chéo màu cyan, tạo cảm giác khối cầu/đa tạp 3D bên trong lục giác. Path cuối là một cung tròn gần kín (`A10,10 0 1,1 53.9,44`) tô đặc màu xanh ngọc — mẹo vẽ hình tròn bằng arc vì vector drawable không có primitive circle. Toàn bộ icon không tham chiếu tài nguyên ngoài nên build không cần mipmap riêng.",
+          "tourOrder": 2
+        }
+      ]
+    },
+    "app/src/main/assets/index.html": {
+      "overview": "Đây là trang chính mà WebView nạp: một trang HTML duy nhất chứa CSS, markup, dữ liệu Tuned Lens, năm kernel WebAssembly nhúng base64 và toàn bộ logic đài quan sát 3D 8 chế độ. Trang phụ thuộc vào `ntp_inspector.js` (nạp ở dòng 120) cho phần xác minh khung NTP. Đây là bước tour 3, và hầu hết tương tác của người dùng — audit, relay LAN, inspector, thanh trượt lens — đều bắt đầu từ các nút trong tệp này.",
+      "sections": [
+        {
+          "title": "Head, metadata và CSS nội tuyến",
+          "lineRange": [
+            1,
+            32
+          ],
+          "explanation": "Toàn bộ giao diện dùng CSS biến trong `:root` với bảng màu tối và bốn màu nhấn (emerald, cyan, amber, coral). `viewport` khóa `user-scalable=no` để canvas không bị zoom khi vuốt; `touch-action:none` trên canvas sẽ chặn cuộn khi kéo xoay. Việc nhúng CSS thay vì tệp ngoài giúp trang chỉ cần một request asset duy nhất ngoài inspector.",
+          "tourOrder": 3
+        },
+        {
+          "title": "Header, badge runtime và 8 tab chế độ",
+          "lineRange": [
+            33,
+            52
+          ],
+          "explanation": "Khối `.hdr` chứa tiêu đề, badge `runtimeBadge` (được `bootKernels` cập nhật sau khi nạp WASM) và tám nút tab gọi `setMode(0..7)`. Mỗi tab tương ứng một đa tạp được vẽ trong `draw()`. Ở bản APK, dòng 41 là liên kết tương đối `academy/index.html`; bản `docs/index.html` thay bằng URL GitHub Pages — đây là khác biệt duy nhất giữa hai tệp.",
+          "tourOrder": 3
+        },
+        {
+          "title": "Card đài quan sát và card WASM/relay",
+          "lineRange": [
+            54,
+            79
+          ],
+          "explanation": "Card đầu chứa `<canvas id=\"cv3d\">` và `<pre id=\"log3d\">` — canvas là phần vẽ, pre là bản đọc chữ của cùng trạng thái nên vẫn hữu ích khi đồ họa lỗi. Card thứ hai nhóm các nút audit, split-privacy, health check proxy, gửi NTP/2 qua LAN và xem audit-log, cùng hai input cho URL proxy và payload. Các nút này gọi hàm toàn cục định nghĩa ở nửa sau của script, nên thứ tự khai báo không quan trọng.",
+          "tourOrder": 3
+        },
+        {
+          "title": "Card inspector NTP và Tuned Lens",
+          "lineRange": [
+            81,
+            105
+          ],
+          "explanation": "Card inspector cung cấp `textarea#ntpHex`, các nút nạp vector v0.2/v0.3/v0.4 và các nút verify, seal qua proxy, self-test. Chúng gọi các hàm do `ntp_inspector.js` gắn lên `window`, tạo ranh giới rõ ràng giữa UI và mật mã. Card lens dùng `<input type=\"range\" max=\"9\">` ánh xạ vào mảng 10 mốc tầng (0,4,8,...,29) chứ không phải 30 giá trị rời.",
+          "tourOrder": 3
+        },
+        {
+          "title": "Bảng NeuraleseBench và nạp inspector",
+          "lineRange": [
+            107,
+            120
+          ],
+          "explanation": "Bảng so sánh bốn hệ thống với Top-10, mức chặn kênh ngầm và điểm tổng; các con số này là dữ liệu tĩnh viết trong HTML, không tính toán tại chỗ. Dòng 120 nạp `ntp_inspector.js` bằng thẻ script thường (không phải module) để các hàm của nó gắn trực tiếp lên `window`. Thứ tự này bắt buộc: script nội tuyến phía sau mới gọi được inspector.",
+          "tourOrder": 3
+        },
+        {
+          "title": "TUNED_LENS_DATA và renderTunedLens",
+          "lineRange": [
+            121,
+            144
+          ],
+          "explanation": "Mảng 10 phần tử lưu KL so với tầng cuối, độ đồng thuận Top-1 và Top-3 của raw/tuned lens tại các tầng đại diện. `renderTunedLens(idx)` cập nhật badge và in bốn dòng text, dùng `TUNED_LENS_DATA[3]` làm fallback khi chỉ số không hợp lệ. `setTimeout(..., 0)` ở dòng 144 đảm bảo DOM đã sẵn sàng trước lần render đầu.",
+          "tourOrder": 3
+        },
+        {
+          "title": "Năm kernel WASM base64 và bootKernels",
+          "lineRange": [
+            145,
+            181
+          ],
+          "explanation": "Năm hằng chuỗi base64 chứa module wasm32 SIMD128 do clang biên dịch (tên module hiện trong phần `name` của wasm). `b64ToBytes` giải mã bằng `atob` rồi chuyển sang `Uint8Array`; `bootKernels` instantiate song song và lưu `exports` vào các biến toàn cục. Nếu bất kỳ bước nào ném lỗi, badge chuyển thành `FLOAT64 KERNEL ACTIVE` và `runAudit()` vẫn chạy — đây là thiết kế fallback có chủ đích. Cuối cùng `bootKernels` tự gọi `runAudit()` để điền kết quả ngay khi tải.",
+          "tourOrder": 3
+        },
+        {
+          "title": "runAudit, split-privacy và các lời gọi proxy",
+          "lineRange": [
+            183,
+            285
+          ],
+          "explanation": "`runAudit` ghép ba nguồn: thông số thiết bị/bridge, kết quả gọi các hàm WASM (Bhattacharyya, SO(3), Poincaré, Heyting, Casimir) và chuỗi fallback khi thiếu wasm. Các hàm proxy (`probeProxy`, `runLanNtp2Relay`, `viewProxyAuditLog`) dùng `fetch` tới `getProxyBase()` và in kết quả vào `#auditOut`; mọi lỗi mạng đều được bắt và biến thành hướng dẫn chạy `neuralese-cli serve-proxy`. `probeOllama` chọn bridge Android khi có, ngược lại gọi trực tiếp `127.0.0.1:11434`.",
+          "tourOrder": 3
+        },
+        {
+          "title": "Trạng thái 3D, phép chiếu và điều khiển",
+          "lineRange": [
+            287,
+            327
+          ],
+          "explanation": "Khối này khởi tạo `mode`, `shield`, góc xoay và mảng 110 hạt, rồi gắn ba listener pointer để xoay bằng cách kéo (dùng `setPointerCapture` nên không mất sự kiện khi ra ngoài canvas). `proj()` thực hiện xoay Y rồi X và chia theo z để tạo phối cảnh; đây là toàn bộ 'engine 3D' của dự án. `updLog()` là nguồn chữ duy nhất mô tả từng chế độ, được gọi lại mỗi khi đổi mode hoặc bật/tắt khiên.",
+          "tourOrder": 3
+        },
+        {
+          "title": "draw(): vòng vẽ 8 chế độ",
+          "lineRange": [
+            329,
+            479
+          ],
+          "explanation": "`draw()` tăng thời gian, tự xoay khi không kéo, xóa canvas rồi rẽ nhánh theo `mode` để vẽ tám cảnh: xuyến Fourier, bó Möbius, hố Kramers, cầu Bloch, mạng SO(3), đĩa Poincaré, đơn hình Kan và Universal Cognitive Bus. Điểm đáng học là biến `shield` thay đổi cả hình học lẫn màu: khi tắt, Möbius mở rộng thành vòng kín, dao động Yang–Mills tăng biên độ, các cạnh bus chuyển đỏ. Cuối hàm `requestAnimationFrame(draw)` giữ vòng lặp, và `draw()` được gọi một lần ngay sau khai báo để khởi động.",
+          "tourOrder": 3
+        }
+      ]
+    },
+    "docs/index.html": {
+      "overview": "Đây là bản sao của trang Pocket Lab dành cho GitHub Pages, về bản chất giống hệt `app/src/main/assets/index.html` (cùng 479 dòng, cùng script, cùng canvas). Khác biệt duy nhất nằm ở dòng 41: liên kết Academy trỏ tới bản host trực tuyến thay vì đường dẫn tương đối trong APK. Tệp thuộc bước tour 3 và là bản được test Node đối chiếu để đảm bảo hai bản không lệch nhau ngoài dòng liên kết.",
+      "sections": [
+        {
+          "title": "Head, metadata và CSS nội tuyến",
+          "lineRange": [
+            1,
+            32
+          ],
+          "explanation": "Cấu trúc head và bảng biến CSS giống bản trong assets, phục vụ cùng một giao diện tối. Vì đây là bản công khai trên GitHub Pages, các meta và font hệ thống không gọi tài nguyên ngoài, giữ được cam kết không theo dõi. Không có thẻ analytics hay CDN nào.",
+          "tourOrder": 3
+        },
+        {
+          "title": "Header và liên kết Academy trên web",
+          "lineRange": [
+            33,
+            52
+          ],
+          "explanation": "Điểm khác biệt duy nhất so với bản APK nằm ở dòng 41: nút Academy dùng URL `https://song-nguyet.github.io/academy/`, kèm ghi chú rằng bản offline nằm trong `app/src/main/assets/academy/index.html`. Tám tab chế độ và badge runtime giữ nguyên. Bài test `ntp_inspector.test.js` so sánh hai tệp và chấp nhận đúng một dòng khác biệt này.",
+          "tourOrder": 3
+        },
+        {
+          "title": "Card đài quan sát và card WASM/relay",
+          "lineRange": [
+            54,
+            79
+          ],
+          "explanation": "Hai card giữ nguyên id `cv3d`, `log3d`, `auditOut` và các nút gọi hàm toàn cục, nên mọi logic phía sau dùng chung với bản APK. Input `lanProxyUrl` mặc định `http://127.0.0.1:17890` vẫn hợp lý trên trình duyệt desktop khi chạy proxy cục bộ. Không có nhánh mã riêng cho bản docs.",
+          "tourOrder": 3
+        },
+        {
+          "title": "Inspector NTP, Tuned Lens, bảng bench và nạp script",
+          "lineRange": [
+            81,
+            120
+          ],
+          "explanation": "Các card inspector và lens dùng cùng id phần tử, nên `ntp_inspector.js` và `renderTunedLens` hoạt động không đổi. Bảng NeuraleseBench là markup tĩnh. Dòng 120 nạp `ntp_inspector.js` tương đối, cho phép cả Pages lẫn WebView tìm thấy inspector cùng thư mục.",
+          "tourOrder": 3
+        },
+        {
+          "title": "Dữ liệu Tuned Lens và renderer",
+          "lineRange": [
+            121,
+            144
+          ],
+          "explanation": "Mảng `TUNED_LENS_DATA` và hàm `renderTunedLens` giống hệt bản APK, kể cả fallback về phần tử thứ 3 và lần render trì hoãn bằng `setTimeout`. Vì dữ liệu nằm trong trang chứ không tải từ JSON, trang hoạt động hoàn toàn offline sau khi HTML được cache.",
+          "tourOrder": 3
+        },
+        {
+          "title": "Kernel WASM nhúng và khởi động",
+          "lineRange": [
+            145,
+            181
+          ],
+          "explanation": "Năm module wasm được nhúng base64 với cùng nội dung như bản APK, và `bootKernels` vẫn có nhánh fallback sang float64 khi trình duyệt thiếu SIMD128. Trên GitHub Pages, badge sẽ hiển thị `5 OFFLINE WASM SIMD` vì không có `AndroidPocketBridge`. Hàm tự gọi `runAudit()` sau khi nạp xong.",
+          "tourOrder": 3
+        },
+        {
+          "title": "Audit, relay LAN và dò Ollama",
+          "lineRange": [
+            183,
+            285
+          ],
+          "explanation": "Các hàm này dùng `fetch` tới proxy URL do người dùng nhập, nên trên web chúng chỉ hoạt động nếu proxy chạy và CORS cho phép; nếu không, khối catch hiển thị hướng dẫn. `probeOllama` ở bản web không có bridge nên gọi thẳng `http://127.0.0.1:11434/api/tags`. Đây là ví dụ rõ của việc cùng một mã thích nghi theo năng lực nền tảng.",
+          "tourOrder": 3
+        },
+        {
+          "title": "Điều khiển xoay và phép chiếu 3D",
+          "lineRange": [
+            287,
+            327
+          ],
+          "explanation": "Phần state, listener pointer và `proj()` giống bản APK; trên desktop, sự kiện pointer vẫn hoạt động với chuột. `updLog()` cung cấp bản mô tả chữ cho từng chế độ, hữu ích khi canvas không render. Không có khác biệt hành vi nào giữa hai bản ở khối này.",
+          "tourOrder": 3
+        },
+        {
+          "title": "Vòng vẽ tám chế độ",
+          "lineRange": [
+            329,
+            479
+          ],
+          "explanation": "`draw()` giữ nguyên toàn bộ tám nhánh vẽ và cách `shield` thay đổi hình học/màu sắc. Vòng lặp `requestAnimationFrame` chạy liên tục, nên trên thiết bị yếu đây là phần tốn CPU nhất của trang. Kết thúc tệp là `draw()` khởi động và thẻ đóng `</script></body></html>`.",
+          "tourOrder": 3
+        }
+      ]
+    },
+    "app/src/main/assets/ntp_inspector.js": {
+      "overview": "Đây là bản cài thuần JavaScript của bộ mật mã dùng để giải mã và xác minh khung NTP v0.1–v0.4, chạy hoàn toàn offline trong WebView. Tệp tự cài SHA-256, HMAC-SHA-256, HKDF, ChaCha20-Poly1305, Poly1305 và X25519 trên BigInt, kèm 15 vector tự kiểm và cửa sổ chống replay 64 gói. Đây là bước tour 4 và là đối tượng mà bộ test Node cùng mô hình Lean 4 đối chiếu.",
+      "sections": [
+        {
+          "title": "IIFE, bảng hằng SHA-256 và tiện ích byte",
+          "lineRange": [
+            1,
+            27
+          ],
+          "explanation": "Tệp bọc trong IIFE `\"use strict\"` để không rò biến ra global; chỉ những gì gắn lên `window` ở cuối mới là API công khai. `K256` là 64 hằng vòng của SHA-256. Các helper `hex/unhex/cat/ror/rotl` làm việc trên `Uint8Array`, còn `ctEq` so sánh constant-time bằng OR tích lũy — chi tiết quan trọng để tránh rò rỉ qua thời gian khi so tag.",
+          "tourOrder": 4
+        },
+        {
+          "title": "SHA-256, HMAC và HKDF",
+          "lineRange": [
+            29,
+            66
+          ],
+          "explanation": "`sha256` tự pad thông điệp (0x80 + độ dài 64-bit), xử lý từng block 64 byte và mở rộng schedule 16→64 word. `hmacSha256` băm khóa dài hơn 64 byte rồi áp ipad/opad chuẩn. `hkdfExtract`/`hkdfExpand` cài RFC 5869 với biến đếm 1 byte, cho phép dẫn xuất khóa và IV theo `info` — đây là cơ chế mà cả v0.3 và v0.4 dùng để tách khóa C2S/S2C.",
+          "tourOrder": 4
+        },
+        {
+          "title": "ChaCha20, Poly1305 và AEAD",
+          "lineRange": [
+            67,
+            115
+          ],
+          "explanation": "`chachaBlock` dựng state 16 word (hằng số, khóa, counter, nonce), chạy 10 vòng double-round rồi cộng ngược state gốc. `poly1305` dùng BigInt, kẹp `r` bằng mask `0x0ffffffc...` và rút gọn mod 2^130−5. `aeadTag` xây dữ liệu MAC theo đúng thứ tự RFC 8439 (AAD đã pad, ciphertext đã pad, độ dài 64-bit), còn `aeadOpen` kiểm tag trước rồi mới giải mã — thứ tự này là bắt buộc để không tiết lộ bản rõ khi tag sai.",
+          "tourOrder": 4
+        },
+        {
+          "title": "Hằng số giao thức và ba vector mẫu",
+          "lineRange": [
+            117,
+            124
+          ],
+          "explanation": "`MAGIC = \"NTP2\"`, khóa tham chiếu công khai cho v0.2/v0.3 và ba chuỗi hex của vector v0.2, v0.3, v0.4 là dữ liệu kiểm thử chuẩn của dự án. `BASIS_DESC` được băm để tạo `basis_id`, ràng buộc khung với một mô tả cơ sở nhất định. Vì đây là khóa test công khai, tệp không chứa bí mật thật.",
+          "tourOrder": 4
+        },
+        {
+          "title": "X25519 trên BigInt",
+          "lineRange": [
+            126,
+            164
+          ],
+          "explanation": "Cài đặt dùng thang Montgomery theo RFC 7748: clamp scalar (`&=248`, `&=127`, `|=64`), xóa bit cao của u, lặp 255 lần với `cswap` theo bit khóa. Nghịch đảo được tính bằng lũy thừa `p−2` thay vì Euclid mở rộng, đơn giản và đủ nhanh cho mục đích học tập. `x25519Dh` từ chối khóa công khai bậc thấp bằng cách kiểm tra bí mật chia sẻ toàn số 0 — đây là biện pháp chống tấn công điểm xoắn.",
+          "tourOrder": 4
+        },
+        {
+          "title": "deriveRefV04 và cache",
+          "lineRange": [
+            165,
+            184
+          ],
+          "explanation": "Hàm dựng lại toàn bộ handshake v0.4 từ hai khóa riêng mẫu: tính public key, DH, transcript băm (gồm basis_id, hai public key và hai trường 32 byte), rồi HKDF-extract với PSK để có master. Từ master nó dẫn xuất session id 2 byte và epoch-0, sau đó tách khóa/IV theo hướng C2S và S2C. Kết quả được cache trong `_refV04Cache` để không lặp lại phép X25519 tốn kém mỗi lần giải mã.",
+          "tourOrder": 4
+        },
+        {
+          "title": "ReplayWindow 64 gói",
+          "lineRange": [
+            186,
+            202
+          ],
+          "explanation": "Cửa sổ chống replay lưu `hi` (seq cao nhất) và `bm` (bitmap 64 bit). `check` từ chối seq 0, từ chối seq cũ hơn 64 và từ chối bit đã đặt; `accept` dịch bitmap khi seq tăng hoặc bật bit khi seq đến muộn. Ba cửa sổ riêng cho v0.3, v0.4, v0.5 tách biệt trạng thái theo phiên bản. Dùng BigInt thay vì number để tránh giới hạn 32 bit của toán tử dịch trong JS.",
+          "tourOrder": 4
+        },
+        {
+          "title": "decodeFrame: kiểm tra và giải mã khung",
+          "lineRange": [
+            204,
+            261
+          ],
+          "explanation": "Đây là trái tim của inspector: kiểm magic, phân nhánh v0.1 (52 byte, chỉ đọc float) và các phiên bản 76 byte. Với khung 76 byte, hàm kiểm cờ dành riêng, cờ MERA, kích thước 64×4, `basis_id`, `kid` và `seq_nonce`. v0.2 kiểm HMAC-128 trên 60 byte đầu; v0.3 dẫn xuất khóa từ HKDF với salt ghép kid+basis rồi mở AEAD; v0.4 kiểm session id, epoch và chọn khóa theo hướng. Cuối cùng nó kiểm witness bit dành riêng, đọc 4 float và chỉ `accept` vào cửa sổ sau khi mọi kiểm tra đã qua — thứ tự 'kiểm trước, ghi sau' rất đáng chú ý.",
+          "tourOrder": 4
+        },
+        {
+          "title": "selfTest: 15 vector",
+          "lineRange": [
+            263,
+            293
+          ],
+          "explanation": "Mỗi vector là một closure trong `t(name, fn)`, được bọc try/catch để một lỗi không làm hỏng cả bộ. Bộ này phủ RFC 4231 (HMAC), RFC 5869 (HKDF), RFC 8439 (Poly1305 và AEAD), vector khung của dự án, kiểm tra tamper 1 bit, RFC 7748 (X25519 và DH), từ chối khóa bậc thấp, và kiểm tra reflection C2S/S2C. Đây là lưới an toàn bắt buộc: mọi thay đổi primitive phải làm bộ này xanh trở lại.",
+          "tourOrder": 4
+        },
+        {
+          "title": "Cầu nối DOM và API toàn cục",
+          "lineRange": [
+            295,
+            324
+          ],
+          "explanation": "Bốn hàm `window.ntpInspector*` là giao diện cho các nút trong `index.html`: decode (bật cửa sổ replay), self-test, nạp vector và seal qua proxy. `ntpInspectorViaProxy` gửi 64 float tới `/v2/ntp03-pack`, nhận `frame_hex` rồi giải mã bằng mã JS độc lập — minh họa tính tương thích giữa hai cài đặt. Dòng cuối export các primitive qua `window.NeuraleseNtpJs` để test Node có thể gọi trực tiếp.",
+          "tourOrder": 4
+        }
+      ]
+    },
+    "docs/ntp_inspector.js": {
+      "overview": "Đây là bản inspector NTP dùng cho bản web trên GitHub Pages; nội dung giống hệt bản trong `app/src/main/assets/`, không có khác biệt nào (đã kiểm bằng diff). Tệp thuộc bước tour 4 và là bản mà bộ test Node nạp trực tiếp để chạy 15 vector selfTest. Vì chạy ngoài WebView, nó cũng chứng minh bộ mật mã không phụ thuộc môi trường Android.",
+      "sections": [
+        {
+          "title": "IIFE, hằng SHA-256 và tiện ích byte",
+          "lineRange": [
+            1,
+            27
+          ],
+          "explanation": "Cấu trúc IIFE và các helper `hex/unhex/cat/ror/rotl/ctEq` giống bản APK, đảm bảo hành vi giống nhau ở cả hai môi trường. `ctEq` so sánh constant-time là chi tiết cần giữ nguyên khi port sang ngôn ngữ khác. Không có biến nào rò ra ngoài phạm vi module.",
+          "tourOrder": 4
+        },
+        {
+          "title": "SHA-256, HMAC và HKDF",
+          "lineRange": [
+            29,
+            66
+          ],
+          "explanation": "Ba hàm băm và dẫn xuất khóa được cài đúng đặc tả, không dựa vào WebCrypto — lý do là `file://` không phải secure context và Node test cần chạy không phụ thuộc trình duyệt. `hkdfExpand` ghép từng block HMAC cho tới đủ độ dài yêu cầu, nên dùng được cho cả khóa 32 byte và IV 12 byte.",
+          "tourOrder": 4
+        },
+        {
+          "title": "ChaCha20-Poly1305",
+          "lineRange": [
+            67,
+            115
+          ],
+          "explanation": "Block cipher, Poly1305 và lớp AEAD giống bản trong assets. Điểm cần nhớ là nonce 12 byte được XOR với seq ở 8 byte cuối (thực hiện trong `decodeFrame`), còn ở đây `aeadTag` chỉ định nghĩa cách tính tag. Thứ tự kiểm tag trước khi giải mã là điều kiện an toàn của toàn bộ inspector.",
+          "tourOrder": 4
+        },
+        {
+          "title": "Hằng giao thức và vector",
+          "lineRange": [
+            117,
+            124
+          ],
+          "explanation": "Magic, khóa tham chiếu công khai, basis descriptor và ba vector hex được giữ đồng bộ với bản APK. Bộ test Node so sánh các hằng này giữa hai tệp để phát hiện lệch. `basisId()` băm descriptor và lấy 8 byte đầu làm id.",
+          "tourOrder": 4
+        },
+        {
+          "title": "X25519 và kiểm tra khóa bậc thấp",
+          "lineRange": [
+            126,
+            164
+          ],
+          "explanation": "Cài đặt Montgomery ladder trên `BigInt` với clamp và cswap theo bit, kèm phép nghịch đảo qua `p−2`. `x25519Dh` ném lỗi khi bí mật chia sẻ toàn 0, chặn khóa công khai bậc thấp. Đây là phần được Lean 4 mô hình hóa ở bước tour 10.",
+          "tourOrder": 4
+        },
+        {
+          "title": "Dẫn xuất khóa tham chiếu v0.4",
+          "lineRange": [
+            165,
+            184
+          ],
+          "explanation": "Hàm dựng handshake từ hai khóa riêng mẫu, băm transcript và dẫn xuất session id, epoch 0, khóa/IV hai chiều. Cache `_refV04Cache` tránh tính lại X25519. Các chuỗi `info` ở đây chính là 'nhãn miền' giúp khóa C2S không thể dùng cho S2C.",
+          "tourOrder": 4
+        },
+        {
+          "title": "Cửa sổ chống replay",
+          "lineRange": [
+            186,
+            202
+          ],
+          "explanation": "`ReplayWindow` dùng BigInt cho bitmap 64 bit, với `check`/`accept` tách riêng để `decodeFrame` chỉ ghi nhận sau khi xác thực thành công. Ba instance độc lập theo phiên bản tránh việc một khung v0.3 làm nhiễu trạng thái v0.4.",
+          "tourOrder": 4
+        },
+        {
+          "title": "decodeFrame và các kiểm tra khung",
+          "lineRange": [
+            204,
+            261
+          ],
+          "explanation": "Hàm kiểm magic, độ dài, cờ, kích thước, basis id, kid, seq rồi giải mã theo phiên bản. Với v0.3, nonce được tạo bằng cách XOR IV với seq; với v0.4, khóa được chọn theo hướng C2S/S2C nên khung bị phản chiếu sẽ trượt tag. Ghi vào cửa sổ replay chỉ diễn ra ở cuối, sau khi float hợp lệ.",
+          "tourOrder": 4
+        },
+        {
+          "title": "15 vector tự kiểm",
+          "lineRange": [
+            263,
+            293
+          ],
+          "explanation": "Bộ test phủ HMAC, HKDF, Poly1305, AEAD, vector khung, tamper, X25519, từ chối khóa bậc thấp và reflection. Bản docs là bản được `tests/ntp_inspector.test.js` nạp trực tiếp, nên đây cũng là nơi CI xác nhận mật mã hoạt động. Mỗi vector trả boolean, không ném ra ngoài.",
+          "tourOrder": 4
+        },
+        {
+          "title": "API DOM và export cho Node",
+          "lineRange": [
+            295,
+            324
+          ],
+          "explanation": "Các hàm `window.*` phục vụ nút bấm trên trang, còn `window.NeuraleseNtpJs` export primitive cho test. Trong Node, `window` không tồn tại nên test phải tạo shim trước khi nạp — chi tiết này giải thích cách bộ test đối xử với tệp. `ntpInspectorViaProxy` là phần duy nhất cần mạng và chỉ dùng khi có proxy.",
+          "tourOrder": 4
+        }
+      ]
+    },
+    "app/src/main/assets/academy/README.md": {
+      "overview": "README của Neuralese Academy mô tả lộ trình học song ngữ offline gồm năm bài, cách dùng trên trình duyệt PC, PWA và APK, cùng quy ước nhãn bằng chứng. Đây là bước tour 5, đặt ngữ cảnh cho bốn tệp giao diện và runtime của Academy. Điểm cốt lõi là Academy dạy cách đọc bằng chứng trung thực, phân biệt rõ demo với đo lường.",
+      "sections": [
+        {
+          "title": "Giới thiệu và các liên kết chính",
+          "lineRange": [
+            1,
+            10
+          ],
+          "explanation": "Đoạn mở đầu định vị Academy là lộ trình học song ngữ, offline-first, chạy từ hub trên PC, cài như PWA và đóng gói trong APK. Ba liên kết tương đối (`./`, `./lab.html`, `../index.html`) cho thấy Academy nằm trong cùng cây thư mục với trang Pocket Lab, không phải ứng dụng tách rời. Khẳng định 'không tài khoản, không telemetry, không gọi mạng' là cam kết thiết kế được kiểm bởi test assets.",
+          "tourOrder": 5
+        },
+        {
+          "title": "Năm bài học và cấu trúc mỗi bài",
+          "lineRange": [
+            12,
+            22
+          ],
+          "explanation": "Năm bài đi từ vectơ trạng thái, relay tiềm ẩn, khung NTP, giới hạn SSPJ đến cách đọc thẻ bằng chứng — tức từ khái niệm đến phê phán nguồn. Mỗi bài có bốn phần: khái niệm, thí nghiệm tất định, thẻ bằng chứng và kiểm tra cục bộ; vượt kiểm tra mới mở bài kế. Điểm kiểm tra cuối chỉ là tổng kết cục bộ, không phải bài thi — chi tiết này tránh tạo cảm giác chứng nhận.",
+          "tourOrder": 5
+        },
+        {
+          "title": "Sử dụng trên PC, PWA và APK",
+          "lineRange": [
+            24,
+            44
+          ],
+          "explanation": "Phần này giải thích ba môi trường chạy: trình duyệt PC (bàn phím, focus rõ, tôn trọng `prefers-reduced-motion`), PWA (service worker cache trước mọi bài và lab), và APK (cùng thư mục `academy/` trong asset). Tiến độ lưu ở `localStorage` với khóa `neuralese.academy.progress.v1`, có nút đặt lại. Việc nêu rõ lab dùng iframe `../index.html` ở cả hai layout giải thích vì sao không cần hai bản sao.",
+          "tourOrder": 5
+        },
+        {
+          "title": "Nhãn bằng chứng: demo không phải đo lường",
+          "lineRange": [
+            46,
+            62
+          ],
+          "explanation": "Bốn nhãn `measured (internal)`, `demo`, `formal model`, `open question` được định nghĩa rõ và tuyên bố không thể thay thế nhau. Đây là quy ước nội dung mà `content.mjs` sẽ dùng cho từng thẻ, và là lý do các thí nghiệm nhỏ trong bài được gọi là demo. Câu 'không thẻ Academy nào nâng một đo lường nội bộ thành xác nhận độc lập' là nguyên tắc biên tập của toàn dự án.",
+          "tourOrder": 5
+        },
+        {
+          "title": "Vì sao không cần mô hình đóng gói",
+          "lineRange": [
+            64,
+            70
+          ],
+          "explanation": "Đoạn kết liệt kê đúng bảy tệp runtime (`app.mjs`, `content.mjs`, `runtime.mjs`, `experiments.mjs`, `styles.css`, `index.html`, `lab.html`) và nhấn mạnh chỉ dùng API chuẩn của trình duyệt. Academy mở lại observatory và inspector qua `lab.html` thay vì viết lại, giảm trùng lặp và giữ một nguồn sự thật. Đây là lý do bộ lesson không cần WASM hay WebGL để hoàn thành.",
+          "tourOrder": 5
+        }
+      ]
+    },
+    "app/src/main/assets/academy/index.html": {
+      "overview": "Đây là khung HTML của Academy: các vùng có thuộc tính `data-*` để `app.mjs` điền tiêu đề, nội dung bài, thí nghiệm, thẻ bằng chứng và trạng thái kiểm tra. Tệp cũng chứa các điều khiển ngôn ngữ, thanh tiến độ, điều hướng năm bài và panel tổng kết. Nó thuộc bước tour 5 và là minh họa tốt của kiến trúc 'HTML làm skeleton, JS làm renderer'.",
+      "sections": [
+        {
+          "title": "Head, meta và nạp module",
+          "lineRange": [
+            1,
+            12
+          ],
+          "explanation": "`<html lang=\"vi\" data-academy-shell>` đánh dấu đây là shell của Academy để CSS và JS nhận diện. `color-scheme: dark` và `theme-color` giữ giao diện tối cả trên thanh trình duyệt. `app.mjs` được nạp bằng `type=\"module\"`, nên nó có thể import `content.mjs`, `experiments.mjs`, `runtime.mjs`; stylesheet là tệp ngoài duy nhất.",
+          "tourOrder": 5
+        },
+        {
+          "title": "Skip link, header và nút hành động",
+          "lineRange": [
+            13,
+            26
+          ],
+          "explanation": "`a.academy-skip` là liên kết bỏ qua điều hướng, chỉ hiện khi focus — yêu cầu accessibility cơ bản. Header có tiêu đề và mô tả gắn `data-i18n` để runtime dịch, cùng form với ba nút: bắt đầu, mở lab và về trang chính. `type=\"button\"` trên nút bắt đầu ngăn form tự submit khi bấm.",
+          "tourOrder": 5
+        },
+        {
+          "title": "Điều khiển ngôn ngữ, tiến độ và đặt lại",
+          "lineRange": [
+            27,
+            49
+          ],
+          "explanation": "Fieldset ngôn ngữ dùng radio `vi`/`en` với tiếng Việt mặc định, kèm `<noscript>` giải thích rằng chuyển ngôn ngữ cần JS. Khối tiến độ có `role=\"status\"` và `aria-live=\"polite\"` để trình đọc màn hình thông báo khi số bài hoàn thành đổi; thanh meter là hai span lồng nhau, span trong rộng 0% và được JS đặt lại. Nút đặt lại nằm trong form riêng để không ảnh hưởng các điều khiển khác.",
+          "tourOrder": 5
+        },
+        {
+          "title": "Bố cục hai cột và điều hướng bài học",
+          "lineRange": [
+            51,
+            58
+          ],
+          "explanation": "`.academy-layout` chứa `nav` và `main`; CSS sẽ chuyển thành hai cột ở breakpoint 48rem. Năm liên kết điều hướng dùng hash `#lesson/vectors` v.v., khớp với id bài trong `content.mjs`, cho phép deep-link và nút Back của trình duyệt hoạt động tự nhiên. Không có JS cần thiết để các liên kết này tồn tại.",
+          "tourOrder": 5
+        },
+        {
+          "title": "Panel bài học với bốn bước",
+          "lineRange": [
+            60,
+            99
+          ],
+          "explanation": "Đây là vùng `data-academy-content` mà `app.mjs` cập nhật: meta bài, tiêu đề, tóm tắt, rồi bốn `article.academy-step` cho khái niệm, thí nghiệm, bằng chứng và kiểm tra. Mỗi vùng có thuộc tính `data-*` riêng để renderer tìm và thay nội dung mà không cần query lớp CSS. Nội dung tiếng Việt mặc định trong markup đóng vai trò fallback khi JS tắt, đúng tinh thần 'bài học vẫn đọc được'.",
+          "tourOrder": 5
+        },
+        {
+          "title": "Panel tổng kết và footer",
+          "lineRange": [
+            100,
+            113
+          ],
+          "explanation": "Panel `#academy-checkpoint` là nơi hiển thị tổng kết hoàn thành, có `tabindex=\"-1\"` để JS có thể focus khi hoàn tất bài cuối. Footer nhắc lại khóa lưu tiến độ và cam kết không tài khoản/telemetry. Toàn bộ tệp không chứa script nội tuyến nào — mọi hành vi nằm trong `app.mjs`.",
+          "tourOrder": 5
+        }
+      ]
+    },
+    "app/src/main/assets/academy/lab.html": {
+      "overview": "Trang lab của Academy nhúng trang gốc `../index.html` trong iframe same-origin, kèm sáu thẻ mô tả công cụ và một hướng dẫn bằng chữ khi đồ họa không khả dụng. Tệp thuộc bước tour 5 và giải thích cách Academy tái sử dụng observatory, inspector và Tuned Lens mà không sao chép mã. Đây cũng là ví dụ về progressive enhancement: mọi thứ vẫn hiểu được nếu iframe bị chặn.",
+      "sections": [
+        {
+          "title": "Head và nạp stylesheet chung",
+          "lineRange": [
+            1,
+            10
+          ],
+          "explanation": "Trang dùng chung `./styles.css` với shell Academy để giữ biến màu, font và focus style. Meta mô tả rõ nội dung lab và `color-scheme: dark`. Không có script ngoài ở head; script duy nhất nằm ở cuối body.",
+          "tourOrder": 5
+        },
+        {
+          "title": "CSS nội tuyến cho giao diện lab",
+          "lineRange": [
+            11,
+            54
+          ],
+          "explanation": "Toàn bộ selector được scope bằng `body[data-academy-lab]` để không ảnh hưởng trang khác dùng cùng stylesheet. Các thẻ dùng gradient tối giống panel Academy; `.lab-frame-card iframe` đặt `min-height: 30rem` và nền `#050811` khớp trang gốc. Media query 48rem chuyển grid 1 cột thành 3 cột, giữ bố cục đọc tốt trên điện thoại.",
+          "tourOrder": 5
+        },
+        {
+          "title": "Header lab và các liên kết điều hướng",
+          "lineRange": [
+            56,
+            68
+          ],
+          "explanation": "Skip link trỏ tới `#lab-frame`, header nêu rõ lab mở `../index.html` trong khung same-origin chứ không sao chép. Ba nút đưa người dùng về Academy (`./`), mở trang gốc trực tiếp (`../index.html`) hoặc nhảy tới hướng dẫn chữ. Câu 'không bài kiểm tra nào phụ thuộc khung này' là cam kết được lặp lại trong toàn tài liệu.",
+          "tourOrder": 5
+        },
+        {
+          "title": "Sáu thẻ mô tả công cụ",
+          "lineRange": [
+            70,
+            101
+          ],
+          "explanation": "Grid giới thiệu observatory 8 chế độ, WASM audit/split-privacy, inspector NTP, Tuned Lens, fallback chữ và ghi chú offline/Android. Mỗi thẻ dùng `.lab-occurrence` để nêu giới hạn (ví dụ 'optional visualization', 'deterministic fixtures · no network call'). Thẻ cuối giải thích cùng đường dẫn tương đối hoạt động ở cả hub lẫn APK — chi tiết then chốt để một tệp phục vụ hai môi trường.",
+          "tourOrder": 5
+        },
+        {
+          "title": "Hướng dẫn chữ khi thiếu đồ họa",
+          "lineRange": [
+            103,
+            114
+          ],
+          "explanation": "Section `role=\"note\"` liệt kê năm mục mô tả bằng lời những gì mỗi công cụ sẽ hiển thị, để người dùng không có WebGL/WASM vẫn hiểu. Đây là bản fallback có nội dung thật, không phải thông báo lỗi chung. Nó cũng nhấn mạnh 'text log là kết quả, không phải canvas'.",
+          "tourOrder": 5
+        },
+        {
+          "title": "Iframe nhúng trang gốc",
+          "lineRange": [
+            116,
+            134
+          ],
+          "explanation": "`iframe#lab-frame` trỏ `src=\"../index.html\"` với `sandbox=\"allow-same-origin allow-scripts allow-forms allow-popups\"` — cần `allow-same-origin` để inspector đọc được asset cùng nguồn, nhưng vẫn hạn chế top-navigation. `loading=\"lazy\"` trì hoãn tải cho tới khi khung vào viewport. Nội dung bên trong iframe và `<noscript>` đều là hướng dẫn dự phòng khi khung không render.",
+          "tourOrder": 5
+        },
+        {
+          "title": "Ghi chú quay lại và footer",
+          "lineRange": [
+            136,
+            148
+          ],
+          "explanation": "Section này mô tả hành vi nút Back: dùng history nếu lab được mở từ Academy, ngược lại nạp `./`. Nó cũng liệt kê id canvas của các công cụ (`cv3D`, `cvArena`, `cvLens`) để người đọc đối chiếu với mã. Footer nhắc rằng tiến độ vẫn còn nếu khung lỗi, và bản `<noscript>` chỉ còn một liên kết quay lại.",
+          "tourOrder": 5
+        },
+        {
+          "title": "Script xử lý nút Back",
+          "lineRange": [
+            149,
+            174
+          ],
+          "explanation": "Đoạn script tự gọi ngay khi gặp, không chờ `DOMContentLoaded`, vì nó đặt ở cuối body nên các phần tử đã tồn tại. Nó kiểm tra referrer same-origin hoặc `history.state` trước khi gọi `history.back()`, tránh đưa người dùng ra khỏi ứng dụng khi mở lab trực tiếp. Mọi lỗi (ví dụ `URL` không hợp lệ) được nuốt và fallback về `location.assign('./')`.",
+          "tourOrder": 5
+        }
+      ]
+    },
+    "app/src/main/assets/academy/styles.css": {
+      "overview": "Đây là stylesheet dùng chung cho shell Academy và trang lab: định nghĩa bảng biến màu, kiểu panel, nút, form, thẻ bằng chứng và các quy tắc responsive/accessibility. Tệp thuộc bước tour 5 và là nơi thực thi các cam kết về focus rõ ràng, vùng chạm 44px và tôn trọng `prefers-reduced-motion`. Cấu trúc đi từ token, đến thành phần, rồi media query.",
+      "sections": [
+        {
+          "title": "Biến thiết kế trong :root",
+          "lineRange": [
+            1,
+            17
+          ],
+          "explanation": "Toàn bộ màu, bán kính, kích thước điều khiển tối thiểu và font được khai báo một lần. `--academy-control: 48px` là ngưỡng chạm được dùng lại ở nút và nav, đảm bảo nhất quán thay vì lặp số. Dùng biến giúp trang lab có thể kế thừa cùng bảng màu mà không cần lặp giá trị.",
+          "tourOrder": 5
+        },
+        {
+          "title": "Reset và quy tắc accessibility nền tảng",
+          "lineRange": [
+            19,
+            38
+          ],
+          "explanation": "`box-sizing: border-box` toàn cục, `color-scheme: dark` và nền gradient tối giữ giao diện ổn định. `:focus-visible` dùng outline amber 3px với offset — focus hiện rõ cho cả bàn phím và không làm phiền khi bấm chuột. `overflow-wrap: anywhere` ngăn chuỗi hex dài trong inspector tràn layout.",
+          "tourOrder": 5
+        },
+        {
+          "title": "Skip link",
+          "lineRange": [
+            40,
+            50
+          ],
+          "explanation": "Skip link được đặt `top: -10rem` để ẩn khỏi mắt thường nhưng vẫn tồn tại trong cây truy cập; khi `:focus` nó nhảy về `top: 1rem`. Cách này giữ liên kết là phần tử đầu tiên được tab tới, đúng yêu cầu WCAG. Không dùng `display:none` vì như vậy sẽ loại nó khỏi luồng bàn phím.",
+          "tourOrder": 5
+        },
+        {
+          "title": "Shell, header và typography",
+          "lineRange": [
+            52,
+            70
+          ],
+          "explanation": "`.academy-shell` giới hạn 72rem và canh giữa; header là grid một cột, sẽ thành hai cột ở breakpoint. Panel, nav và header dùng chung viền + gradient để tạo ngôn ngữ thị giác thống nhất. Tiêu đề dùng `clamp()` để co giãn mượt giữa điện thoại và desktop mà không cần nhiều media query.",
+          "tourOrder": 5
+        },
+        {
+          "title": "Hệ thống nút",
+          "lineRange": [
+            72,
+            92
+          ],
+          "explanation": "`.academy-button` là inline-flex, cao tối thiểu 48px, có transition ngắn cho transform/viền/nền. Ba biến thể primary, ghost, quiet khác nhau về màu và độ nổi; trạng thái `[disabled]` giảm opacity và bỏ transform để không gợi ý bấm được. `:active` trả transform về 0 tạo phản hồi 'nhấn xuống' rất nhẹ.",
+          "tourOrder": 5
+        },
+        {
+          "title": "Điều khiển ngôn ngữ và thanh tiến độ",
+          "lineRange": [
+            94,
+            117
+          ],
+          "explanation": "Fieldset ngôn ngữ bỏ viền mặc định và dùng `:has(input:checked)` để tô sáng lựa chọn — không cần JS thêm lớp. Mỗi nhãn cao 44px và bo tròn như pill. Thanh tiến độ là meter tự vẽ: span trong rộng 0% và chuyển màu cyan→green, JS chỉ cần đổi `width`. Transition 260ms tạo cảm giác tiến bộ nhưng không gây choáng.",
+          "tourOrder": 5
+        },
+        {
+          "title": "Bố cục, nav và các bước bài học",
+          "lineRange": [
+            119,
+            142
+          ],
+          "explanation": "`.academy-layout` là grid một cột; ở desktop sẽ thành `16rem + 1fr`. Nav dùng `position: sticky` và các trạng thái `aria-current`, `.is-complete` (thêm dấu ✓ bằng pseudo-element) và `.is-locked` (mờ, không bấm được) — đây là nơi trạng thái tiến độ hiển thị. `.academy-step` ngăn cách bằng border-top, tạo nhịp đọc rõ giữa bốn bước.",
+          "tourOrder": 5
+        },
+        {
+          "title": "Form, kết quả và hiển thị byte",
+          "lineRange": [
+            144,
+            165
+          ],
+          "explanation": "Input/select đều cao 44px và dùng nền tối, giữ vùng chạm đủ lớn. `.academy-result` dùng font monospace và `dl` hai cột để trình bày kết quả thí nghiệm như bảng số. `.academy-bytes` hiển thị từng byte thành ô nhỏ, và `.is-changed` tô đỏ byte bị sửa — dùng cho thí nghiệm tamper ở bài NTP.",
+          "tourOrder": 5
+        },
+        {
+          "title": "Thẻ bằng chứng, trạng thái và kiểm tra",
+          "lineRange": [
+            167,
+            197
+          ],
+          "explanation": "`.academy-status--*` ánh xạ bốn nhãn bằng chứng sang bốn màu (xanh, cyan, tím, amber), khiến loại bằng chứng nhận ra được ngay bằng mắt. `.academy-check-status.is-pass/.is-fail` đổi màu theo kết quả kiểm tra. `.academy-next > * { flex: 1 1 12rem }` cho nút tự xuống dòng khi hẹp mà vẫn rộng đều.",
+          "tourOrder": 5
+        },
+        {
+          "title": "Responsive, giảm chuyển động và forced-colors",
+          "lineRange": [
+            198,
+            221
+          ],
+          "explanation": "Media query 48rem chuyển header/layout sang nhiều cột và làm nav sticky. `prefers-reduced-motion` gần như vô hiệu hóa animation/transition và tắt smooth scroll — bắt buộc cho người dùng nhạy cảm chuyển động. `forced-colors: active` thay viền bằng `CanvasText` để thẻ và nút vẫn phân biệt được ở chế độ tương phản cao của Windows.",
+          "tourOrder": 5
+        }
+      ]
+    },
+    "app/src/main/assets/academy/content.mjs": {
+      "overview": "`content.mjs` là \"nguồn sự thật\" về nội dung của Neuralese Academy: nó khai báo manifest 5 bài học song ngữ Việt/Anh cùng bộ kiểm tra tính hợp lệ của manifest. File này không chứa logic thí nghiệm cũng không đụng vào DOM — nhờ vậy nội dung có thể được test độc lập trong Node. Song song với `experiments.mjs` (thí nghiệm tất định), đây là nửa dữ liệu của cặp bài học ở Bước 6 của tour: mỗi bài gắn với một thí nghiệm cùng tên và một thẻ bằng chứng nêu rõ giới hạn.",
+      "sections": [
+        {
+          "title": "Hằng số và URL nguồn",
+          "lineRange": [
+            1,
+            7
+          ],
+          "explanation": "Bốn trạng thái bằng chứng được đóng băng bằng `Object.freeze` để không ai vô tình push thêm giá trị lạ vào — đây chính là danh sách mà validator dùng làm whitelist. Các URL gốc (`hub`, `jko`, `sdk`, `pocketLab`) được tách thành hằng để mọi thẻ bằng chứng đều trỏ tới cùng một nguồn, dễ rà soát khi phát hành phiên bản mới. `stepKinds` cố định thứ tự 4 loại bước: concept → experiment → evidence → check.",
+          "tourOrder": 6
+        },
+        {
+          "title": "Hàm dựng bài học lesson()",
+          "lineRange": [
+            9,
+            22
+          ],
+          "explanation": "Đây là factory giúp mỗi bài học chỉ cần khai báo văn bản, không phải lặp lại cấu trúc. Nó sinh ra 4 step bằng cách map qua `stepKinds`, rồi dùng `find` để gắn `experimentId` cho step thí nghiệm và một đối tượng `check` cho step kiểm tra. Mặc định `experimentId = id` nghĩa là tên bài trùng tên thí nghiệm — các bài sau đó chỉ cần truyền tham số thứ 5 khi muốn lệch (ví dụ bài `evidence` dùng `resultKey: 'matches'`). `completion.stepIds` chỉ chứa step check, nên hoàn thành bài = vượt kiểm tra.",
+          "tourOrder": 6
+        },
+        {
+          "title": "Bài vectors và relay",
+          "lineRange": [
+            24,
+            95
+          ],
+          "explanation": "Hai bài đầu minh họa hai mức độ bằng chứng khác nhau. Bài `vectors` chỉ có một thẻ `demo` và tự nói rõ tọa độ không lấy từ mô hình thật. Bài `relay` có hai thẻ: một `measured (internal)` trích dẫn tỷ lệ Top-5 tăng 8,33% → 75,0% của C01, kèm cảnh báo chưa được tái lập độc lập, và một thẻ `demo` cho phần minh họa tất định. Cách viết `limitation` cho từng ngôn ngữ là quy ước bắt buộc của toàn bộ manifest.",
+          "tourOrder": 6
+        },
+        {
+          "title": "Bài wire, firewall và evidence",
+          "lineRange": [
+            96,
+            217
+          ],
+          "explanation": "Bài `wire` mô tả khung NTP nhưng nêu rõ mô phỏng không kiểm thử sự tuân thủ NTP. Bài `firewall` chứa con số C02 98,54% → 49,71% với giới hạn \"một phép thử tổng hợp, một mô hình đe dọa cụ thể\". Bài `evidence` là bài duy nhất truyền tham số thứ 5 khác tên bài — thí nghiệm `'evidence'` và `resultKey: 'matches'` — và có ba thẻ đại diện ba trạng thái khác nhau (`measured (internal)`, `formal model`, `open question`), biến chính nội dung thành bài tập đọc nguồn.",
+          "tourOrder": 6
+        },
+        {
+          "title": "Helper kiểm tra kiểu",
+          "lineRange": [
+            219,
+            230
+          ],
+          "explanation": "`nonEmptyText` lọc cả chuỗi rỗng lẫn chuỗi chỉ có khoảng trắng, tránh trường hợp bản dịch được điền bằng dấu cách cho qua test. `isHttpsUrl` dùng constructor `URL` trong try/catch: vừa phát hiện URL không hợp lệ, vừa chặn mọi nguồn `http:` hay `javascript:` — một ràng buộc an ninh quan trọng vì các link này được render thành thẻ `<a target=\"_blank\">`.",
+          "tourOrder": 6
+        },
+        {
+          "title": "validateLessonManifest()",
+          "lineRange": [
+            232,
+            295
+          ],
+          "explanation": "Validator trả về **mảng lỗi** thay vì throw, để một lần chạy báo hết mọi vấn đề. Hai closure `requireBilingual` và `requireUniqueId` gom logic kiểm tra lặp lại; `path` được dựng dần theo chỉ số (`lessons[0].steps[1].text.vi`) nên thông báo lỗi chỉ đúng chỗ. Bước cuối kiểm tra `completion.stepIds` phải trỏ tới một step `check` có thật trong cùng bài — đây là ràng buộc chống lỗi \"bài học không có cách hoàn thành\".",
+          "tourOrder": 6
+        }
+      ]
+    },
+    "app/src/main/assets/academy/experiments.mjs": {
+      "overview": "`experiments.mjs` cài đặt năm thí nghiệm tất định tương ứng với năm bài học trong manifest: `vector`, `relay`, `wire`, `firewall`, `evidence`. Mỗi hàm là thuần (pure): nhận input từ giao diện, trả về một object mô tả kết quả cùng cờ `complete`. File này cũng cung cấp cửa tra cứu `runExperiment` kèm `UnknownExperimentError`. Việc tách tuyệt đối khỏi DOM cho phép bài học chạy được mà không cần mạng hay WebAssembly — đúng tinh thần Bước 6 của tour.",
+      "sections": [
+        {
+          "title": "Import manifest và lấy thẻ bằng chứng",
+          "lineRange": [
+            1,
+            3
+          ],
+          "explanation": "Thí nghiệm `evidence` cần đối chiếu câu trả lời với thẻ bằng chứng gốc, nên module đọc trực tiếp `LESSON_MANIFEST` và giữ tham chiếu tới mảng `evidence` của bài `evidence`. Dùng chung object thay vì copy nghĩa là so sánh bằng `===` ở dòng 106 sẽ khớp chính xác câu trả lời người học chọn.",
+          "tourOrder": 6
+        },
+        {
+          "title": "Thí nghiệm vector",
+          "lineRange": [
+            5,
+            21
+          ],
+          "explanation": "Object có giá trị mặc định trong tham số (`{ x = 1, y = 0, reset = false }`) giúp gọi `runExperiment('vector', {})` vẫn hợp lệ. Cờ `reset` ghi đè tọa độ về baseline `[1, 0]`. Kiểm tra `Number.isFinite` ném `TypeError` khi input không phải số — tránh NaN lan sang `Math.hypot`. `directionDegrees` trả `null` tại gốc tọa độ vì hướng không xác định, còn `projection: [horizontal]` minh họa đúng ý \"mất chiều dọc khi giữ một chiều\".",
+          "tourOrder": 6
+        },
+        {
+          "title": "Thí nghiệm relay",
+          "lineRange": [
+            23,
+            30
+          ],
+          "explanation": "Ba đường `raw`, `linear`, `learned` được đặt cứng để người học so sánh trên cùng một trạng thái gửi `[1, 2]`. Không có phép biến đổi nào thực sự được tính — `status: 'demo'` khai báo minh bạch điều đó. `complete` chỉ bật khi người học đã chọn **cả** `raw` và `learned`, buộc phải chọn đủ hai đầu để có phép so sánh có nghĩa.",
+          "tourOrder": 6
+        },
+        {
+          "title": "Thí nghiệm wire",
+          "lineRange": [
+            32,
+            78
+          ],
+          "explanation": "Hằng `WIRE_ACCEPTED_ANSWER` bị đóng băng để đáp án không bị sửa ngoài ý muốn. Hàm dựng bố cục khung theo kích thước: 52 byte → header 28, còn 76 byte → header 44, payload cố định 16 byte, phần còn lại là tag. `fixture` là dãy byte giả `0..n-1`, việc \"xác minh\" chỉ là so sánh bằng tuyệt đối với fixture nên sửa một byte là bị từ chối ngay. Chú thích tại dòng 47 và 60 nói rõ: đây là mô phỏng giáo dục, không phải kiểm tra NTP thật.",
+          "tourOrder": 6
+        },
+        {
+          "title": "Thí nghiệm firewall",
+          "lineRange": [
+            80,
+            99
+          ],
+          "explanation": "Mảng 8 bit ẩn được đặt cứng và sau khi lọc thì toàn bộ về 0; `recoveredAfter` đếm số bit trùng với bản gốc nên kết quả là 0/8. Mọi thông tin \"đo được\" ở đây chỉ nằm trong hằng số, nhưng `scope.measuredProbe` ghi rõ phép thử C02 16-bit là thứ tách biệt. `complete` chỉ đúng khi người học chọn kết luận `'scoped-probe'` — tức là họ hiểu giới hạn của phép thử.",
+          "tourOrder": 6
+        },
+        {
+          "title": "Thí nghiệm evidence",
+          "lineRange": [
+            101,
+            108
+          ],
+          "explanation": "Hàm tra thẻ theo `cardIndex`, dùng `Number.isInteger` để loại chỉ số không hợp lệ, rồi so sánh **năm trường** của câu trả lời với thẻ gốc: status, sourceUrl, sourceRef và cả hai bản dịch `limitation`. Cách so khớp đầy đủ này buộc người học phải đọc cả nguồn và giới hạn, không thể đoán chỉ dựa vào trạng thái.",
+          "tourOrder": 6
+        },
+        {
+          "title": "Registry, lỗi và runExperiment()",
+          "lineRange": [
+            110,
+            125
+          ],
+          "explanation": "`EXPERIMENTS` được đóng băng để không bị gán thêm hàm lúc chạy. `runExperiment` kiểm tra bằng `Object.prototype.hasOwnProperty.call` thay vì `id in EXPERIMENTS` — chặn các khóa kế thừa như `'constructor'` lọt vào. Khi id lạ, nó ném `UnknownExperimentError` mang theo `experimentId` để tầng UI/gọi nơi khác xử lý try/catch và hiện thông báo thay vì crash.",
+          "tourOrder": 6
+        }
+      ]
+    },
+    "app/src/main/assets/academy/app.mjs": {
+      "overview": "`app.mjs` là điểm vào giao diện của Academy: nó dựng DOM bằng hàm `h()`, render chrome/nav, render từng bài học và từng thí nghiệm, và xử lý điều hướng hash, ngôn ngữ cùng tiến độ thông qua các kho lưu trữ của `runtime.mjs`. Toàn bộ chuỗi phụ thuộc là ba ES module nội bộ — không framework, không bước build — nên file vừa chạy trong WebView của APK vừa chạy trong test Node. Đây là trọng tâm của Bước 7 trong tour: ứng dụng SPA ghép nội dung (Bước 6) với runtime (cùng bước).",
+      "sections": [
+        {
+          "title": "Import và bảng chuỗi song ngữ",
+          "lineRange": [
+            1,
+            172
+          ],
+          "explanation": "Khối import chỉ gồm ba module nội bộ: manifest nội dung, cửa tra thí nghiệm và runtime (khóa lưu, adapter nền tảng). Object `copy` chứa **mọi** chuỗi UI cho `vi` và `en`, kể cả hàm nội suy như `progressValue(done, total)` và `evidenceCard(index)` — nhờ vậy không có chuỗi nào bị viết cứng trong JSX/DOM. Khóa `htmlLang` được tách riêng để gán vào `document.documentElement.lang`, phục vụ trình đọc màn hình.",
+          "tourOrder": 7
+        },
+        {
+          "title": "Icon trạng thái và slug()",
+          "lineRange": [
+            174,
+            183
+          ],
+          "explanation": "`statusIcons` ánh xạ bốn trạng thái bằng chứng sang một ký tự duy nhất (▣ ◇ ∑ ?) — biểu diễn trực quan không phụ thuộc font icon. `slug()` hạ chữ và thay mọi ký tự không phải chữ-số bằng `-`; với `'measured (internal)'` nó cho ra `measured-internal`, chính là hậu tố class CSS dùng ở `statusBadge`. Nhờ vậy thêm trạng thái mới chỉ cần thêm icon, không phải viết CSS mới.",
+          "tourOrder": 7
+        },
+        {
+          "title": "Hàm dựng DOM h()",
+          "lineRange": [
+            185,
+            201
+          ],
+          "explanation": "Đây là một mini hyperscript. Biến module `hDocument` cho phép gọi `h()` trước khi `createAcademyApp()` truyền document thật — quan trọng cho test Node. Bốn quy ước xử lý attribute: `className`/`text`/`on*` được xử lý đặc biệt, các thuộc tính boolean (`checked`, `disabled`, `hidden`) gán qua property, còn lại dùng `setAttribute`. Con được `flat()` để nhận mảng lồng nhau, và text node được tạo bằng `createTextNode` nên an toàn với ký tự HTML.",
+          "tourOrder": 7
+        },
+        {
+          "title": "Điều hướng theo hash và khóa bài học",
+          "lineRange": [
+            203,
+            241
+          ],
+          "explanation": "`lessonFromHash` khớp regex chặt `^#lesson/([^/?#]+)$` rồi `decodeURIComponent` — hash lạ trả `null` thay vì đoán. Ba hàm tiếp theo cài quy tắc mở khóa tuần tự: `isLessonComplete` dựa trên `completion.stepIds`, `isLessonLocked` chặn nếu bất kỳ bài trước còn dở, và `firstIncompleteLesson` tính lại ứng viên sau khi biết khóa để **không bao giờ** chọn bài có tiền đề chưa xong (xử lý trường hợp dữ liệu tiến độ bị hổng). `statusBadge` gộp icon + class + nhãn trong một node.",
+          "tourOrder": 7
+        },
+        {
+          "title": "Helper render và renderVector/renderRelay",
+          "lineRange": [
+            243,
+            322
+          ],
+          "explanation": "`resultList` dựng `<dl>` từ mảng cặp `[term, value]`, còn `resetButton` là nút kiểu quiet dùng lại. Hai renderer thí nghiệm nhận cùng chữ ký `(body, lesson, language, input, onChange)` và gọi `body.replaceChildren(...)` để vẽ lại toàn bộ — đơn giản hơn diff và đủ nhanh với DOM nhỏ. State được đẩy lên trên qua `onChange` (không giữ state cục bộ trong renderer), nên mỗi thay đổi của người học đều có thể được kiểm tra lại ngay ở tầng bài học. Khối kết quả dùng `aria-live=\"polite\"` để đọc thay đổi cho trình đọc màn hình.",
+          "tourOrder": 7
+        },
+        {
+          "title": "renderWire và renderFirewall",
+          "lineRange": [
+            324,
+            406
+          ],
+          "explanation": "`renderWire` ép `frameSize` về 52 hoặc 76 trước khi gọi thí nghiệm (`input.frameSize === 76 ? 76 : 52`), tránh ném lỗi từ dữ liệu hash bẩn. Nó hiển thị bố cục dạng `id: +offset × length`, đánh dấu byte đã đổi bằng class `is-changed`. Đáng chú ý ở dòng 330: `stateOf` lấy `result.verification` thay vì dùng đáp án người học — phần hiển thị phản ánh fixture, còn việc học được đo ở cờ `complete`. `renderFirewall` dùng radio một chiều với hai kết luận loại trừ nhau.",
+          "tourOrder": 7
+        },
+        {
+          "title": "renderEvidenceExperiment và renderExperiment",
+          "lineRange": [
+            408,
+            454
+          ],
+          "explanation": "Thí nghiệm evidence có state phức t��p hơn nên có xử lý riêng: nó ưu tiên `state.answerIndex`, fallback sang tìm object trong mảng thẻ — tương thích với dữ liệu do người dùng chọn trước đó. Khi đổi thẻ, cả `answer` và `answerIndex` bị xóa để tránh so khớp chéo. `renderExperiment` là bảng dispatch theo `step.experimentId`, và với id lạ nó render một `<p>` thông báo thay vì ném lỗi.",
+          "tourOrder": 7
+        },
+        {
+          "title": "Thẻ bằng chứng và createAcademyApp khởi tạo",
+          "lineRange": [
+            456,
+            511
+          ],
+          "explanation": "`renderEvidenceCards` dựng thẻ `<article>` với link `target=\"_blank\"` + `rel=\"noopener noreferrer\"` — chống tabnabbing vì URL đến từ manifest. Trong `createAcademyApp`, dependency injection (`document`, `window`, `platform`, `lessons`) cho phép test chạy bằng DOM giả. State tối giản gồm `lessonId`, `experiment` và `notice`; `selectors('...')`/`one('...')` truy vấn theo thuộc tính `data-*` thay vì class, tách logic khỏi CSS.",
+          "tourOrder": 7
+        },
+        {
+          "title": "renderChrome và renderLesson",
+          "lineRange": [
+            513,
+            628
+          ],
+          "explanation": "`renderChrome` là nơi duy nhất ghi vào các phần tử shell: `lang`, `title`, mọi `[data-i18n]`, trạng thái radio ngôn ngữ, nhãn nút start (đổi giữa start/startResume), label tiến độ và thanh %. Nó cũng gom thông báo fallback (thiếu WebAssembly/WebGL/WebGPU/bridge) với `state.notice`. `renderLesson` điền 4 step theo ngôn ngữ, tính lại điều kiện hoàn thành bằng `buildCheckInput` + `runExperiment`, rồi render thí nghiệm trong try/catch — lỗi thí nghiệm chỉ hiện dòng \"Experiment unavailable\" chứ không làm hỏng cả trang.",
+          "tourOrder": 7
+        },
+        {
+          "title": "Hành vi: buildCheckInput tới bootstrap",
+          "lineRange": [
+            630,
+            811
+          ],
+          "explanation": "`buildCheckInput` là cầu nối \"state UI → input cho thí nghiệm\", trả `null` khi chưa đủ dữ liệu để kiểm tra (nên bài không bị đánh dấu nhầm). `navigate`/`goStart`/`goNext`/`goReset` đều đi qua cùng một quy tắc khóa, và mọi hàm đều set hash + gọi render — đảm bảo DOM và URL không lệch nhau. `goReset` có chú thích tinh tế: render **trước** khi đổi hash để lần `hashchange` sau không ghi lại tiến độ vừa xóa. Cuối file là auto-bootstrap chỉ chạy khi `html` có `data-academy-shell`, cộng việc chờ `DOMContentLoaded` nếu cần.",
+          "tourOrder": 7
+        }
+      ]
+    },
+    "app/src/main/assets/academy/runtime.mjs": {
+      "overview": "`runtime.mjs` cung cấp hai trừu tượng nền tảng cho Academy: một progress store lưu vào `localStorage` theo khóa cố định (có chuẩn hóa dữ liệu cũ qua `parseProgress`) và một platform adapter phát hiện năng lực WebAssembly/WebGL/WebGPU/Android bridge. Nhờ lớp này, logic UI ở `app.mjs` không cần biết mình đang chạy trong WebView hay trình duyệt, và bài học vẫn hoàn thành được bằng bộ nhớ tạm khi storage bị chặn. Đây là nửa runtime của Bước 7.",
+      "sections": [
+        {
+          "title": "Khóa lưu, phiên bản và tập check hợp lệ",
+          "lineRange": [
+            1,
+            9
+          ],
+          "explanation": "Khóa `neuralese.academy.progress.v1` nhúng cả số phiên bản — nếu cấu trúc thay đổi, khóa mới sẽ tự nhiên cô lập dữ liệu cũ. `knownChecks` được dựng một lần thành `Map<lessonId, Set<stepId>>`, do đó mọi người gọi đều dùng chung một whitelist: chỉ step `check` mới được đánh dấu hoàn thành, các step concept/experiment không thể bị ghi đè từ ngoài.",
+          "tourOrder": 7
+        },
+        {
+          "title": "parseProgress — chuẩn hóa dữ liệu đã lưu",
+          "lineRange": [
+            11,
+            46
+          ],
+          "explanation": "Đây là hàm quan trọng nhất về độ bền vững: input có thể là JSON hỏng, `null`, hoặc dữ liệu từ bản cũ — mọi trường hợp đều phải trả về object đúng schema. Sai `version` thì coi như không có dữ liệu; id không còn tồn tại hoặc step không nằm trong whitelist đều bị loại bỏ. `completedLessons` được **tính lại** từ `completedSteps` thay vì đọc từ file, nên trạng thái luôn nhất quán với manifest hiện tại. Ngôn ngữ hỏng fallback về `'vi'`.",
+          "tourOrder": 7
+        },
+        {
+          "title": "createProgressStore — load/save với snapshot",
+          "lineRange": [
+            48,
+            74
+          ],
+          "explanation": "`useStorage` là công tắc chuyển sang chế độ bộ nhớ khi `getItem`/`setItem` ném (Safari private mode, quota đầy, storage bị chặn). Biến `snapshot` giữ chuỗi JSON cuối cùng, nên khi mất storage người học **vẫn giữ** tiến độ của phiên hiện tại thay vì bị reset về 0. `load()` luôn đi qua `parseProgress` kể cả khi đọc từ snapshot trong bộ nhớ — một đường mã duy nhất cho cả hai nguồn.",
+          "tourOrder": 7
+        },
+        {
+          "title": "API công khai của store",
+          "lineRange": [
+            76,
+            114
+          ],
+          "explanation": "`markStep` là idempotent: chặn step lạ qua whitelist và thoát sớm nếu đã có, nên gọi lại không nhân đôi. Các setter đều gộp `{...load(), field}` để không mất các trường khác. `reset()` trả `true/false` (chú thích dòng 100 nói rõ `false` nghĩa là vẫn còn dữ liệu lưu và có thể thử lại) — thay vì ném lỗi, UI dùng giá trị này để chọn thông báo `resetDone` hay `resetFailed`.",
+          "tourOrder": 7
+        },
+        {
+          "title": "Phát hiện năng lực và createPlatformAdapter",
+          "lineRange": [
+            116,
+            157
+          ],
+          "explanation": "`defaultStorage` và `detectAndroidBridge` đều bọc try/catch vì truy cập `localStorage`/bridge trong trình duyệt chặn cookie có thể ném ngay khi đọc thuộc tính. `detectWebGL` tạo canvas rồi thử `webgl2` trước `webgl` — cách duy nhất đáng tin để biết GPU có thật sự dùng được. `createPlatformAdapter` trả object thuần `{ platform, storage, openExternal, capabilities }`. Lưu ý: `androidBridge` chỉ `true` khi `platform === 'android'` **và** có `AndroidPocketBridge`.",
+          "tourOrder": 7
+        }
+      ]
+    },
+    "scripts/sync_academy_assets.py": {
+      "overview": "Đây là CLI Python đồng bộ thư mục Academy chuẩn (`<source>/academy`) vào asset của APK tại `app/src/main/assets/academy`. Nó kiểm tra các tệp bắt buộc, chép lại cây thư mục, rồi ghi `ACADEMY_BUILD.json` chứa commit nguồn và SHA-256/kích thước từng tệp. Script này là mắt xích giữa mã nguồn Academy và APK thực sự được phát hành — tương ứng Bước 8 của tour.",
+      "sections": [
+        {
+          "title": "Docstring và lựa chọn thiết kế",
+          "lineRange": [
+            1,
+            12
+          ],
+          "explanation": "Docstring nêu hai ràng buộc then chốt: chỉ chép thư mục `academy` (không chép cả repo) và **giữ nguyên đường dẫn tương đối** để `lab.html` vẫn nạp được `../index.html`. Dòng `from __future__ import annotations` cho phép dùng cú pháp type hint hiện đại (`list[str] | None`) trên Python cũ hơn, và các import chỉ là thư viện chuẩn nên script chạy được offline.",
+          "tourOrder": 8
+        },
+        {
+          "title": "Tệp bắt buộc và tên manifest",
+          "lineRange": [
+            13,
+            33
+          ],
+          "explanation": "`REQUIRED_FILES` là danh sách 7 tệp tối thiểu để Academy hoạt động (ba module `.mjs`, `styles.css`, hai HTML và manifest nội dung). Kiểm tra này chạy **trước** khi xóa thư mục đích, nên một lần đồng bộ hỏng không thể biến asset thành rỗng. `MANIFEST_NAME` được tách thành hằng vì chính manifest cũng phải bị loại khỏi vòng lặp sao chép.",
+          "tourOrder": 8
+        },
+        {
+          "title": "sha256() đọc theo chunk",
+          "lineRange": [
+            35,
+            40
+          ],
+          "explanation": "Hàm băm đọc 1 MiB mỗi lần bằng `iter` với sentinel `b\"\"`, thay vì đọc cả file vào RAM — quan trọng vì asset có thể lớn. Mở bằng `\"rb\"` để không bị ảnh hưởng bởi encoding hay newline của hệ điều hành, đảm bảo hash ổn định giữa máy dev và CI.",
+          "tourOrder": 8
+        },
+        {
+          "title": "git_head() với nhiều ứng viên",
+          "lineRange": [
+            43,
+            57
+          ],
+          "explanation": "Hàm thử `git rev-parse HEAD` lần lượt tại thư mục gốc nguồn và tại chính thư mục `academy`, trả `None` nếu cả hai thất bại. Hai nhánh `continue` xử lý cả `OSError` (không có git) lẫn `CalledProcessError` (không phải repo). Nhờ vậy script vẫn chạy được khi nguồn là một bản export không có `.git`, chỉ là `sourceCommit` sẽ là `null`.",
+          "tourOrder": 8
+        },
+        {
+          "title": "Tham số CLI và các kiểm tra tiền điều kiện",
+          "lineRange": [
+            60,
+            85
+          ],
+          "explanation": "Cả `--source` và `--destination` đều `required=True`, được `expanduser().resolve()` để làm việc với đường dẫn tuyệt đối đã chuẩn hóa. Ba guard chạy theo thứ tự: nguồn phải là thư mục; không thiếu tệp bắt buộc (và tệp phải có `st_size > 0` để bắt file 0 byte); và đích **không được nằm trong** nguồn — chặn trường hợp tự xóa chính nguồn. Mọi lỗi trả mã `1` và in ra `stderr`.",
+          "tourOrder": 8
+        },
+        {
+          "title": "Sao chép đệ quy và ghi manifest",
+          "lineRange": [
+            87,
+            117
+          ],
+          "explanation": "Đích được xóa sạch (`rmtree`) rồi tạo lại, nên không còn tệp cũ sót lại — mirror đúng nghĩa. Vòng lặp `rglob('*')` chỉ lấy tệp, bỏ qua chính `MANIFEST_NAME`, giữ thư mục con bằng `mkdir(parents=True)` và dùng `shutil.copy2` để bảo toàn metadata. Manifest ghi `sourceCommit`, `source: 'academy/'` và danh sách `path/size/sha256` đã sắp xếp nên diff giữa các lần chạy rất dễ đọc. `ensure_ascii=True` cùng newline cuối giúp file ổn định byte-for-byte.",
+          "tourOrder": 8
+        }
+      ]
+    },
+    "app/src/main/assets/academy/ACADEMY_BUILD.json": {
+      "overview": "`ACADEMY_BUILD.json` là manifest được `sync_academy_assets.py` sinh ra, ghi lại commit nguồn `64913ce…` và danh sách 8 tệp Academy đóng gói kèm kích thước và SHA-256. Đây là dữ liệu kiểm tra toàn vẹn để smoke test và workflow CI đối chiếu xem asset trong APK có đúng bản đã đồng bộ. Nó nằm ở Bước 8 của tour, cặp với script sinh ra nó.",
+      "sections": [
+        {
+          "title": "Nguồn gốc và commit",
+          "lineRange": [
+            1,
+            4
+          ],
+          "explanation": "`sourceCommit` là commit nguồn của repo Academy tại thời điểm đồng bộ, còn `source` là đường dẫn thư mục nguồn tương đối (`academy/`). Hai trường này cho phép truy ngược: từ một APK đã phát hành có thể xác định chính xác mã nguồn Academy nào đã tạo ra nó. Cả hai đều do script điền tự động, không chỉnh tay.",
+          "tourOrder": 8
+        },
+        {
+          "title": "Danh sách 8 tệp kèm hash",
+          "lineRange": [
+            5,
+            46
+          ],
+          "explanation": "Mảng `files` liệt kê 8 mục đã sắp xếp theo `path`: `README.md`, `app.mjs`, `content.mjs`, `experiments.mjs`, `index.html`, `lab.html`, `runtime.mjs`, `styles.css`. Mỗi mục có `size` (byte) và `sha256` (hex) để phát hiện mọi thay đổi dù chỉ một ký tự. Đáng chú ý: `README.md` có mặt vì script copy toàn bộ thư mục, còn chính `ACADEMY_BUILD.json` không tự liệt kê mình. Test `academy_assets.test.js` tính lại hash các tệp thật rồi so với file này.",
+          "tourOrder": 8
+        }
+      ]
+    },
+    "lean/README.md": {
+      "overview": "`lean/README.md` giới thiệu thư mục xác minh Lean 4 của dự án: một model kernel-only cho phần đại số cốt lõi, phản chiếu bộ audit tại `neuralese-lean-verify`. Tài liệu liệt kê hai tệp model, cách build bằng `lake build` với toolchain Lean 4.39+, danh sách định lý then chốt và — quan trọng nhất — giới hạn phạm vi của model rút gọn. Đây là bước mở đầu của Bước 9 trong tour.",
+      "sections": [
+        {
+          "title": "Giới thiệu và liên kết audit",
+          "lineRange": [
+            1,
+            5
+          ],
+          "explanation": "Dòng đầu định vị thư mục là \"kernel-only Lean 4 model contribution\" — không phải chứng minh toàn bộ hệ thống. Liên kết tới `neuralese-lean-verify` cho biết đây là một phần của bộ audit lớn hơn, dùng chung kiến trúc đại số hữu tỉ. Thuật ngữ \"kernel-only\" là tín hiệu: mọi định lý phải được kernel Lean kiểm chứng, không dựa vào tick xanh của elaborator.",
+          "tourOrder": 9
+        },
+        {
+          "title": "Danh mục tệp và cách chạy",
+          "lineRange": [
+            7,
+            17
+          ],
+          "explanation": "Hai tệp được mô tả đúng vai trò: `PocketLab.lean` là model chính cho repo này, `Basic.lean` là helper đại số dùng chung. Lệnh `cd lean && lake build` là toàn bộ quy trình build — không cần Mathlib hay dependency ngoài. Mốc \"Lean 4.39+\" và ghi chú \"source-built stage1\" ám chỉ cần toolchain được xây từ source, vì `decide +kernel` phụ thuộc vào kernel native.",
+          "tourOrder": 9
+        },
+        {
+          "title": "Tính trung thực của chứng minh",
+          "lineRange": [
+            19,
+            21
+          ],
+          "explanation": "Đoạn này là cam kết mạnh nhất trong tài liệu: không `sorry`, không axiom tự định nghĩa, không axiom native-evaluation. Danh sách axiom kỳ vọng chỉ là `propext`, `Classical.choice`, `Quot.sound` — ba axiom nền của Lean. Đây chính là thứ mà một auditor kiểm tra bằng `#print axioms`, nên README nêu rõ để người đọc biết tiêu chí đánh giá.",
+          "tourOrder": 9
+        },
+        {
+          "title": "Tên định lý và giới hạn phạm vi",
+          "lineRange": [
+            23,
+            29
+          ],
+          "explanation": "Tám tên định lý được liệt kê khớp chính xác với các `theorem` trong `PocketLab.lean`, cho phép đối chiếu nhanh hai phía. Mục *Scope* rất thẳng thắn: đây là model đại số rút gọn, **không** chứng minh tương đương với cài đặt Rust/Python/JavaScript/WASM và không chứng minh các tuyên bố benchmark thực nghiệm. Một tài liệu xác minh trung thực luôn nói rõ cái mình không chứng minh.",
+          "tourOrder": 9
+        }
+      ]
+    },
+    "lean/lakefile.toml": {
+      "overview": "`lakefile.toml` là tệp cấu hình package của Lake — build system chính thức của Lean 4. Nó khai báo tên package, phiên bản, target mặc định và một `lean_lib` tên `NeuraleseVerify` trỏ tới thư mục cùng tên. Cùng với `lake-manifest.json`, đây là chứng từ cho thấy dự án không có dependency bên ngoài (Bước 9).",
+      "sections": [
+        {
+          "title": "Toàn bộ cấu hình package",
+          "lineRange": [
+            1,
+            5
+          ],
+          "explanation": "Bốn khóa cấu hình: `name` (tên package theo quy ước `neuralese-lean-<repo>`), `version = \"1.0.0\"` độc lập với `versionName` của APK, `defaultTargets = [\"NeuraleseVerify\"]` để `lake build` không cần tham số, và khối `[[lean_lib]]` đặt tên thư viện trùng với file gốc `NeuraleseVerify.lean`. Việc dùng TOML (thay vì `lakefile.lean` của Lake cũ) giúp cấu hình khai báo thuần dữ liệu, không cần script.",
+          "tourOrder": 9
+        }
+      ]
+    },
+    "lean/lake-manifest.json": {
+      "overview": "`lake-manifest.json` ghi lại trạng thái resolved dependency của Lake. Với dự án này, mảng `packages` rỗng khẳng định không có phụ thuộc bên ngoài — điều kiện để build được hoàn toàn offline và để chứng minh kernel chỉ dựa trên thư viện chuẩn. File thuộc Bước 9 của tour.",
+      "sections": [
+        {
+          "title": "Manifest không phụ thuộc",
+          "lineRange": [
+            1,
+            6
+          ],
+          "explanation": "`version: \"1.3.0\"` là phiên bản format manifest của Lake, không phải phiên bản package. `packages: []` là chi tiết quan trọng nhất: không có Lake package nào được fetch, nên `lake build` chạy được không cần mạng và đường ống chứng minh không lén kéo phụ thuộc lạ. `name` được escape kiểu `«neuralese-lean-neuralese_pocket_lab»` vì chứa dấu gạch dưới — quy tắc định danh của Lean. `fixedToolchain: false` nghĩa là toolchain do người dùng quản lý, khớp yêu cầu Lean 4.39+.",
+          "tourOrder": 9
+        }
+      ]
+    },
+    "lean/NeuraleseVerify.lean": {
+      "overview": "`NeuraleseVerify.lean` là điểm vào thư viện Lean: chỉ hai dòng `import` gom `NeuraleseVerify.Basic` và `NeuraleseVerify.PocketLab`. Dù tối giản, đây là mảnh ghép khiến mọi định lý trong hai module con được kernel kiểm chứng trong một lần `lake build`. File thuộc Bước 9 của tour.",
+      "sections": [
+        {
+          "title": "Import toàn bộ module",
+          "lineRange": [
+            1,
+            2
+          ],
+          "explanation": "Tên file khớp tên `[[lean_lib]]` trong `lakefile.toml`, nên Lake coi đây là root của thư viện và biên dịch mọi thứ được import từ đây. Nhờ chỉ có hai import, thứ tự phụ thuộc rất rõ: `Basic` trước (đại số hữu tỉ), `PocketLab` sau (dùng `Basic` qua import của nó). Bất kỳ module chứng minh mới nào cũng phải được thêm vào đây thì mới nằm trong phạm vi kiểm chứng.",
+          "tourOrder": 9
+        }
+      ]
+    },
+    "lean/NeuraleseVerify/Basic.lean": {
+      "overview": "`Basic.lean` thiết lập đại số hữu tỉ dùng chung trong namespace `Neuralese`: các bổ đề về dấu của bình phương, phép chia, phép cộng và phép trừ trên `Rat`, chỉ dùng `Std` — không Mathlib, không floating point. Vì mọi repo trong hệ sinh thái đều là số học, lớp bổ đề này là viên gạch nền cho các chứng minh X25519 ở `PocketLab.lean` (Bước 10).",
+      "sections": [
+        {
+          "title": "Import, tài liệu và namespace",
+          "lineRange": [
+            1,
+            11
+          ],
+          "explanation": "Chỉ `import Std` — lựa chọn có chủ ý: Mathlib quá lớn và kéo theo nhiều axiom, trong khi `Rat` của Lean đủ chính xác và kernel-checkable. Khối doc-comment `/-! ... -/` giải thích lý do hình thức hóa trên `Rat`: mọi tính toán là chính xác tuyệt đối, không có sai số dấu phẩy động. Namespace `Neuralese` là nơi các module khác có thể mở và dùng lại bổ đề.",
+          "tourOrder": 10
+        },
+        {
+          "title": "Tính dương của 2 và bình phương không âm",
+          "lineRange": [
+            13,
+            28
+          ],
+          "explanation": "Ba định lý đầu minh họa hai phong cách chứng minh khác nhau. `rat_two_pos : (0 : Rat) < 2` dùng `decide +kernel` vì là mệnh đề đóng, kiểm tra được bằng tính toán; `rat_two_ne_zero` dùng `grind`. `rat_mul_self_nonneg` là ca thú vị nhất: chia trường hợp theo dấu `x`, nhánh âm lật dấu bằng `-x` rồi tái sử dụng chính mình qua `rw [← he]` — một cách viết gọn tránh định lý bậc hai có sẵn. `rat_sq_nonneg` chỉ việc chuyển `x ^ 2` về `x * x` rồi gọi kết quả trên.",
+          "tourOrder": 10
+        },
+        {
+          "title": "Bổ đề phép chia",
+          "lineRange": [
+            30,
+            36
+          ],
+          "explanation": "Hai bổ đề này đi theo cùng một khuôn: `rw [Rat.div_def]` biến phép chia thành phép nhân với nghịch đảo, rồi `Rat.mul_nonneg`/`Rat.mul_pos` kết hợp `Rat.le_of_lt` của `Rat.inv_pos`. Việc mở gói `Rat.div_def` thay vì gọi một bổ đề tổng quát là cần thiết vì không có Mathlib. Chú ý điều kiện `b > 0` là bắt buộc để nghịch đảo cũng dương.",
+          "tourOrder": 10
+        },
+        {
+          "title": "Bổ đề cộng/trừ và kết thúc namespace",
+          "lineRange": [
+            38,
+            46
+          ],
+          "explanation": "Bốn bổ đề cuối đều giải bằng `grind`, chiến lược tự động của Lean cho số học tuyến tính trên trường có thứ tự. `rat_sub_nonneg_of_le` và `rat_le_of_sub_nonneg` là **cặp đảo** của nhau — cùng chuyển đổi giữa `a ≤ b` và `0 ≤ b - a`, cho phép chứng minh tiến và lùi. `rat_nonneg_of_sq_zero` đóng vai trò loại trừ: nếu `x * x = 0` thì `x = 0`, cần cho các lập luận về phần tử khác không. `end Neuralese` đóng namespace.",
+          "tourOrder": 10
+        }
+      ]
+    },
+    "lean/NeuraleseVerify/PocketLab.lean": {
+      "overview": "`PocketLab.lean` là model chính của repo: mã hóa ba vector khung NTP v0.2–v0.4, kiểm tra header 76 byte, và cài thang Montgomery X25519 trên `Nat` để chứng minh các vector RFC 7748 cùng trường hợp khóa bậc thấp. Mọi định lý được đóng bằng `decide +kernel`, tạo cầu nối hình thức với `ntp_inspector.js` ở Bước 4. Đây là trọng tâm Bước 10 của tour.",
+      "sections": [
+        {
+          "title": "Tài liệu module và vector khung NTP",
+          "lineRange": [
+            1,
+            24
+          ],
+          "explanation": "Doc-comment khối liệt kê chính xác bốn thứ được kiểm chứng máy móc — kết nối trực tiếp với `docs/ntp_inspector.js`. Ba `def` `vecV02/03/04` là `List Nat` của đúng 76 byte mỗi khung, mỗi dòng là một khung hoàn chỉnh. Byte thứ 5 tăng dần `0x03/0x04/0x05` tương ứng wire version của NTP v0.2/v0.3/v0.4, byte thứ 6 là flags `0x1f`, và bốn byte đầu luôn là `NTP2`.",
+          "tourOrder": 10
+        },
+        {
+          "title": "headerOk và ba định lý hợp lệ",
+          "lineRange": [
+            26,
+            37
+          ],
+          "explanation": "`headerOk` là predicate trả `Bool` chứ không phải `Prop` — đây là điều kiện bắt buộc để dùng `decide`. Nó kiểm tra độ dài 76, magic `NTP2`, version, flags `0x1f`, rồi hai mặt nạ: `land 0xe0 == 0` (không bit dự trữ nào bật) và `land 0x04 == 0x04` (cờ `FLAG_MERA_16X`). `getD i 0` tránh lỗi tràn chỉ số trên `List`. Ba theorem `vecV0x_valid` chỉ là `by decide +kernel` nhờ đã có predicate Bool.",
+          "tourOrder": 10
+        },
+        {
+          "title": "Số học trường modulo p = 2^255 − 19",
+          "lineRange": [
+            39,
+            61
+          ],
+          "explanation": "Bốn phép toán `addP/subP/mulP/modP` cài trên `Nat` với hằng `P25519`. Chú ý `subP` cộng `P25519` trước khi trừ để tránh underflow của `Nat` — một chi tiết dễ sai khi port từ ngôn ngữ có số nguyên âm. `leBig` chuyển danh sách byte little-endian thành `Nat` bằng fold với trọng số `2^(8i)`. `clampScalar` cài đúng clamping RFC 7748 (byte 0 `& 248`, byte 31 `& 127 | 64`), còn `maskUB` xóa bit cao nhất của `u`. `A24 = 121665` là hằng của công thức `(A-2)/4` dùng cho phần z của ladder.",
+          "tourOrder": 10
+        },
+        {
+          "title": "Square-and-multiply và Montgomery ladder",
+          "lineRange": [
+            63,
+            97
+          ],
+          "explanation": "`powP` cài lũy thừa bằng square-and-multiply quét 255 bit từ MSB xuống. `cswap` là hoán vị có điều kiện trả về cặp giá trị. `ladderStep` là trái tim của X25519: nhận state 5 phần tử `(x2, z2, x3, z3, swap)`, dùng `Nat.xor` để quyết định swap, rồi thực hiện đúng chuỗi phép của công thức Montgomery differential addition và doubling. Việc giữ `swap` trong state thay vì nhảy cóc là kỹ thuật chống tấn công kênh bên — số phép toán không đổi bất kể bit là 0 hay 1.",
+          "tourOrder": 10
+        },
+        {
+          "title": "x25519Nat và các hằng số test vector",
+          "lineRange": [
+            99,
+            128
+          ],
+          "explanation": "`x25519Nat` ghép mọi thứ: clamp scalar, mask tọa độ u, khởi tạo `(1, 0, x1, 1, 0)` — state ban đầu chuẩn của ladder — chạy 255 bước theo chiều `254 - i`, rồi cswap lần cuối trước khi dùng `powP z2f (P25519 - 2)` để nghịch đảo qua định lý Fermat nhỏ. Không có kiểm tra zero ở đây vì hàm trả `Nat`, việc từ chối khóa bậc thấp thuộc tầng JavaScript. Sau đó là `basePoint = 9 :: 0×31`, `natToBytes32` và bốn mảng byte của RFC 7748 (scalar #1, u #1, khóa riêng Alice và Bob).",
+          "tourOrder": 10
+        },
+        {
+          "title": "Năm định lý RFC 7748",
+          "lineRange": [
+            130,
+            160
+          ],
+          "explanation": "Năm theorem đều đóng bằng `decide +kernel` — kernel Lean thực thi phép tính 255 vòng ladder và so khớp với kết quả hằng số. `x25519_rfc7748_vector1` kiểm tra vector §5.2; `x25519_rfc7748_dh` kiểm tra bí mật chia sẻ Alice/Bob ở §6.1 bằng cách lồng hai lần `x25519Nat`; còn `x25519_alice_public`/`x25519_bob_public` xác nhận từng khóa công khai. Đáng chú ý `x25519_low_order_zero`: khóa ngang bậc thấp toàn 0 cho ra bí mật 0, và doc-comment nói rõ đây là lý do `x25519Dh` phía JS có guard từ chối. `end Neuralese.PocketLab` đóng namespace.",
+          "tourOrder": 10
+        }
+      ]
+    },
+    "docs/explained.html": {
+      "overview": "Đây là bài giải thích song ngữ EN/VI dạng trang HTML tĩnh, gồm 12 mục, giúp người đọc phân biệt phần nào của Neuralese Pocket Lab thực sự được tính toán trên máy và phần nào chỉ là số hiển thị cứng. File thuộc bước tour 11 (\"Giải thích khoa học & giới hạn\") vì nó là tài liệu đánh giá trung thực nhất của dự án trước khi tin bất kỳ tuyên bố kỹ thuật nào. Về kỹ thuật, tệp không có JavaScript: toàn bộ là HTML + CSS nội tuyến, mỗi mục dùng lưới hai cột để bày song song bản tiếng Anh và bản tiếng Việt.",
+      "sections": [
+        {
+          "title": "Head, meta và bộ style song ngữ",
+          "lineRange": [
+            1,
+            34
+          ],
+          "explanation": "Phần head khai báo charset UTF-8, viewport cho điện thoại, `theme-color` `#0d1426` trùng tông nền tối và meta description tóm tắt toàn bộ nội dung bằng tiếng Anh; tiêu đề `<title>` giữ dạng song ngữ \"Explained — Giải thích\". Khối `<style>` định nghĩa bảng màu trong `:root` (nền `#050811`, panel `#0d1426`, các màu nhấn emerald/cyan/amber/coral/violet) và mọi component bằng CSS thường, không framework. `.cols` là lưới hai cột EN/VI tự sập về một cột dưới 820px, `.plain` là hộp xanh \"nói dễ hiểu\", `.warn` là hộp đỏ cảnh báo ranh giới, `.formula` căn giữa công thức. Đặt toàn bộ style trong một file duy nhất cho phép GitHub Pages và WebView phục vụ trang mà không cần tài nguyên ngoài — đúng tinh thần offline của dự án.",
+          "tourOrder": 11
+        },
+        {
+          "title": "Hero, liên kết định danh và phương pháp",
+          "lineRange": [
+            37,
+            43
+          ],
+          "explanation": "Phần hero nêu mục tiêu trang bằng hai đoạn EN/VI: chỉ ra cái gì tính thật, cái gì là hiển thị cứng, lỗ hổng nằm ở đâu. Dòng liên kết gom repo GitHub, bản live trên GitHub Pages và DOI Zenodo `10.5281/zenodo.25467768` — ba định danh này khớp với `.zenodo.json`, `codemeta.json` và `CITATION.cff` ở bước tour 14. Đoạn \"Method\" ghi rõ điều kiện đo (Node v24.22.1, ngày 27/12/2026, có phê duyệt của chủ repo) cùng phương pháp: chạy bộ test, 15 vector mật mã, lật từng bit trên khung NTP, chạy 5 kernel WASM và tái lập 200.000 mẫu `nextGauss`. Việc ghi phương pháp ngay trên trang là điểm đáng học: mọi con số phía dưới đều có nguồn truy vết.",
+          "tourOrder": 11
+        },
+        {
+          "title": "Mục lục 12 mục",
+          "lineRange": [
+            45,
+            61
+          ],
+          "explanation": "Danh sách `<ol>` đánh số 1–12 trùng khớp chính xác với các `<h2>` trong 12 thẻ `<section>` bên dưới, mỗi mục giữ cặp nhãn Anh/Việt. Vì trang không có JavaScript, mục lục chỉ mang tính điều hướng bằng cuộn tay chứ không phải anchor link — một đánh đổi nhỏ để giữ trang thuần tĩnh. Khi sửa nội dung, phải cập nhật mục lục thủ công, đây là điểm dễ lệch nhất của file.",
+          "tourOrder": 11
+        },
+        {
+          "title": "Mục 1–2: bản chất dự án và kiến trúc hai vỏ",
+          "lineRange": [
+            63,
+            79
+          ],
+          "explanation": "Mục 1 dùng ẩn dụ \"bảo tàng bỏ túi\": hiện vật chạy được (inspector, kernel WASM) đặt cạnh áp phích in sẵn (bảng xếp hạng, thanh trượt lens), và ghi rõ app là _demo_ cho C13, chưa được kiểm toán độc lập. Mục 2 giải thích kiến trúc: cùng một `index.html` + `ntp_inspector.js` tồn tại ở `docs/` cho GitHub Pages và ở `app/src/main/assets/` cho APK, và _có test ép hai bản giống hệt từng byte_. Phần này cũng mô tả vỏ Kotlin (197 dòng) chỉ nạp `file:///android_asset/`, tắt `allowUniversalAccessFromFileURLs` và giới hạn cầu Ollama ở đích loopback/private, đồng thời thừa nhận HTTP cleartext được bật là đánh đổi có chủ đích.",
+          "tourOrder": 11
+        },
+        {
+          "title": "Mục 3: inspector NTP và mật mã thật",
+          "lineRange": [
+            81,
+            90
+          ],
+          "explanation": "Mục này đối chiếu trực tiếp với `docs/ntp_inspector.js`: SHA-256, HMAC, HKDF, ChaCha20-Poly1305 và X25519 tự cài bằng JS thuần, bốn thế hệ khung v0.1 (52 B) / v0.2 (76 B) / v0.3 / v0.4. Các con số được nêu có thể kiểm chứng lại bằng `node tests/ntp_inspector.test.js` (15 vector, ~0,19 giây) và bằng việc đối chiếu với module `node:crypto`. Hộp `.warn` nêu đúng ranh giới quan trọng nhất: khóa chỉ là test key công khai nhúng trong file, nên inspector chứng minh _định dạng và thuật toán_, không chứng minh tính bí mật của phiên thật.",
+          "tourOrder": 11
+        },
+        {
+          "title": "Mục 4–5: bằng chứng chống sửa và lỗ hổng v0.1",
+          "lineRange": [
+            92,
+            116
+          ],
+          "explanation": "Mục 4 ghi kết quả lật từng bit: 608/608 bit bị từ chối với cả ba phiên bản v0.2, v0.3, v0.4, kèm kiểm tra gửi lại khung (replay) và khung C2S bị giải như S2C (reflection). Mục 5 là phản đề có chủ đích: khung v0.1 (wire version 0x02) chỉ được `decodeFrame` kiểm magic và độ dài, nên trong 416 lần lật bit có tới 376 lần được chấp nhận. Bảng HTML ba cột (khung / số lần bị từ chối / kiểm thêm) là cách trình bày bằng chứng dễ đọc và dễ đối chiếu với code. Điểm cần nhớ: kết luận chống sửa ở mục 4 _chỉ_ áp cho v0.2–v0.4.",
+          "tourOrder": 11
+        },
+        {
+          "title": "Mục 6–7: kernel WASM và nút audit thiếu assert",
+          "lineRange": [
+            118,
+            134
+          ],
+          "explanation": "Mục 6 liệt kê kích thước từng byte của 5 kernel (QFisher 1.587 B, Yang–Mills RG 1.027 B, AdS/CFT 1.630 B, Topos 2.211 B, UCB 1.232 B, tổng 7.687 B) và so đầu ra với tham chiếu JS độc lập, gồm cả kiểm Heyting/Glivenko 729/729 bộ ba. Mục 7 chỉ ra hai khiếm khuyết logic đọc trực tiếp từ mã: `runAudit()` không hề chứa assertion hay ngưỡng nào, và nhánh `catch` khi nạp kernel thất bại lại đặt badge thành `FLOAT64 KERNEL ACTIVE ✓` dù không tồn tại kernel float64 JS. Đây là ví dụ giáo khoa về \"nhãn sống sót qua chính sự cố nó tuyên bố xử lý\".",
+          "tourOrder": 11
+        },
+        {
+          "title": "Mục 8–9: đài quan sát 3D và bảng hiển thị cứng",
+          "lineRange": [
+            136,
+            152
+          ],
+          "explanation": "Mục 8 phân tách rạch ròi: phần _vẽ_ là thật (canvas 560×235, chiếu phối cảnh, kéo xoay, `requestAnimationFrame`), nhưng chú thích mỗi chế độ là chuỗi gõ sẵn (\"unitarity error 1.1e-16\", \"tunnelling 92.48%\"…). Trang còn chỉ ra mâu thuẫn nội bộ: chú thích Casimir 2,7e-16 không khớp giá trị kernel UCB trả khi audit là 4,17e-7. Mục 9 kiểm chứng Tuned Lens (10 dòng cứng thay vì 30 tầng) và cho thấy con số tiêu đề \"KL 18.19 → 2.01\" không suy ra được từ dữ liệu hiển thị. Hai mục này dạy cách phản biện một dashboard: tách \"vẽ thật\" khỏi \"số thật\".",
+          "tourOrder": 11
+        },
+        {
+          "title": "Mục 10: demo probe Kotlin và bug nextGauss",
+          "lineRange": [
+            154,
+            163
+          ],
+          "explanation": "Mục này đối chiếu với `MainActivity.kt`: `runNativeDemoProbe()` trả JSON có `\"demo_only\":true,\"certified\":false` (test cũng ép chuỗi này), các giá trị còn lại là hằng số dạng đóng như η = 0,381966 hay CHSH = 1,414214. Khối `.formula` đặt cạnh nhau công thức Box–Muller đúng `√(−2 ln u₁)·cos(2π·u₂)` và bản sai dùng lại chính `u₁` với hằng số 1,7320508 thay cho `2π·u₂`. Kết quả tái lập 200.000 mẫu (trung bình 0,931, độ lệch 0,72, 90,8% mẫu > 0) cho thấy vì sao lỗi chia sẻ biến ngẫu nhiên lại tạo thiên lệch dương rõ rệt.",
+          "tourOrder": 11
+        },
+        {
+          "title": "Mục 11–12 và footer: điểm yếu và phán quyết",
+          "lineRange": [
+            165,
+            201
+          ],
+          "explanation": "Mục 11 liệt kê 8 điểm yếu đã đo và xếp loại theo mức độ (v0.1 không kiểm MAC, audit không assert, số cứng, nextGauss lệch, khóa test công khai, nửa số hàm WASM không được gọi, HTTP cleartext, 0 tái lập độc lập). Mục 12 là bảng phán quyết 7 hàng với cột bằng chứng, kết luận: tin inspector, còn số khoa học phải trích từ repo gốc. Footer ghi lại ngày đo và môi trường (Node v24.22.1 trên VM) — cùng một nguyên tắc truy vết như đoạn Method ở đầu trang.",
+          "tourOrder": 11
+        }
+      ]
+    },
+    "tests/ntp_inspector.test.js": {
+      "overview": "Đây là bộ test Node đầu tiên của dự án, chạy hoàn toàn offline và không phụ thuộc framework test nào (chỉ dùng `node:assert/strict`). Nó bảo vệ ba nhóm cam kết: 15 vector mật mã của inspector NTP, sự đồng nhất giữa `docs/index.html` và bản asset trong APK (chỉ khác nhau ở link Academy), và các ràng buộc bảo mật trong `MainActivity.kt`, `app/build.gradle` và workflow CI. File nằm ở bước tour 12 và là một trong hai node có fan-in cao nhất đồ thị vì nhiều sản phẩm khác nhau được đối chiếu tới đây.",
+      "sections": [
+        {
+          "title": "Nạp nguồn và giả lập DOM",
+          "lineRange": [
+            1,
+            18
+          ],
+          "explanation": "Test dùng chế độ strict của `assert` để mọi so sánh đều là đồng nhất (`equal` là `strictEqual`). `root` được suy ra từ `__dirname` để script chạy đúng dù gọi từ thư mục nào — quan trọng vì CI chạy `node tests/...` từ gốc repo. Trước khi `require` inspector, test gán `global.window = {}` và `global.document` tối giản: inspector là script trình duyệt gắn API vào `window`, nên môi trường Node cần hai đối tượng giả này để file không ném lỗi khi nạp. Đây là mẹo chuẩn để test mã DOM-coupled mà không cần jsdom.",
+          "tourOrder": 12
+        },
+        {
+          "title": "15 vector mật mã selfTest",
+          "lineRange": [
+            20,
+            24
+          ],
+          "explanation": "`selfTest()` trả về mảng cặp `[name, ok]`; test ép đúng 15 phần tử và mọi `ok` phải truthy, kèm tên vector trong message lỗi để biết vector nào hỏng. Con số 15 không phải tùy tiện: nó ánh xạ tới các vector RFC 4231/5869/7748/8439 cùng kiểm tra cửa sổ replay. Ràng buộc `length === 15` cũng có tác dụng chống hồi quy: nếu ai xóa bớt vector, test đỏ ngay cả khi các vector còn lại đều pass.",
+          "tourOrder": 12
+        },
+        {
+          "title": "Kiểm cấu trúc HTML của hai bản index",
+          "lineRange": [
+            26,
+            44
+          ],
+          "explanation": "Vòng lặp duyệt hai bản HTML (bản docs và bản asset) và khẳng định từng phần tử UI tồn tại: ô nhập `ntpHex`, khung kết quả `ntpOut`, thẻ `<script src=\"ntp_inspector.js\">`, nút gọi `ntpInspectorSelfTest()`, thanh trượt Tuned Lens `lensSlider`, và nút tải khung v0.4 X25519 `ntpInspectorLoad(4)`. Mỗi assert đều truyền `label` vào message để khi CI đỏ biết ngay hỏng ở bản nào. Đây là kiểu test \"smoke wiring\": không kiểm hành vi UI, chỉ kiểm dây nối không bị đứt khi refactor HTML.",
+          "tourOrder": 12
+        },
+        {
+          "title": "So khớp hai bản index.html",
+          "lineRange": [
+            46,
+            61
+          ],
+          "explanation": "Đây là phần tinh tế nhất của file. Trước hết kiểm bản `assets/ntp_inspector.js` tồn tại, rồi dùng `replace` với regex để đổi link Academy phiên bản hosted (song-nguyet.github.io) trong bản docs thành link tương đối `academy/index.html` — tức là _chuẩn hóa đúng một khác biệt được cho phép_. Sau khi chuẩn hóa, hai chuỗi HTML phải bằng nhau tuyệt đối, nghĩa là mọi thay đổi nội dung ở một bản mà quên đồng bộ bản kia sẽ bị bắt. Các assert phụ bảo vệ hướng đúng: docs trỏ link hosted, asset giữ link tương đối.",
+          "tourOrder": 12
+        },
+        {
+          "title": "Ràng buộc bảo mật của MainActivity.kt",
+          "lineRange": [
+            63,
+            80
+          ],
+          "explanation": "Test đọc `MainActivity.kt` và `app/build.gradle` dưới dạng văn bản rồi khớp regex — một cách kiểm tra tĩnh không cần biên dịch Kotlin trên runner Node. Những gì được khóa lại: có `runNativeDemoProbe()` nhưng _không_ còn tên cũ `runNativeOctalogyAudit`; chuỗi nhãn `\"demo_only\":true,\"certified\":false` phải xuất hiện và `\"certified\":true` bị cấm; tồn tại `parseLocalOllamaEndpoint` cùng chuỗi lý do `only_loopback_or_private_http_targets_allowed`; `allowUniversalAccessFromFileURLs = false` và `instanceFollowRedirects = false` không được gỡ. Như vậy mỗi đánh đổi an ninh trong vỏ Android đều bị test giữ chặt.",
+          "tourOrder": 12
+        },
+        {
+          "title": "Nhãn phạm vi trên hai trang HTML",
+          "lineRange": [
+            81,
+            89
+          ],
+          "explanation": "Vòng lặp thứ hai kiểm cả hai bản HTML: không chứa tên audit cũ, có bridge `runNativeDemoProbe`, có trường `claimed_10layer_mask` (số liệu do người gửi _tự khai_, không phải app tính) và có `mera_storage_compression` (công bố về nén lưu trữ MERA). Ba assert này là dạng \"kiểm tính trung thực của UI\": trang phải dán nhãn rõ cái gì là tuyên bố của bên gửi và cái gì là phép đo. Chúng bổ trợ trực tiếp cho tinh thần của `docs/explained.html`.",
+          "tourOrder": 12
+        },
+        {
+          "title": "Chống rò mật khẩu và tên APK cũ",
+          "lineRange": [
+            91,
+            97
+          ],
+          "explanation": "Ba assert `doesNotMatch` chặn tái xuất hiện của mật khẩu ký mặc định `neuralese2026` trong cả `app/build.gradle` lẫn workflow, đồng thời cấm tên APK gõ cứng `Neuralese_Pocket_Lab_v4.0.0.apk`. Ba assert `match` xác nhận workflow lấy tên APK từ output `steps.apk_version.outputs.apk_name` và có kiểm tra tag release khớp version. Tổng thể: bí mật phải đến từ biến môi trường/secret, còn tên file phải suy ra từ `versionName` — hai nguyên tắc mà workflow ở bước tour 13 hiện thực hóa.",
+          "tourOrder": 12
+        }
+      ]
+    },
+    "tests/academy_assets.test.js": {
+      "overview": "Đây là smoke test cho bản mirror của Neuralese Academy bên trong APK (`app/src/main/assets/academy`). Nó xác minh đủ 7 tệp bắt buộc, kiểm `ACADEMY_BUILD.json` (sourceCommit 40 hex, size dương, SHA-256 64 hex) và băm lại từng tệp thật để so hash, rồi soi các tệp văn bản không được tham chiếu tài nguyên từ xa hay lộ đường dẫn máy. Cuối cùng nó kiểm thứ tự bước CI: test này phải chạy trước `gradle assembleRelease`. File thuộc bước tour 12 và là chốt chặn giữa script `scripts/sync_academy_assets.py` (tour 8) với artefact APK thực sự phát hành.",
+      "sections": [
+        {
+          "title": "Nạp nguồn và danh sách tệp bắt buộc",
+          "lineRange": [
+            1,
+            30
+          ],
+          "explanation": "Test dùng `node:crypto` cho SHA-256, `node:fs`/`node:path` cho I/O và `assert/strict` cho so sánh. `mirrorDir` trỏ thẳng tới thư mục asset đóng gói — tức test kiểm _bản đã sync_, không kiểm nguồn Academy. Mảng `requiredAssets` liệt kê 7 tệp cốt lõi (`index.html`, `app.mjs`, `content.mjs`, `runtime.mjs`, `experiments.mjs`, `styles.css`, `lab.html`) và hàm `sha256(file)` gói lại một dòng tính hash của Node. Việc tách danh sách này thành hằng số ở đầu file giúp thông báo lỗi trong `console.log` cuối file báo được tỉ lệ `n/n`.",
+          "tourOrder": 12
+        },
+        {
+          "title": "Sự tồn tại và tính rỗng của tệp",
+          "lineRange": [
+            32,
+            43
+          ],
+          "explanation": "Manifest được `JSON.parse` ngay đầu để lỗi cú pháp lộ ra sớm, rồi mỗi tệp bắt buộc phải vừa tồn tại vừa có kích thước lớn hơn 0. Kiểm `size > 0` bắt được đúng lỗi nguy hiểm nhất khi đồng bộ asset: file bị cắt cụt do `git` symlink hoặc script copy dở, vẫn tồn tại nhưng rỗng — trường hợp mà `existsSync` đơn thuần bỏ sót. Kết hợp `existsSync` + `statSync` là mẫu kiểm tra tối thiểu nên có cho mọi bundle asset.",
+          "tourOrder": 12
+        },
+        {
+          "title": "Kiểm cấu trúc manifest",
+          "lineRange": [
+            45,
+            47
+          ],
+          "explanation": "Ba assert xác nhận manifest là object thuần (không phải mảng, không null), `sourceCommit` là chuỗi đúng 40 ký tự hex — hình dạng của một Git commit hash — và `files` là mảng. Ở đây test kiểm _hình dạng dữ liệu_ trước khi đi sâu vào từng phần tử, nên nếu manifest hỏng thì lỗi báo bằng một message rõ ràng thay vì ném `TypeError` khó hiểu ở vòng lặp phía dưới.",
+          "tourOrder": 12
+        },
+        {
+          "title": "Đối chiếu từng entry manifest với tệp thật",
+          "lineRange": [
+            49,
+            65
+          ],
+          "explanation": "Vòng lặp chính kiểm ba lớp trên mỗi entry: (1) `path` phải tương đối, không bắt đầu bằng `/`, không chứa `..`, không có ổ đĩa kiểu `C:`/`D:` và không lộ `/data/` hay `/Users/` — chống rò đường dẫn máy vào artefact phát hành; (2) `size` phải là số nguyên dương và `sha256` đúng 64 hex; (3) tệp mirror tương ứng phải tồn tại và hash + size tính lại phải khớp từng byte. Sau vòng lặp, mọi tệp trong `requiredAssets` phải xuất hiện trong `listedPaths`, đảm bảo không có tệp nào bị bỏ sót khi sinh manifest.",
+          "tourOrder": 12
+        },
+        {
+          "title": "Quét đệ quy và chặn tài nguyên từ xa",
+          "lineRange": [
+            67,
+            90
+          ],
+          "explanation": "Hàm `walk(dir)` duyệt đệ quy và gom các tệp `.html/.mjs/.js/.css` — phần đuôi regex `(?:...)` nhóm các đuôi để chỉ một nhánh thử. Với mỗi tệp, test trích mọi thẻ `<script|link|iframe>` và kiểm thuộc tính `src`/`href`: cấm URL tuyệt đối theo giao thức (`//` hoặc `https://`), và dùng `doesNotMatch` cấm cả đường dẫn tuyệt đối (`file:`, `/data/`, `/Users/`, ổ đĩa). Đây là bằng chứng cơ học cho tuyên bố \"Academy hoạt động hoàn toàn offline\" của README — không chỉ dựa vào lời hứa trong tài liệu. Ngoài ra còn kiểm `lab.html` dùng đúng `src=\"../index.html\"` tương đối để iframe same-origin hoạt động trong WebView.",
+          "tourOrder": 12
+        },
+        {
+          "title": "Link Academy ở trang gốc, docs và README",
+          "lineRange": [
+            92,
+            100
+          ],
+          "explanation": "Mục này khóa hướng của ba liên kết khác nhau: asset gốc phải trỏ `academy/index.html` (tương đối, hoạt động trong APK), `docs/index.html` phải trỏ bản hosted trên Pages và _không_ được dùng link tương đối vì thư mục docs không chứa bản mirror — đây chính là khác biệt duy nhất mà `tests/ntp_inspector.test.js` cho phép. README phải nhắc \"Neuralese Academy\" và mô tả hành vi offline, kiểm bằng regex có lookahead dải ký tự (`offline[\\s\\S]{0,200}academy|academy[\\s\\S]{0,200}offline`) để chấp nhận cả hai thứ tự từ trong câu.",
+          "tourOrder": 12
+        },
+        {
+          "title": "Ràng buộc thứ tự bước CI và script đồng bộ",
+          "lineRange": [
+            102,
+            115
+          ],
+          "explanation": "Test đọc workflow dưới dạng văn bản, tìm vị trí `node tests/academy_assets.test.js` và `gradle assembleRelease`, rồi khẳng định chỉ số của bước test nhỏ hơn bước build — tức asset hỏng phải chặn APK, không phát hành đồng bộ lỗi. Cuối cùng kiểm `scripts/sync_academy_assets.py` tồn tại và có các cờ `--source`, `--destination` cùng tên `ACADEMY_BUILD.json`, đảm bảo hai đầu quy trình (sinh manifest và xác minh manifest) không lệch giao kèo. Dòng `console.log` cuối in tóm tắt `số tệp mirror / số entry manifest` để log CI dễ đọc.",
+          "tourOrder": 12
+        }
+      ]
+    },
+    "build.gradle": {
+      "overview": "Đây là build script gốc (root project) của Gradle. Nó chỉ khai báo hai plugin — Android Gradle Plugin 8.5.2 và Kotlin Android 1.9.24 — với `apply false`, nghĩa là chỉ đưa plugin vào classpath chứ chưa áp vào project nào. Module `:app` sẽ tự áp dụng chúng trong `app/build.gradle`. Mẫu này được dùng ở bước tour 13 để giải thích vì sao phiên bản plugin được ghim một chỗ duy nhất cho toàn bộ build đa module.",
+      "sections": [
+        {
+          "title": "Khai báo plugin ở chế độ apply false",
+          "lineRange": [
+            1,
+            4
+          ],
+          "explanation": "Khối `plugins {}` khai báo `com.android.application` phiên bản 8.5.2 và `org.jetbrains.kotlin.android` phiên bản 1.9.24. Từ khóa `apply false` có nghĩa: tải plugin và ghim cứng phiên bản tại build script gốc, nhưng không áp dụng vào root project — vì root project không phải module Android. Cách làm này đảm bảo mọi module con dùng chung một phiên bản plugin, tránh lệch AGP/Kotlin giữa các module, và là lý do file này chỉ có 4 dòng.",
+          "tourOrder": 13
+        }
+      ]
+    },
+    "settings.gradle": {
+      "overview": "`settings.gradle` cấu hình giai đoạn khởi tạo của Gradle: nơi tìm plugin, nơi resolve dependency, tên project và danh sách module. Nó thiết lập chính sách repository chặt (`FAIL_ON_PROJECT_REPOS`), đặt tên root project `NeuralesePocketLab` và include module `:app`. Trong tour bước 13, file này giải thích vì sao repo không cần `buildscript {}` và vì sao chỉ có một module.",
+      "sections": [
+        {
+          "title": "pluginManagement: nguồn tìm plugin",
+          "lineRange": [
+            1,
+            7
+          ],
+          "explanation": "Khối `pluginManagement.repositories` khai báo ba kho cho plugin: `google()` (AGP), `mavenCentral()` (Kotlin và thư viện Java), và `gradlePluginPortal()` (plugin cộng đồng). Thứ tự này quyết định Gradle thử kho nào trước — đặt `google()` đầu giúp AGP được tìm nhanh ở kho chính thức. Vì dự án không dùng plugin ngoài hai plugin ở `build.gradle`, danh sách này giữ ở mức tối thiểu.",
+          "tourOrder": 13
+        },
+        {
+          "title": "dependencyResolutionManagement và chặn repo cục bộ",
+          "lineRange": [
+            8,
+            14
+          ],
+          "explanation": "`repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)` khiến build _thất bại_ nếu bất kỳ module con nào tự khai báo `repositories {}` riêng. Đây là chính sách tập trung: chỉ `google()` và `mavenCentral()` được phép, nên không thể lén thêm một kho tùy ý (một rủi ro chuỗi cung ứng thật). Với dự án có `dependencies` rỗng như `app/build.gradle`, khối này gần như chỉ đóng vai trò hàng rào bảo vệ.",
+          "tourOrder": 13
+        },
+        {
+          "title": "Tên project và module",
+          "lineRange": [
+            15,
+            16
+          ],
+          "explanation": "`rootProject.name = \"NeuralesePocketLab\"` đặt tên root project dùng trong đường dẫn build và tên archive; `include(\":app\")` khai báo module duy nhất. Chỉ một module nghĩa là cây build phẳng: không có thư viện dùng chung, toàn bộ mã Kotlin và asset nằm trong `app/`. Điều này khớp với triết lý \"zero dependency\" thể hiện trong `app/build.gradle`.",
+          "tourOrder": 13
+        }
+      ]
+    },
+    "gradle.properties": {
+      "overview": "File thuộc tính của Gradle, chỉ 3 dòng nhưng mỗi dòng là một quyết định build: giới hạn bộ nhớ JVM, tắt AndroidX, và dùng phong cách Kotlin chính thức. Nó được nêu ở bước tour 13 như ví dụ về cấu hình môi trường build và giải thích vì sao dự án không cần thư viện Jetpack.",
+      "sections": [
+        {
+          "title": "JVM heap, mã hóa và phong cách Kotlin",
+          "lineRange": [
+            1,
+            3
+          ],
+          "explanation": "`org.gradle.jvmargs=-Xmx3072m -Dfile.encoding=UTF-8` cấp 3 GB heap cho daemon Gradle — đủ cho AGP 8.5.2 và Kotlin compiler trên runner 2 nhân — đồng thời ép UTF-8 để tên tác giả \"Song Nguyệt\" trong metadata không bị hỏng trên máy Windows. `android.useAndroidX=false` tắt AndroidX vì app không dùng thư viện Jetpack nào (dependencies rỗng), giúp loại bỏ một tầng dependency không cần thiết. `kotlin.code.style=official` chọn định dạng của JetBrains và có ảnh hưởng trực tiếp tới cách IDE tự format file `.kt`.",
+          "tourOrder": 13
+        }
+      ]
+    },
+    "app/build.gradle": {
+      "overview": "Đây là build script của module Android duy nhất, quyết định toàn bộ hình dạng APK: `applicationId` `vn.songnguyet.neuralesepocketlab`, compileSdk/targetSdk 34, minSdk 24, versionCode 402 / versionName \"4.0.2\". File cũng cài cơ chế ký release an toàn dựa trên biến môi trường (`KEYSTORE_PASS`, `KEY_PASS`, `KEY_ALIAS`) và tuyên bố không có dependency bên thứ ba. Ở bước tour 13, nó là nơi bộ test `ntp_inspector.test.js` đọc ra `versionName` để đặt tên APK và kiểm không có mật khẩu mặc định.",
+      "sections": [
+        {
+          "title": "Áp dụng plugin và đọc cấu hình ký từ môi trường",
+          "lineRange": [
+            1,
+            12
+          ],
+          "explanation": "Hai plugin `com.android.application` và `org.jetbrains.kotlin.android` được áp dụng (không kèm version vì đã ghim ở root). Bốn biến `def` đọc thông tin ký: đường dẫn `release.keystore` trong root project và ba biến môi trường, với `releaseKeyPass` mặc định fallback về `releaseStorePass` khi không đặt riêng. `releaseTaskRequested` kiểm `gradle.startParameter.taskNames` có chứa \"release\" để biết build có cần ký hay không. Nếu có keystore, task là release, mà thiếu mật khẩu thì `throw new GradleException(...)` dừng build ngay — _fail fast_ thay vì âm thầm sinh APK không ký hoặc ký bằng khóa sai.",
+          "tourOrder": 13
+        },
+        {
+          "title": "namespace, SDK và thông tin phiên bản",
+          "lineRange": [
+            14,
+            24
+          ],
+          "explanation": "`namespace` và `applicationId` trùng giá trị `vn.songnguyet.neuralesepocketlab` — namespace dùng cho lớp R và manifest sinh ra, còn applicationId là định danh trên thiết bị/Play Store. `minSdk 24` (Android 7.0) là mức tối thiểu cần cho WebAssembly SIMD và WebView hiện đại, `compileSdk`/`targetSdk 34` khớp với SDK cài trong workflow. `versionCode 402` / `versionName \"4.0.2\"` được cả test lẫn workflow trích ra bằng regex, nên đây là _nguồn sự thật duy nhất_ cho tên APK và tag release.",
+          "tourOrder": 13
+        },
+        {
+          "title": "signingConfigs.release có điều kiện",
+          "lineRange": [
+            26,
+            37
+          ],
+          "explanation": "Khối `signingConfigs` khai báo cấu hình `release` nhưng mọi thuộc tính chỉ được gán _bên trong_ một `if` — tức nếu keystore hoặc mật khẩu không có thì block rỗng và không lỗi. `keyAlias` fallback về `\"pocketlab\"` khớp giá trị mặc định trong workflow. Bật cả `enableV1Signing` (JAR signing cho API cũ) và `enableV2Signing` (APK Signature Scheme v2) để vỏ ký chạy được trên toàn dải minSdk 24 trở lên lẫn các máy Android mới.",
+          "tourOrder": 13
+        },
+        {
+          "title": "buildTypes.release: tắt minify",
+          "lineRange": [
+            39,
+            47
+          ],
+          "explanation": "Build type `release` đặt `minifyEnabled false` và `shrinkResources false`, nghĩa là không dùng R8/ProGuard và không lọc tài nguyên. Với app chỉ có một Activity Kotlin và toàn bộ nội dung là asset HTML/JS gọi qua cầu JavaScript, việc giữ tên lớp thật giúp bridge `AndroidPocketBridge` hoạt động chắc chắn và tránh phải viết rule keep. `signingConfig` chỉ được gán khi đủ điều kiện ký — cùng pattern với `signingConfigs` để build debug/local không cần keystore.",
+          "tourOrder": 13
+        },
+        {
+          "title": "Java 17, Kotlin jvmTarget và dependencies rỗng",
+          "lineRange": [
+            49,
+            60
+          ],
+          "explanation": "`compileOptions` và `kotlinOptions.jvmTarget` đều đặt Java 17, khớp JDK 17 mà workflow cài (`distribution: temurin`). Khối `dependencies {}` hoàn toàn rỗng, chỉ còn comment giải thích: \"Zero external third-party bloat: 100% pure Android SDK + Kotlin stdlib + Offline LLVM WASM SIMD128!\" — đây là cam kết kiến trúc có thể kiểm chứng, vì một dependency lạ sẽ lộ ngay trong diff của file này. Chuỗi `neuralese2026` cũng từng bị cấm xuất hiện ở đây (xem `tests/ntp_inspector.test.js`).",
+          "tourOrder": 13
+        }
+      ]
+    },
+    ".github/workflows/build_android_apk.yml": {
+      "overview": "Workflow GitHub Actions build và ký APK Android phát hành. Nó chạy khi push vào `main` với thay đổi ở `app/`, `docs/`, `tests/` hoặc file build; khi một release được publish; và khi dispatch thủ công. Trình tự job gồm: đọc `versionName`, chạy hai bộ test offline, cài JDK 17 + Android SDK 34 + Gradle 8.7, chuẩn bị keystore ký, assemble release, upload artifact và — nếu là release — đính APK vào GitHub Release sau khi kiểm tag khớp version.",
+      "sections": [
+        {
+          "title": "Trigger, quyền và job",
+          "lineRange": [
+            1,
+            25
+          ],
+          "explanation": "Trigger `push` được lọc bằng `paths` để không build lại APK khi chỉ sửa README hay lean/ — tiết kiệm phút CI. `release: types: [published]` cần cho bước đính APK vào release, còn `workflow_dispatch` cho phép chạy tay. `permissions: contents: write` là quyền tối thiểu để `gh release upload` ghi vào release, đúng nguyên tắc least privilege. `actions/checkout` được ghim bằng commit SHA (`11d5960a…`) thay vì tag `v4` trần — chống tấn công trỏ tag, một thực hành chuỗi cung ứng quan trọng, và lặp lại với `setup-java`, `setup-gradle`, `upload-artifact`.",
+          "tourOrder": 13
+        },
+        {
+          "title": "Đọc versionName và suy ra tên APK",
+          "lineRange": [
+            27,
+            37
+          ],
+          "explanation": "Bước này dùng `sed -nE` để bắt giá trị `versionName \"...\"` từ `app/build.gradle` (chỉ lấy kết quả đầu bằng `head -n 1`), rồi đặt `id: apk_version` để các bước sau tham chiếu qua `steps.apk_version.outputs.*`. Nếu không tìm được version, bước ghi `::error::` và `exit 1` — dừng build thay vì tạo APK tên rỗng. Tên APK được ghép `Neuralese_Pocket_Lab_v${VERSION}.apk`. Cách này loại bỏ hoàn toàn tên file gõ cứng từng gây lệch giữa workflow và app (test bước 12 cấm tên cũ `v4.0.0`).",
+          "tourOrder": 13
+        },
+        {
+          "title": "Chạy hai bộ test offline trước khi build",
+          "lineRange": [
+            39,
+            43
+          ],
+          "explanation": "Hai bước `run: node tests/ntp_inspector.test.js` và `node tests/academy_assets.test.js` được đặt _trước_ mọi bước Java/Gradle, nên một vector mật mã hỏng hay asset Academy lệch hash sẽ chặn đứng pipeline trong vài giây thay vì sau vài phút assemble. Đây cũng chính là ràng buộc thứ tự mà `academy_assets.test.js` tự xác minh (test index < gradle index). Không cần `setup-node` vì `ubuntu-latest` đã có Node 20+; hai test chỉ dùng module built-in nên không cần `npm install`.",
+          "tourOrder": 13
+        },
+        {
+          "title": "JDK 17 và Android SDK 34",
+          "lineRange": [
+            45,
+            55
+          ],
+          "explanation": "`actions/setup-java@v4` (ghim SHA) cài Temurin JDK 17, khớp `sourceCompatibility`/`jvmTarget` trong `app/build.gradle`. Bước SDK tìm `sdkmanager` trong `$ANDROID_HOME/cmdline-tools/*/bin/` lấy bản cuối (`tail -n 1`), chấp nhận license bằng `yes | ... --licenses || true`, rồi cài `platforms;android-34` và `build-tools;34.0.0`. `|| true` cố ý bỏ qua lỗi license vì runner đã chấp nhận sẵn phần lớn license; lỗi thực sẽ lộ ở bước assemble. Đây là cách cài SDK gọn, không phụ thuộc `android-actions/setup-android`.",
+          "tourOrder": 13
+        },
+        {
+          "title": "Gradle 8.7 qua setup-gradle",
+          "lineRange": [
+            57,
+            60
+          ],
+          "explanation": "`gradle/actions/setup-gradle` (ghim SHA v4.4.4) cài Gradle 8.7 và bật cache build. Dùng action này thay vì wrapper `./gradlew` vì repo không commit wrapper JAR — tránh phải lưu binary trong git. Phiên bản 8.7 là mức tương thích với AGP 8.5.2 khai ở `build.gradle` gốc; nâng AGP mà quên nâng Gradle sẽ hỏng ở đúng bước này.",
+          "tourOrder": 13
+        },
+        {
+          "title": "Chuẩn bị keystore ký release",
+          "lineRange": [
+            62,
+            97
+          ],
+          "explanation": "Đây là bước dài nhất và mang nhiều quyết định an ninh nhất. Nếu có secret `RELEASE_KEYSTORE_BASE64`, script giải base64 ra `release.keystore` và bắt buộc có `RELEASE_KEYSTORE_PASS`; `KEY_PASS` fallback về store pass. Nếu _không_ có keystore mà sự kiện là `release`, script từ chối xuất bản vì không muốn phát hành APK ký bằng khóa tạm. Nếu là push/dispatch thường, nó sinh khóa ngẫu nhiên bằng `openssl rand -hex 24` + `keytool -genkeypair` (RSA 2048, hiệu lực 10.000 ngày) và ghi `::warning::`. Ba giá trị `KEYSTORE_PASS`, `KEY_ALIAS`, `KEY_PASS` được ghi vào `$GITHUB_ENV` để `app/build.gradle` đọc qua `System.getenv` — mật khẩu không bao giờ nằm trong mã hay tham số dòng lệnh.",
+          "tourOrder": 13
+        },
+        {
+          "title": "Assemble, upload artifact và đính vào release",
+          "lineRange": [
+            99,
+            125
+          ],
+          "explanation": "Bước assemble chạy `gradle assembleRelease --no-daemon`, copy APK kết quả ra tên đã tính, in `ls -lh` và `sha256sum` để hash xuất hiện trong log CI (cho phép đối chiếu với README). `upload-artifact` luôn đẩy APK kèm tên chứa version, còn bước đính release chỉ chạy khi `github.event_name == 'release'`. Bước đính dùng `GH_TOKEN` của `GITHUB_TOKEN`, từ chối nếu tag rỗng, và từ chối nếu tag không khớp chuỗi `v${version}` — chặn trường hợp đánh tag sai version lên release. Chính hai assert `doesNotMatch`/`match` ở `tests/ntp_inspector.test.js` khóa lại hành vi này.",
+          "tourOrder": 13
+        }
+      ]
+    },
+    ".zenodo.json": {
+      "overview": "Metadata upload cho Zenodo, dùng khi lưu trữ phiên bản v4.0.2 để lấy DOI trích dẫn lâu dài. File thuộc bước tour 14 và trả lời câu hỏi \"làm sao định danh phiên bản này\": tiêu đề, loại tải lên, giấy phép, version, ngày công bố và người tạo. Nó khớp về version/ngày/giấy phép với `codemeta.json` và `CITATION.cff` cùng thư mục gốc.",
+      "sections": [
+        {
+          "title": "Tiêu đề mô tả đầy đủ phạm vi v4.0.2",
+          "lineRange": [
+            2,
+            2
+          ],
+          "explanation": "Tiêu đề nhồi toàn bộ nội dung kỹ thuật chính: \"Offline Android 3D Observatory, 5x LLVM WASM SIMD128, NTP Frame Verifier v0.1-v0.4 (X25519) + 30L Tuned Lens & Split Privacy\". Với một archive học thuật, tiêu đề kiểu này giúp kết quả tìm kiếm Zenodo/Google Scholar hiển thị đúng các từ khóa (WASM SIMD128, X25519, Tuned Lens) mà người đọc quan tâm. Nhược điểm là tiêu đề dài và phải cập nhật thủ công mỗi khi phạm vi thay đổi, nên dễ lệch so với `CITATION.cff`.",
+          "tourOrder": 14
+        },
+        {
+          "title": "upload_type, license, version, ngày, tác giả",
+          "lineRange": [
+            3,
+            7
+          ],
+          "explanation": "`upload_type: \"software\"` khiến Zenodo sinh DOI kiểu Software Heritage phù hợp và gợi ý badge trích dẫn dạng phần mềm. `license: \"MIT\"` là giá trị định danh của Zenodo, không phải URL — khác với `codemeta.json` dùng URL SPDX. `version: \"4.0.2\"` và `publication_date: \"2026-12-23\"` trùng hai metadata file còn lại. `creators` dùng `\"name\"` chứ không `\"orcid\"`, nghĩa là tác giả \"Song Nguyệt\" chưa gắn định danh ORCID — đúng như `CITATION.cff` chỉ có `alias` là `song-nguyet`.",
+          "tourOrder": 14
+        }
+      ]
+    },
+    "codemeta.json": {
+      "overview": "Mô tả mã nguồn theo chuẩn CodeMeta 2.0 (schema.org mở rộng cho phần mềm nghiên cứu), dùng để các aggregator như Software Heritage, OpenAIRE hay GitHub hiểu metadata của repo. Ở bước tour 14, file này cung cấp kho GitHub và danh sách ngôn ngữ Kotlin/JavaScript/WebAssembly — chính là ba tầng của dự án (vỏ Android, inspector thuần JS, kernel WASM nhúng).",
+      "sections": [
+        {
+          "title": "@context và @type SoftwareSourceCode",
+          "lineRange": [
+            2,
+            3
+          ],
+          "explanation": "`@context` trỏ tới `https://doi.org/10.5063/schema/codemeta-2.0` — đây là cách CodeMeta định danh phiên bản schema bằng DOI, nên parser biết chính xác tên trường nào hợp lệ. `@type: \"SoftwareSourceCode\"` phân biệt mã nguồn với `SoftwareApplication` (bản đã đóng gói) hay `SoftwareSourceCode` kèm `runtimePlatform`: file này mô tả _repo_, không mô tả APK. Đó là lý do không có trường tải xuống hay phiên bản Android.",
+          "tourOrder": 14
+        },
+        {
+          "title": "name, version, datePublished, license",
+          "lineRange": [
+            4,
+            7
+          ],
+          "explanation": "`name` là slug repo `neuralese-pocket-lab` (khác tiêu đề dài của `.zenodo.json`), và `version`/`datePublished` lần lượt là `\"4.0.2\"` và `\"2026-12-23\"` để khớp với hai file metadata còn lại. `license` ở đây là _URL_ `https://spdx.org/licenses/MIT.html` chứ không phải chuỗi \"MIT\": CodeMeta ưu tiên IRI để máy resolve được giấy phép. Việc ba file dùng ba cách biểu diễn license khác nhau là đặc thù của từng chuẩn, không phải mâu thuẫn dữ liệu.",
+          "tourOrder": 14
+        },
+        {
+          "title": "codeRepository và programmingLanguage",
+          "lineRange": [
+            8,
+            9
+          ],
+          "explanation": "`codeRepository` trỏ `https://github.com/song-nguyet/neuralese-pocket-lab`, khớp chính xác `url`/`repository-code` trong `CITATION.cff`. `programmingLanguage` là mảng ba chuỗi chứ không phải một ký hiệu ngôn ngữ: `\"Kotlin\"` (vỏ WebView), `\"JavaScript\"` (inspector NTP và Academy), `\"WebAssembly\"` (5 kernel SIMD128 nhúng base64). Cách liệt kê này phản ánh trung thực kiến trúc ba tầng ở tour bước 2–4 và không hề nhắc tới các ngôn ngữ phụ như HTML/CSS vốn không được CodeMeta coi là ngôn ngữ lập trình chính.",
+          "tourOrder": 14
+        }
+      ]
+    },
+    "CITATION.cff": {
+      "overview": "File CITATION theo Citation File Format 1.2.0, cho phép GitHub hiển thị nút \"Cite this repository\" và sinh trích dẫn BibTeX/APA cho người dùng. Ở bước tour 14, file này khép lại tour với câu trả lời cụ thể: ai là tác giả (Song Nguyet Research Collective), phiên bản nào (4.0.2), và DOI Zenodo cần dùng khi trích dẫn.",
+      "sections": [
+        {
+          "title": "Header CFF và thông điệp trích dẫn",
+          "lineRange": [
+            1,
+            2
+          ],
+          "explanation": "`cff-version: 1.2.0` khai báo phiên bản định dạng ở trường đầu tiên — bắt buộc theo spec, GitHub kiểm tra trường này trước khi parse. `message` là gợi ý hiển thị cho người dùng với hai ngôn ngữ: phần tiếng Anh nằm sau tiền tố `en` suy ngầm vì CFF 1.2.0 cho phép `message` chỉ là một chuỗi. Câu \"If you use Neuralese Pocket Lab in your research, please cite this work\" giữ giọng trung tính và khớp tinh thần \"demo, không phải bản kiểm toán\" của README.",
+          "tourOrder": 14
+        },
+        {
+          "title": "title, version, date-released, license",
+          "lineRange": [
+            3,
+            6
+          ],
+          "explanation": "Title liệt kê phạm vi đầy đủ như `.zenodo.json` nhưng có một điểm khác đáng chú ý: bản CFF nói \"Offline Android APK\" còn bản Zenodo nói \"Offline Android 3D Observatory\" — hai tiêu đề song song nhưng không byte-identical, minh họa cho việc metadata trùng lặp cần đồng bộ tay. `version: 4.0.2` không cần quote vì YAML hiểu là chuỗi, còn `date-released: 2026-12-23` là ngày YAML chuẩn. `license: MIT` dùng identifier SPDX trần, khớp `.zenodo.json` nhưng khác URL trong `codemeta.json`.",
+          "tourOrder": 14
+        },
+        {
+          "title": "URL, repo, authors và DOI",
+          "lineRange": [
+            7,
+            13
+          ],
+          "explanation": "`url` và `repository-code` cùng trỏ một địa chỉ GitHub; CFF phân biệt \"trang dự án\" với \"mã nguồn\", và ở đây hai khái niệm trùng nhau. Khối `authors` có một entry với `alias: \"song-nguyet\"` và `name: \"Song Nguyet Research Collective\"` — CFF 1.2.0 yêu cầu ít nhất một trong `family-names`/`given-names`/`name`, và dùng `name` dạng tập thể là hợp lệ. Dòng comment và `doi: \"10.5281/zenodo.25467768\"` là điểm trung thực đáng học: ghi rõ \"Zenodo DOI archives record version 4.0.0; no v4.0.2 archive yet\" để người trích dẫn không nhầm rằng DOI trỏ đúng bản 4.0.2, trong khi DOI trùng với con số nêu ở `docs/explained.html`.",
+          "tourOrder": 14
+        }
+      ]
+    }
+  }
+}

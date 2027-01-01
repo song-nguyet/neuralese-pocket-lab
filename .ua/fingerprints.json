@@ -1,0 +1,1149 @@
+{
+  "version": "1.0.0",
+  "analysisPolicy": "raw-bytes-v3",
+  "gitCommitHash": "388d636f19574850963a7a043a5bb74d4f1f9f7e",
+  "generatedAt": "2027-01-01T01:51:23.444Z",
+  "files": {
+    ".github/workflows/build_android_apk.yml": {
+      "filePath": ".github/workflows/build_android_apk.yml",
+      "contentHash": "639343247a1f4b2b006dd7f3a77b39ed44a7b20685bac653b3c5dafee27cbec7",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 126,
+      "hasStructuralAnalysis": false
+    },
+    ".zenodo.json": {
+      "filePath": ".zenodo.json",
+      "contentHash": "4619bfb3b4485a80ce50593da2f7a03903f0af054b2e7f1e4387b3d9b67f2fe7",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 9,
+      "hasStructuralAnalysis": false
+    },
+    "CITATION.cff": {
+      "filePath": "CITATION.cff",
+      "contentHash": "41d3225cf24fa1a6d22e3aaadf415277802ac743d47a35df8f8c4b1a2b1dcb19",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 14,
+      "hasStructuralAnalysis": false
+    },
+    "README.md": {
+      "filePath": "README.md",
+      "contentHash": "fcc694b491c604f2b255ca4b2a59a9e101f0f71eb959a3de54fa6e9602edfe4c",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 30,
+      "hasStructuralAnalysis": false
+    },
+    "app/build.gradle": {
+      "filePath": "app/build.gradle",
+      "contentHash": "107ac495a1aa596ac426d55ac4d33738ebe6527a1d2272f7c25db2cc2430272c",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 61,
+      "hasStructuralAnalysis": false
+    },
+    "app/src/main/AndroidManifest.xml": {
+      "filePath": "app/src/main/AndroidManifest.xml",
+      "contentHash": "45e11919dea8ee065d79b9de37890bc2187dd3c1470a90cd93159482e82bb125",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 26,
+      "hasStructuralAnalysis": false
+    },
+    "app/src/main/assets/academy/ACADEMY_BUILD.json": {
+      "filePath": "app/src/main/assets/academy/ACADEMY_BUILD.json",
+      "contentHash": "7829cd6ebc1e5369f0a9822496adc64984748c977aff4812056dcdf5df8bc9b9",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 47,
+      "hasStructuralAnalysis": false
+    },
+    "app/src/main/assets/academy/README.md": {
+      "filePath": "app/src/main/assets/academy/README.md",
+      "contentHash": "65d3efd5502608ab8b756ee8bc16c46aabe1b58e25cd5acdb00976006c4f56cf",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 71,
+      "hasStructuralAnalysis": false
+    },
+    "app/src/main/assets/academy/app.mjs": {
+      "filePath": "app/src/main/assets/academy/app.mjs",
+      "contentHash": "d94af3ed520877e21e4c14bfe26c2bf153a6e6e917255ff544a5241e9bea68d7",
+      "functions": [
+        {
+          "name": "copy.vi.progressValue",
+          "params": [
+            "done",
+            "total"
+          ],
+          "exported": false,
+          "lineCount": 1
+        },
+        {
+          "name": "copy.vi.lessonMeta",
+          "params": [
+            "index",
+            "total"
+          ],
+          "exported": false,
+          "lineCount": 1
+        },
+        {
+          "name": "copy.vi.evidenceCard",
+          "params": [
+            "index"
+          ],
+          "exported": false,
+          "lineCount": 1
+        },
+        {
+          "name": "copy.en.progressValue",
+          "params": [
+            "done",
+            "total"
+          ],
+          "exported": false,
+          "lineCount": 1
+        },
+        {
+          "name": "copy.en.lessonMeta",
+          "params": [
+            "index",
+            "total"
+          ],
+          "exported": false,
+          "lineCount": 1
+        },
+        {
+          "name": "copy.en.evidenceCard",
+          "params": [
+            "index"
+          ],
+          "exported": false,
+          "lineCount": 1
+        },
+        {
+          "name": "slug",
+          "params": [
+            "value"
+          ],
+          "exported": false,
+          "lineCount": 3
+        },
+        {
+          "name": "h",
+          "params": [
+            "tag",
+            "...children"
+          ],
+          "exported": false,
+          "lineCount": 16
+        },
+        {
+          "name": "lessonFromHash",
+          "params": [
+            "hash"
+          ],
+          "exported": true,
+          "lineCount": 5
+        },
+        {
+          "name": "isLessonComplete",
+          "params": [
+            "progressStore",
+            "lesson"
+          ],
+          "exported": false,
+          "lineCount": 3
+        },
+        {
+          "name": "isLessonLocked",
+          "params": [
+            "progressStore",
+            "lesson"
+          ],
+          "exported": false,
+          "lineCount": 5
+        },
+        {
+          "name": "firstIncompleteLesson",
+          "params": [
+            "progressStore"
+          ],
+          "exported": false,
+          "lineCount": 9
+        },
+        {
+          "name": "resolveLesson",
+          "params": [
+            "hash",
+            "progressStore"
+          ],
+          "exported": false,
+          "lineCount": 5
+        },
+        {
+          "name": "statusBadge",
+          "params": [
+            "status"
+          ],
+          "exported": false,
+          "lineCount": 7
+        },
+        {
+          "name": "resultList",
+          "params": [
+            "entries"
+          ],
+          "exported": false,
+          "lineCount": 6
+        },
+        {
+          "name": "resetButton",
+          "params": [
+            "label",
+            "onReset"
+          ],
+          "exported": false,
+          "lineCount": 8
+        },
+        {
+          "name": "renderVector",
+          "params": [
+            "body",
+            "lesson",
+            "language",
+            "input",
+            "onChange"
+          ],
+          "exported": false,
+          "lineCount": 33
+        },
+        {
+          "name": "renderRelay",
+          "params": [
+            "body",
+            "lesson",
+            "language",
+            "input",
+            "onChange"
+          ],
+          "exported": false,
+          "lineCount": 30
+        },
+        {
+          "name": "renderWire",
+          "params": [
+            "body",
+            "lesson",
+            "language",
+            "input",
+            "onChange"
+          ],
+          "exported": false,
+          "lineCount": 55
+        },
+        {
+          "name": "renderFirewall",
+          "params": [
+            "body",
+            "lesson",
+            "language",
+            "input",
+            "onChange"
+          ],
+          "exported": false,
+          "lineCount": 27
+        },
+        {
+          "name": "renderEvidenceExperiment",
+          "params": [
+            "body",
+            "lesson",
+            "language",
+            "state",
+            "onChange"
+          ],
+          "exported": false,
+          "lineCount": 33
+        },
+        {
+          "name": "renderExperiment",
+          "params": [
+            "body",
+            "lesson",
+            "language",
+            "state",
+            "onChange"
+          ],
+          "exported": false,
+          "lineCount": 13
+        },
+        {
+          "name": "renderEvidenceCards",
+          "params": [
+            "container",
+            "lesson",
+            "language"
+          ],
+          "exported": false,
+          "lineCount": 14
+        },
+        {
+          "name": "createAcademyApp",
+          "params": [],
+          "exported": true,
+          "lineCount": 336
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "./content.mjs",
+          "specifiers": [
+            "LESSON_MANIFEST"
+          ]
+        },
+        {
+          "source": "./experiments.mjs",
+          "specifiers": [
+            "runExperiment"
+          ]
+        },
+        {
+          "source": "./runtime.mjs",
+          "specifiers": [
+            "ACADEMY_PROGRESS_KEY",
+            "createPlatformAdapter",
+            "createProgressStore"
+          ]
+        }
+      ],
+      "exports": [
+        "lessonFromHash",
+        "createAcademyApp"
+      ],
+      "totalLines": 812,
+      "hasStructuralAnalysis": true
+    },
+    "app/src/main/assets/academy/content.mjs": {
+      "filePath": "app/src/main/assets/academy/content.mjs",
+      "contentHash": "885d82752a7dc974b750e89dbe0dd339ba3fe760b08d51685cf95589bf15ce43",
+      "functions": [
+        {
+          "name": "lesson",
+          "params": [
+            "id",
+            "title",
+            "summary",
+            "text",
+            "evidence"
+          ],
+          "exported": false,
+          "lineCount": 14
+        },
+        {
+          "name": "nonEmptyText",
+          "params": [
+            "value"
+          ],
+          "exported": false,
+          "lineCount": 3
+        },
+        {
+          "name": "isHttpsUrl",
+          "params": [
+            "value"
+          ],
+          "exported": false,
+          "lineCount": 8
+        },
+        {
+          "name": "validateLessonManifest",
+          "params": [
+            "lessons"
+          ],
+          "exported": true,
+          "lineCount": 64
+        }
+      ],
+      "classes": [],
+      "imports": [],
+      "exports": [
+        "EVIDENCE_STATUSES",
+        "LESSON_MANIFEST",
+        "validateLessonManifest"
+      ],
+      "totalLines": 296,
+      "hasStructuralAnalysis": true
+    },
+    "app/src/main/assets/academy/experiments.mjs": {
+      "filePath": "app/src/main/assets/academy/experiments.mjs",
+      "contentHash": "83cf6ead59cb3dde50fdbabf528fbf242d4879e36e7d084c1dca567523b5813c",
+      "functions": [
+        {
+          "name": "vector",
+          "params": [],
+          "exported": false,
+          "lineCount": 17
+        },
+        {
+          "name": "relay",
+          "params": [],
+          "exported": false,
+          "lineCount": 8
+        },
+        {
+          "name": "wire",
+          "params": [],
+          "exported": false,
+          "lineCount": 44
+        },
+        {
+          "name": "firewall",
+          "params": [],
+          "exported": false,
+          "lineCount": 20
+        },
+        {
+          "name": "evidence",
+          "params": [],
+          "exported": false,
+          "lineCount": 8
+        },
+        {
+          "name": "runExperiment",
+          "params": [
+            "id"
+          ],
+          "exported": true,
+          "lineCount": 6
+        }
+      ],
+      "classes": [
+        {
+          "name": "UnknownExperimentError",
+          "methods": [
+            "constructor"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 7
+        }
+      ],
+      "imports": [
+        {
+          "source": "./content.mjs",
+          "specifiers": [
+            "LESSON_MANIFEST"
+          ]
+        }
+      ],
+      "exports": [
+        "EXPERIMENTS",
+        "UnknownExperimentError",
+        "runExperiment"
+      ],
+      "totalLines": 126,
+      "hasStructuralAnalysis": true
+    },
+    "app/src/main/assets/academy/index.html": {
+      "filePath": "app/src/main/assets/academy/index.html",
+      "contentHash": "8b0025586355cb3500d0d0dacfec269ff0a97ccc83f0423956cef0dd5487c0d0",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 114,
+      "hasStructuralAnalysis": false
+    },
+    "app/src/main/assets/academy/lab.html": {
+      "filePath": "app/src/main/assets/academy/lab.html",
+      "contentHash": "01f45ff61d035bc4067cce0fe810710db9bb6ef92eeeb019871603c47ed0724a",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 175,
+      "hasStructuralAnalysis": false
+    },
+    "app/src/main/assets/academy/runtime.mjs": {
+      "filePath": "app/src/main/assets/academy/runtime.mjs",
+      "contentHash": "40934db454ab372340a00e6b2e3735b5e2c1f6d346d0b738413a43dde34cdf66",
+      "functions": [
+        {
+          "name": "knownChecks.arguments[0].arguments[0]",
+          "params": [],
+          "exported": false,
+          "lineCount": 4
+        },
+        {
+          "name": "isLanguage",
+          "params": [
+            "language"
+          ],
+          "exported": false,
+          "lineCount": 3
+        },
+        {
+          "name": "completedLessonIds",
+          "params": [
+            "completedSteps"
+          ],
+          "exported": false,
+          "lineCount": 5
+        },
+        {
+          "name": "parseProgress",
+          "params": [
+            "raw"
+          ],
+          "exported": false,
+          "lineCount": 26
+        },
+        {
+          "name": "createProgressStore",
+          "params": [
+            "storage"
+          ],
+          "exported": true,
+          "lineCount": 67
+        },
+        {
+          "name": "defaultStorage",
+          "params": [],
+          "exported": false,
+          "lineCount": 7
+        },
+        {
+          "name": "detectWebGL",
+          "params": [],
+          "exported": false,
+          "lineCount": 8
+        },
+        {
+          "name": "detectAndroidBridge",
+          "params": [],
+          "exported": false,
+          "lineCount": 7
+        },
+        {
+          "name": "createPlatformAdapter",
+          "params": [],
+          "exported": true,
+          "lineCount": 17
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "./content.mjs",
+          "specifiers": [
+            "LESSON_MANIFEST"
+          ]
+        }
+      ],
+      "exports": [
+        "ACADEMY_PROGRESS_KEY",
+        "createProgressStore",
+        "createPlatformAdapter"
+      ],
+      "totalLines": 158,
+      "hasStructuralAnalysis": true
+    },
+    "app/src/main/assets/academy/styles.css": {
+      "filePath": "app/src/main/assets/academy/styles.css",
+      "contentHash": "4d14fe1b5bba3d1f316bedfbd6572e489349c573039008d917c4b3e0e713c35f",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 222,
+      "hasStructuralAnalysis": false
+    },
+    "app/src/main/assets/index.html": {
+      "filePath": "app/src/main/assets/index.html",
+      "contentHash": "f169a78cbd9246e8d51c415e5f86ff96fed901d384717c5dc1871841dfe8baf8",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 480,
+      "hasStructuralAnalysis": false
+    },
+    "app/src/main/assets/ntp_inspector.js": {
+      "filePath": "app/src/main/assets/ntp_inspector.js",
+      "contentHash": "f0f7b9162c64347413d096b0bfe81aaee290ce02abf4fc77cbb95d2b9c7f222e",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 325,
+      "hasStructuralAnalysis": true
+    },
+    "app/src/main/java/vn/songnguyet/neuralesepocketlab/MainActivity.kt": {
+      "filePath": "app/src/main/java/vn/songnguyet/neuralesepocketlab/MainActivity.kt",
+      "contentHash": "b7fba31977dbac0a26468dc7321d91b83a3ec961c2b906cf26ee353a27aa5fc1",
+      "functions": [
+        {
+          "name": "onCreate",
+          "params": [
+            "savedInstanceState"
+          ],
+          "exported": true,
+          "lineCount": 34
+        },
+        {
+          "name": "onBackPressed",
+          "params": [],
+          "exported": true,
+          "lineCount": 7
+        },
+        {
+          "name": "getDeviceSpecs",
+          "params": [],
+          "returnType": "String",
+          "exported": true,
+          "lineCount": 12
+        },
+        {
+          "name": "runNativeDemoProbe",
+          "params": [],
+          "returnType": "String",
+          "exported": true,
+          "lineCount": 36
+        },
+        {
+          "name": "isAllowedLocalHost",
+          "params": [
+            "host"
+          ],
+          "returnType": "Boolean",
+          "exported": false,
+          "lineCount": 18
+        },
+        {
+          "name": "parseLocalOllamaEndpoint",
+          "params": [
+            "baseUrl"
+          ],
+          "returnType": "URI?",
+          "exported": false,
+          "lineCount": 22
+        },
+        {
+          "name": "probeLocalOllama",
+          "params": [
+            "baseUrl"
+          ],
+          "returnType": "String",
+          "exported": true,
+          "lineCount": 28
+        }
+      ],
+      "classes": [
+        {
+          "name": "MainActivity",
+          "methods": [
+            "onCreate",
+            "onBackPressed"
+          ],
+          "properties": [
+            "webView"
+          ],
+          "exported": true,
+          "lineCount": 171
+        },
+        {
+          "name": "MainActivity.PocketNativeBridge",
+          "methods": [
+            "getDeviceSpecs",
+            "runNativeDemoProbe",
+            "isAllowedLocalHost",
+            "parseLocalOllamaEndpoint",
+            "probeLocalOllama"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 123
+        }
+      ],
+      "imports": [
+        {
+          "source": "android.annotation.SuppressLint",
+          "specifiers": [
+            "SuppressLint"
+          ]
+        },
+        {
+          "source": "android.app.Activity",
+          "specifiers": [
+            "Activity"
+          ]
+        },
+        {
+          "source": "android.graphics.Color",
+          "specifiers": [
+            "Color"
+          ]
+        },
+        {
+          "source": "android.os.Build",
+          "specifiers": [
+            "Build"
+          ]
+        },
+        {
+          "source": "android.os.Bundle",
+          "specifiers": [
+            "Bundle"
+          ]
+        },
+        {
+          "source": "android.view.View",
+          "specifiers": [
+            "View"
+          ]
+        },
+        {
+          "source": "android.view.Window",
+          "specifiers": [
+            "Window"
+          ]
+        },
+        {
+          "source": "android.webkit.JavascriptInterface",
+          "specifiers": [
+            "JavascriptInterface"
+          ]
+        },
+        {
+          "source": "android.webkit.WebChromeClient",
+          "specifiers": [
+            "WebChromeClient"
+          ]
+        },
+        {
+          "source": "android.webkit.WebResourceRequest",
+          "specifiers": [
+            "WebResourceRequest"
+          ]
+        },
+        {
+          "source": "android.webkit.WebSettings",
+          "specifiers": [
+            "WebSettings"
+          ]
+        },
+        {
+          "source": "android.webkit.WebView",
+          "specifiers": [
+            "WebView"
+          ]
+        },
+        {
+          "source": "android.webkit.WebViewClient",
+          "specifiers": [
+            "WebViewClient"
+          ]
+        },
+        {
+          "source": "java.io.BufferedReader",
+          "specifiers": [
+            "BufferedReader"
+          ]
+        },
+        {
+          "source": "java.io.InputStreamReader",
+          "specifiers": [
+            "InputStreamReader"
+          ]
+        },
+        {
+          "source": "java.net.HttpURLConnection",
+          "specifiers": [
+            "HttpURLConnection"
+          ]
+        },
+        {
+          "source": "java.net.InetAddress",
+          "specifiers": [
+            "InetAddress"
+          ]
+        },
+        {
+          "source": "java.net.URI",
+          "specifiers": [
+            "URI"
+          ]
+        },
+        {
+          "source": "kotlin.math.acos",
+          "specifiers": [
+            "acos"
+          ]
+        },
+        {
+          "source": "kotlin.math.cos",
+          "specifiers": [
+            "cos"
+          ]
+        },
+        {
+          "source": "kotlin.math.exp",
+          "specifiers": [
+            "exp"
+          ]
+        },
+        {
+          "source": "kotlin.math.ln",
+          "specifiers": [
+            "ln"
+          ]
+        },
+        {
+          "source": "kotlin.math.sqrt",
+          "specifiers": [
+            "sqrt"
+          ]
+        }
+      ],
+      "exports": [
+        "onCreate",
+        "onBackPressed",
+        "MainActivity",
+        "getDeviceSpecs",
+        "runNativeDemoProbe",
+        "probeLocalOllama",
+        "MainActivity.PocketNativeBridge"
+      ],
+      "totalLines": 198,
+      "hasStructuralAnalysis": true
+    },
+    "app/src/main/res/drawable/ic_launcher.xml": {
+      "filePath": "app/src/main/res/drawable/ic_launcher.xml",
+      "contentHash": "5fe28a31ff473997494cc2ae5b67d9ddc42b1eac17a9f85ea1b07f342d54a5f7",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 24,
+      "hasStructuralAnalysis": false
+    },
+    "build.gradle": {
+      "filePath": "build.gradle",
+      "contentHash": "43f605388294ca10e199db43b0a50c1b48ef5bfaebb2ebb808997aa35bd2bdf8",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 5,
+      "hasStructuralAnalysis": false
+    },
+    "codemeta.json": {
+      "filePath": "codemeta.json",
+      "contentHash": "f4888989bfd0c033ed79bca0a091a1edcb05892381067b06f5a912b800796617",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 11,
+      "hasStructuralAnalysis": false
+    },
+    "docs/explained.html": {
+      "filePath": "docs/explained.html",
+      "contentHash": "5df1fe963f8567f8920ee7aad031ff5ccae8ec725190604d5d3a249baa886ee3",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 202,
+      "hasStructuralAnalysis": false
+    },
+    "docs/index.html": {
+      "filePath": "docs/index.html",
+      "contentHash": "ff518ad7386a008fd3a01af93575165460da7fdb5cb3713e8bd2f6dfd83f0e6b",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 480,
+      "hasStructuralAnalysis": false
+    },
+    "docs/ntp_inspector.js": {
+      "filePath": "docs/ntp_inspector.js",
+      "contentHash": "f0f7b9162c64347413d096b0bfe81aaee290ce02abf4fc77cbb95d2b9c7f222e",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 325,
+      "hasStructuralAnalysis": true
+    },
+    "gradle.properties": {
+      "filePath": "gradle.properties",
+      "contentHash": "4ac372a4cf4764aa43b5f31c55b29fcc34e8a58a3a65ff48f11d05b998109080",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 4,
+      "hasStructuralAnalysis": false
+    },
+    "lean/NeuraleseVerify.lean": {
+      "filePath": "lean/NeuraleseVerify.lean",
+      "contentHash": "a003534a5dee194fb7d36eeb1fd84997d56a53cb6f82d6892598c12bb4aeadcc",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 3,
+      "hasStructuralAnalysis": false
+    },
+    "lean/NeuraleseVerify/Basic.lean": {
+      "filePath": "lean/NeuraleseVerify/Basic.lean",
+      "contentHash": "251509456e776a47470590d711d23d80d91ddafc0168cc429d2cb350f278ce41",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 47,
+      "hasStructuralAnalysis": false
+    },
+    "lean/NeuraleseVerify/PocketLab.lean": {
+      "filePath": "lean/NeuraleseVerify/PocketLab.lean",
+      "contentHash": "f7fc8b14de29267322b3a4abfb39f354030a1471523c10b57cb6f3b8c48b4aeb",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 161,
+      "hasStructuralAnalysis": false
+    },
+    "lean/README.md": {
+      "filePath": "lean/README.md",
+      "contentHash": "b6d0173072b9165486752e0d19af8bf705b5060fa25aa4037e4a0c6850088ac7",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 30,
+      "hasStructuralAnalysis": false
+    },
+    "lean/lake-manifest.json": {
+      "filePath": "lean/lake-manifest.json",
+      "contentHash": "79c868b5ec4fde832d15889eb84e44aee7193f0e65f9440168898e8f10203791",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 7,
+      "hasStructuralAnalysis": false
+    },
+    "lean/lakefile.toml": {
+      "filePath": "lean/lakefile.toml",
+      "contentHash": "a9ea4a564a5796dc096211df7c38e3eec0c03cbef5cf221e3546386fd46544d1",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 6,
+      "hasStructuralAnalysis": false
+    },
+    "scripts/sync_academy_assets.py": {
+      "filePath": "scripts/sync_academy_assets.py",
+      "contentHash": "84d7bd672e5db463e2fea52f50ca0f56a4d24e41e14317e779ac449925cdea9c",
+      "functions": [
+        {
+          "name": "sha256",
+          "params": [
+            "path"
+          ],
+          "returnType": "str",
+          "exported": true,
+          "lineCount": 6
+        },
+        {
+          "name": "git_head",
+          "params": [
+            "source_root",
+            "academy_dir"
+          ],
+          "returnType": "str | None",
+          "exported": true,
+          "lineCount": 15
+        },
+        {
+          "name": "main",
+          "params": [
+            "argv"
+          ],
+          "returnType": "int",
+          "exported": true,
+          "lineCount": 54
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "argparse",
+          "specifiers": [
+            "argparse"
+          ]
+        },
+        {
+          "source": "hashlib",
+          "specifiers": [
+            "hashlib"
+          ]
+        },
+        {
+          "source": "json",
+          "specifiers": [
+            "json"
+          ]
+        },
+        {
+          "source": "shutil",
+          "specifiers": [
+            "shutil"
+          ]
+        },
+        {
+          "source": "subprocess",
+          "specifiers": [
+            "subprocess"
+          ]
+        },
+        {
+          "source": "sys",
+          "specifiers": [
+            "sys"
+          ]
+        },
+        {
+          "source": "pathlib",
+          "specifiers": [
+            "Path"
+          ]
+        }
+      ],
+      "exports": [
+        "sha256",
+        "git_head",
+        "main"
+      ],
+      "totalLines": 118,
+      "hasStructuralAnalysis": true
+    },
+    "settings.gradle": {
+      "filePath": "settings.gradle",
+      "contentHash": "ee6be434bd2dd6d8052da6d17250ade65cf5d3c9a44fdf229a91c367ab02f85f",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 17,
+      "hasStructuralAnalysis": false
+    },
+    "tests/academy_assets.test.js": {
+      "filePath": "tests/academy_assets.test.js",
+      "contentHash": "9cd4e58f6fcda221e2fec9926088163415bdaac0a597605e875a7b457d720184",
+      "functions": [
+        {
+          "name": "sha256",
+          "params": [
+            "file"
+          ],
+          "exported": false,
+          "lineCount": 3
+        },
+        {
+          "name": "walk",
+          "params": [
+            "dir"
+          ],
+          "exported": false,
+          "lineCount": 7
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "node:assert/strict",
+          "specifiers": [
+            "assert"
+          ]
+        },
+        {
+          "source": "node:crypto",
+          "specifiers": [
+            "crypto"
+          ]
+        },
+        {
+          "source": "node:fs",
+          "specifiers": [
+            "fs"
+          ]
+        },
+        {
+          "source": "node:path",
+          "specifiers": [
+            "path"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 116,
+      "hasStructuralAnalysis": true
+    },
+    "tests/ntp_inspector.test.js": {
+      "filePath": "tests/ntp_inspector.test.js",
+      "contentHash": "c6b27736dac931cc1b70b9ac3f3981c0972e9efb12f8b3d81d48d4c80dafa060",
+      "functions": [],
+      "classes": [],
+      "imports": [
+        {
+          "source": "node:assert/strict",
+          "specifiers": [
+            "assert"
+          ]
+        },
+        {
+          "source": "node:fs",
+          "specifiers": [
+            "fs"
+          ]
+        },
+        {
+          "source": "node:path",
+          "specifiers": [
+            "path"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 98,
+      "hasStructuralAnalysis": true
+    }
+  }
+}

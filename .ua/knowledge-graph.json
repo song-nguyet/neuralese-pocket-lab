@@ -1,0 +1,3466 @@
+{
+  "version": "1.0.0",
+  "analysis": {
+    "version": 1,
+    "runId": "a38f7caa-fa3e-41f9-beac-cd93b2b8f2c7",
+    "status": "complete",
+    "expectedFiles": [
+      ".github/workflows/build_android_apk.yml",
+      ".zenodo.json",
+      "CITATION.cff",
+      "README.md",
+      "app/build.gradle",
+      "app/src/main/AndroidManifest.xml",
+      "app/src/main/assets/academy/ACADEMY_BUILD.json",
+      "app/src/main/assets/academy/README.md",
+      "app/src/main/assets/academy/app.mjs",
+      "app/src/main/assets/academy/content.mjs",
+      "app/src/main/assets/academy/experiments.mjs",
+      "app/src/main/assets/academy/index.html",
+      "app/src/main/assets/academy/lab.html",
+      "app/src/main/assets/academy/runtime.mjs",
+      "app/src/main/assets/academy/styles.css",
+      "app/src/main/assets/index.html",
+      "app/src/main/assets/ntp_inspector.js",
+      "app/src/main/java/vn/songnguyet/neuralesepocketlab/MainActivity.kt",
+      "app/src/main/res/drawable/ic_launcher.xml",
+      "build.gradle",
+      "codemeta.json",
+      "docs/explained.html",
+      "docs/index.html",
+      "docs/ntp_inspector.js",
+      "gradle.properties",
+      "lean/NeuraleseVerify.lean",
+      "lean/NeuraleseVerify/Basic.lean",
+      "lean/NeuraleseVerify/PocketLab.lean",
+      "lean/README.md",
+      "lean/lake-manifest.json",
+      "lean/lakefile.toml",
+      "scripts/sync_academy_assets.py",
+      "settings.gradle",
+      "tests/academy_assets.test.js",
+      "tests/ntp_inspector.test.js"
+    ],
+    "completedFiles": [
+      ".github/workflows/build_android_apk.yml",
+      ".zenodo.json",
+      "CITATION.cff",
+      "README.md",
+      "app/build.gradle",
+      "app/src/main/AndroidManifest.xml",
+      "app/src/main/assets/academy/ACADEMY_BUILD.json",
+      "app/src/main/assets/academy/README.md",
+      "app/src/main/assets/academy/app.mjs",
+      "app/src/main/assets/academy/content.mjs",
+      "app/src/main/assets/academy/experiments.mjs",
+      "app/src/main/assets/academy/index.html",
+      "app/src/main/assets/academy/lab.html",
+      "app/src/main/assets/academy/runtime.mjs",
+      "app/src/main/assets/academy/styles.css",
+      "app/src/main/assets/index.html",
+      "app/src/main/assets/ntp_inspector.js",
+      "app/src/main/java/vn/songnguyet/neuralesepocketlab/MainActivity.kt",
+      "app/src/main/res/drawable/ic_launcher.xml",
+      "build.gradle",
+      "codemeta.json",
+      "docs/explained.html",
+      "docs/index.html",
+      "docs/ntp_inspector.js",
+      "gradle.properties",
+      "lean/NeuraleseVerify.lean",
+      "lean/NeuraleseVerify/Basic.lean",
+      "lean/NeuraleseVerify/PocketLab.lean",
+      "lean/README.md",
+      "lean/lake-manifest.json",
+      "lean/lakefile.toml",
+      "scripts/sync_academy_assets.py",
+      "settings.gradle",
+      "tests/academy_assets.test.js",
+      "tests/ntp_inspector.test.js"
+    ],
+    "failures": []
+  },
+  "project": {
+    "name": "NeuralesePocketLab",
+    "languages": [
+      "cff",
+      "css",
+      "gradle",
+      "html",
+      "javascript",
+      "json",
+      "kotlin",
+      "lean",
+      "markdown",
+      "properties",
+      "python",
+      "toml",
+      "xml",
+      "yaml"
+    ],
+    "frameworks": [
+      "Android SDK",
+      "Gradle",
+      "GitHub Actions",
+      "Lean 4"
+    ],
+    "description": "Neuralese Pocket Lab là ứng dụng Android offline (APK) đóng gói một observatory 3D tương tác, 5 kernel WASM SIMD128, trình kiểm tra/verifier khung NTP không cần mạng và Neuralese Academy với các bài học song ngữ. Dự án được xây dựng bằng Kotlin và WebView (HTML/JavaScript/CSS), Gradle cho Android, một mô hình xác minh bằng Lean 4 và script Python để đồng bộ tài nguyên.",
+    "analyzedAt": "2027-01-01T01:51:23.631Z",
+    "gitCommitHash": "388d636f19574850963a7a043a5bb74d4f1f9f7e"
+  },
+  "nodes": [
+    {
+      "id": "file:app/src/main/assets/academy/app.mjs",
+      "type": "file",
+      "name": "app.mjs",
+      "filePath": "app/src/main/assets/academy/app.mjs",
+      "summary": "Điểm vào giao diện của Neuralese Academy: dựng DOM bằng hàm h(), dựng chrome/nav, render từng bài học và thí nghiệm, xử lý điều hướng hash, ngôn ngữ và tiến độ thông qua các kho lưu trữ của runtime.",
+      "tags": [
+        "entry-point",
+        "ui",
+        "spa",
+        "education",
+        "dom",
+        "tested"
+      ],
+      "complexity": "complex",
+      "languageNotes": "ES module thuần không framework, dùng DOM API trực tiếp và hash routing cho from-scratch WebView."
+    },
+    {
+      "id": "function:app/src/main/assets/academy/app.mjs:h",
+      "type": "function",
+      "name": "h",
+      "filePath": "app/src/main/assets/academy/app.mjs",
+      "lineRange": [
+        186,
+        201
+      ],
+      "summary": "Trợ thủ tạo phần tử DOM bằng createElement với hỗ trợ className, text, sự kiện on*, thuộc tính boolean và nối các con đã làm phẳng.",
+      "tags": [
+        "utility",
+        "dom",
+        "rendering"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:app/src/main/assets/academy/app.mjs:lessonFromHash",
+      "type": "function",
+      "name": "lessonFromHash",
+      "filePath": "app/src/main/assets/academy/app.mjs",
+      "lineRange": [
+        203,
+        207
+      ],
+      "summary": "Phân tích hash dạng #lesson/<id> thành bài học tương ứng trong danh sách manifest, trả về null nếu không khớp.",
+      "tags": [
+        "utility",
+        "routing",
+        "hash"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:app/src/main/assets/academy/app.mjs:renderVector",
+      "type": "function",
+      "name": "renderVector",
+      "filePath": "app/src/main/assets/academy/app.mjs",
+      "lineRange": [
+        259,
+        291
+      ],
+      "summary": "Render thí nghiệm vectơ với hai ô nhập tọa độ, nút đặt lại và bảng kết quả khoảng cách, hướng, phép chiếu từ runExperiment('vector').",
+      "tags": [
+        "component",
+        "experiment",
+        "vector",
+        "rendering"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:app/src/main/assets/academy/app.mjs:renderRelay",
+      "type": "function",
+      "name": "renderRelay",
+      "filePath": "app/src/main/assets/academy/app.mjs",
+      "lineRange": [
+        293,
+        322
+      ],
+      "summary": "Render thí nghiệm tiếp sức trạng thái ẩn với các checkbox chọn đường truyền và bảng so sánh đầu ra của ba đường raw, linear, learned.",
+      "tags": [
+        "component",
+        "experiment",
+        "relay",
+        "rendering"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:app/src/main/assets/academy/app.mjs:renderWire",
+      "type": "function",
+      "name": "renderWire",
+      "filePath": "app/src/main/assets/academy/app.mjs",
+      "lineRange": [
+        324,
+        378
+      ],
+      "summary": "Render trình mô phỏng khung NTP: chọn kích thước 52/76 byte, bật thay đổi byte, chọn trạng thái trước/sau và hiển thị bố cục cùng các byte mẫu.",
+      "tags": [
+        "component",
+        "experiment",
+        "ntp-frame",
+        "rendering"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:app/src/main/assets/academy/app.mjs:renderFirewall",
+      "type": "function",
+      "name": "renderFirewall",
+      "filePath": "app/src/main/assets/academy/app.mjs",
+      "lineRange": [
+        380,
+        406
+      ],
+      "summary": "Render thí nghiệm tường lửa SSPJ với lựa chọn kết luận và hiển thị số bit ẩn đọc được trước và sau khi lọc.",
+      "tags": [
+        "component",
+        "experiment",
+        "firewall",
+        "rendering"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:app/src/main/assets/academy/app.mjs:renderEvidenceExperiment",
+      "type": "function",
+      "name": "renderEvidenceExperiment",
+      "filePath": "app/src/main/assets/academy/app.mjs",
+      "lineRange": [
+        408,
+        440
+      ],
+      "summary": "Render bài tập thẻ bằng chứng: chọn thẻ và chọn đáp án khớp trạng thái, nguồn, giới hạn, hiển thị kết quả khớp từ runExperiment('evidence').",
+      "tags": [
+        "component",
+        "experiment",
+        "evidence",
+        "rendering"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:app/src/main/assets/academy/app.mjs:renderExperiment",
+      "type": "function",
+      "name": "renderExperiment",
+      "filePath": "app/src/main/assets/academy/app.mjs",
+      "lineRange": [
+        442,
+        454
+      ],
+      "summary": "Điều phối render thí nghiệm dựa trên experimentId của bài học, ánh xạ tới đúng hàm render chuyên biệt hoặc hiển thị thông báo không hỗ trợ.",
+      "tags": [
+        "dispatcher",
+        "experiment",
+        "rendering"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:app/src/main/assets/academy/app.mjs:renderEvidenceCards",
+      "type": "function",
+      "name": "renderEvidenceCards",
+      "filePath": "app/src/main/assets/academy/app.mjs",
+      "lineRange": [
+        456,
+        469
+      ],
+      "summary": "Render danh sách thẻ bằng chứng của bài học gồm nhãn trạng thái, liên kết nguồn và phần giới hạn song ngữ.",
+      "tags": [
+        "component",
+        "evidence",
+        "rendering"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:app/src/main/assets/academy/app.mjs:createAcademyApp",
+      "type": "function",
+      "name": "createAcademyApp",
+      "filePath": "app/src/main/assets/academy/app.mjs",
+      "lineRange": [
+        471,
+        806
+      ],
+      "summary": "Khởi tạo toàn bộ ứng dụng Academy: tạo progress store, gắn sự kiện, quản lý state bài học/thí nghiệm, kiểm tra điều kiện hoàn thành, render chrome, bài học, tổng kết và trả về API điều hướng.",
+      "tags": [
+        "entry-point",
+        "controller",
+        "state-management",
+        "ui"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:app/src/main/assets/academy/content.mjs",
+      "type": "file",
+      "name": "content.mjs",
+      "filePath": "app/src/main/assets/academy/content.mjs",
+      "summary": "Chứa manifest 5 bài học Neuralese Academy song ngữ Việt/Anh (vectors, relay, wire, firewall, evidence) cùng bộ kiểm tra tính hợp lệ của manifest.",
+      "tags": [
+        "content",
+        "data-model",
+        "manifest",
+        "validation",
+        "bilingual"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:app/src/main/assets/academy/content.mjs:lesson",
+      "type": "function",
+      "name": "lesson",
+      "filePath": "app/src/main/assets/academy/content.mjs",
+      "lineRange": [
+        9,
+        22
+      ],
+      "summary": "Nhà máy tạo đối tượng bài học từ id, tiêu đề, tóm tắt, nội dung bốn bước, thẻ bằng chứng và cấu hình thí nghiệm/kiểm tra mặc định.",
+      "tags": [
+        "factory",
+        "data-model",
+        "lesson"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:app/src/main/assets/academy/content.mjs:validateLessonManifest",
+      "type": "function",
+      "name": "validateLessonManifest",
+      "filePath": "app/src/main/assets/academy/content.mjs",
+      "lineRange": [
+        232,
+        295
+      ],
+      "summary": "Kiểm tra manifest bài học: ID duy nhất, phiên bản hợp lệ, nội dung song ngữ, loại bước hợp lệ, thẻ bằng chứng với URL HTTPS và trạng thái cho phép, cùng tham chiếu completion tới bước check.",
+      "tags": [
+        "validation",
+        "manifest",
+        "integrity"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:app/src/main/assets/academy/experiments.mjs",
+      "type": "file",
+      "name": "experiments.mjs",
+      "filePath": "app/src/main/assets/academy/experiments.mjs",
+      "summary": "Cài đặt năm thí nghiệm mẫu tất định (vector, relay, wire, firewall, evidence) dùng cho Academy, kèm cơ chế tra cứu runExperiment và lỗi UnknownExperimentError.",
+      "tags": [
+        "experiments",
+        "domain-logic",
+        "simulation",
+        "factory"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:app/src/main/assets/academy/experiments.mjs:vector",
+      "type": "function",
+      "name": "vector",
+      "filePath": "app/src/main/assets/academy/experiments.mjs",
+      "lineRange": [
+        5,
+        21
+      ],
+      "summary": "Tính khoảng cách, hướng và phép chiếu của vectơ hai chiều so với điểm gốc [1, 0], hỗ trợ đặt lại và kiểm tra tọa độ hữu hạn.",
+      "tags": [
+        "experiment",
+        "vector",
+        "geometry"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:app/src/main/assets/academy/experiments.mjs:relay",
+      "type": "function",
+      "name": "relay",
+      "filePath": "app/src/main/assets/academy/experiments.mjs",
+      "lineRange": [
+        23,
+        30
+      ],
+      "summary": "Mô phỏng tiếp sức trạng thái ẩn với ba đường raw, linear, learned và xác định hoàn thành khi đã so sánh cả raw lẫn learned.",
+      "tags": [
+        "experiment",
+        "relay",
+        "simulation"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:app/src/main/assets/academy/experiments.mjs:wire",
+      "type": "function",
+      "name": "wire",
+      "filePath": "app/src/main/assets/academy/experiments.mjs",
+      "lineRange": [
+        35,
+        78
+      ],
+      "summary": "Mô phỏng bố cục khung NTP 52/76 byte với header, payload, tag; tạo byte mẫu, xử lý thay đổi một byte và chấm câu trả lời accepted/rejected trước và sau khi sửa.",
+      "tags": [
+        "experiment",
+        "ntp-frame",
+        "simulation",
+        "validation"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:app/src/main/assets/academy/experiments.mjs:firewall",
+      "type": "function",
+      "name": "firewall",
+      "filePath": "app/src/main/assets/academy/experiments.mjs",
+      "lineRange": [
+        80,
+        99
+      ],
+      "summary": "Minh họa 8-bit đơn giản hóa phép thử kênh ẩn SSPJ, so sánh số bit đọc được trước và sau khi lọc và chỉ chấp nhận kết luận scoped-probe.",
+      "tags": [
+        "experiment",
+        "firewall",
+        "simulation"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:app/src/main/assets/academy/experiments.mjs:evidence",
+      "type": "function",
+      "name": "evidence",
+      "filePath": "app/src/main/assets/academy/experiments.mjs",
+      "lineRange": [
+        101,
+        108
+      ],
+      "summary": "Đối chiếu câu trả lời của người học với thẻ bằng chứng được chọn (trạng thái, nguồn, giới hạn song ngữ) và trả về kết quả khớp.",
+      "tags": [
+        "experiment",
+        "evidence",
+        "validation"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:app/src/main/assets/academy/experiments.mjs:runExperiment",
+      "type": "function",
+      "name": "runExperiment",
+      "filePath": "app/src/main/assets/academy/experiments.mjs",
+      "lineRange": [
+        120,
+        125
+      ],
+      "summary": "Tra cứu thí nghiệm theo id trong bảng EXPERIMENTS và thực thi với đầu vào, ném UnknownExperimentError nếu id không hợp lệ.",
+      "tags": [
+        "dispatcher",
+        "experiment",
+        "factory"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:app/src/main/assets/academy/experiments.mjs:UnknownExperimentError",
+      "type": "class",
+      "name": "UnknownExperimentError",
+      "filePath": "app/src/main/assets/academy/experiments.mjs",
+      "lineRange": [
+        112,
+        118
+      ],
+      "summary": "Lớp lỗi tùy chỉnh ném ra khi runExperiment nhận id thí nghiệm không tồn tại, lưu lại experimentId để chẩn đoán.",
+      "tags": [
+        "error-handling",
+        "exception",
+        "data-model"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:app/src/main/assets/academy/runtime.mjs",
+      "type": "file",
+      "name": "runtime.mjs",
+      "filePath": "app/src/main/assets/academy/runtime.mjs",
+      "summary": "Lớp runtime của Academy: lưu trữ tiến độ theo khóa localStorage với chuẩn hóa dữ liệu cũ, và bộ thích nghi nền tảng phát hiện WebAssembly/WebGL/WebGPU/Android bridge.",
+      "tags": [
+        "runtime",
+        "persistence",
+        "platform-adapter",
+        "state-management"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:app/src/main/assets/academy/runtime.mjs:parseProgress",
+      "type": "function",
+      "name": "parseProgress",
+      "filePath": "app/src/main/assets/academy/runtime.mjs",
+      "lineRange": [
+        21,
+        46
+      ],
+      "summary": "Phân tích JSON tiến độ đã lưu, kiểm tra phiên bản, lọc các bước check hợp lệ theo manifest và trả về cấu trúc tiến độ chuẩn hóa kèm danh sách bài đã hoàn thành.",
+      "tags": [
+        "serialization",
+        "validation",
+        "persistence"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:app/src/main/assets/academy/runtime.mjs:createProgressStore",
+      "type": "function",
+      "name": "createProgressStore",
+      "filePath": "app/src/main/assets/academy/runtime.mjs",
+      "lineRange": [
+        48,
+        114
+      ],
+      "summary": "Tạo kho tiến độ với các thao tác load, markStep, setLanguage, setLastLesson, isLessonComplete, isPathComplete, reset; tự chuyển sang lưu trong bộ nhớ khi storage lỗi.",
+      "tags": [
+        "persistence",
+        "store",
+        "factory",
+        "state-management"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:app/src/main/assets/academy/runtime.mjs:createPlatformAdapter",
+      "type": "function",
+      "name": "createPlatformAdapter",
+      "filePath": "app/src/main/assets/academy/runtime.mjs",
+      "lineRange": [
+        141,
+        157
+      ],
+      "summary": "Tạo bộ thích nghi nền tảng cung cấp storage, openExternal và bảng khả năng webAssembly, webGL, webGPU, androidBridge cho giao diện.",
+      "tags": [
+        "platform-adapter",
+        "capabilities",
+        "factory"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "pipeline:.github/workflows/build_android_apk.yml",
+      "type": "pipeline",
+      "name": "build_android_apk.yml",
+      "filePath": ".github/workflows/build_android_apk.yml",
+      "summary": "GitHub Actions workflow build APK release Android có ký: chạy kiểm thử offline cho NTP inspector và tài nguyên Neuralese Academy, thiết lập JDK 17/Gradle 8.7, ký bằng keystore cố định hoặc khóa tạm cho build không phải release, tải APK lên artifact và đính kèm vào GitHub Release khi tag khớp versionName.",
+      "tags": [
+        "ci-cd",
+        "deployment",
+        "android",
+        "build-system",
+        "release",
+        "tested"
+      ],
+      "complexity": "moderate",
+      "languageNotes": "Workflow dùng các action được ghim theo commit SHA, đọc versionName từ app/build.gradle bằng sed và từ chối phát hành release nếu thiếu keystore hoặc tag không khớp phiên bản."
+    },
+    {
+      "id": "config:.zenodo.json",
+      "type": "config",
+      "name": ".zenodo.json",
+      "filePath": ".zenodo.json",
+      "summary": "Metadata lưu trữ Zenodo cho bản phát hành v4.0.2 của Neuralese Pocket Lab, khai báo tiêu đề, loại tải lên, giấy phép MIT, ngày công bố và người tạo.",
+      "tags": [
+        "configuration",
+        "metadata",
+        "archival",
+        "zenodo"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:README.md",
+      "type": "document",
+      "name": "README.md",
+      "filePath": "README.md",
+      "summary": "Tài liệu giới thiệu dự án: mô tả APK Android offline với observatory 3D, 5 kernel WASM SIMD128, trình kiểm tra/verifier khung NTP và Neuralese Academy song ngữ, kèm ranh giới an ninh/bằng chứng và hướng dẫn tải cài đặt.",
+      "tags": [
+        "documentation",
+        "entry-point",
+        "overview",
+        "security",
+        "tested"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:build.gradle",
+      "type": "config",
+      "name": "build.gradle",
+      "filePath": "build.gradle",
+      "summary": "Gradle build script gốc khai báo phiên bản plugin Android Application (AGP 8.5.2) và Kotlin Android (1.9.24) ở chế độ apply false để các module con áp dụng.",
+      "tags": [
+        "configuration",
+        "build-system",
+        "gradle",
+        "android"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:codemeta.json",
+      "type": "config",
+      "name": "codemeta.json",
+      "filePath": "codemeta.json",
+      "summary": "Siêu dữ liệu CodeMeta 2.0 mô tả mã nguồn dự án: tên, phiên bản 4.0.2, ngày công bố, giấy phép MIT, kho mã nguồn GitHub và các ngôn ngữ lập trình Kotlin, JavaScript, WebAssembly.",
+      "tags": [
+        "configuration",
+        "metadata",
+        "codemeta",
+        "schema-definition"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:gradle.properties",
+      "type": "config",
+      "name": "gradle.properties",
+      "filePath": "gradle.properties",
+      "summary": "Thuộc tính Gradle toàn dự án: cấu hình JVM heap 3072 MB với UTF-8, tắt AndroidX và đặt phong cách mã Kotlin chính thức.",
+      "tags": [
+        "configuration",
+        "build-system",
+        "gradle",
+        "android"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:settings.gradle",
+      "type": "config",
+      "name": "settings.gradle",
+      "filePath": "settings.gradle",
+      "summary": "Cấu hình dự án Gradle: khai báo repository plugin (Google, Maven Central, Gradle Plugin Portal), chế độ phân giải dependency tập trung và include module :app cho dự án NeuralesePocketLab.",
+      "tags": [
+        "configuration",
+        "build-system",
+        "gradle",
+        "android"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:app/src/main/assets/academy/ACADEMY_BUILD.json",
+      "type": "config",
+      "name": "ACADEMY_BUILD.json",
+      "filePath": "app/src/main/assets/academy/ACADEMY_BUILD.json",
+      "summary": "Manifest ghi lại commit nguồn (64913ce) và danh sách 8 tệp của gói Academy kèm kích thước cùng mã băm SHA-256, dùng để xác minh tính nhất quán của bộ asset đóng gói trong APK.",
+      "tags": [
+        "configuration",
+        "manifest",
+        "provenance",
+        "checksum",
+        "academy",
+        "tested"
+      ],
+      "complexity": "simple",
+      "languageNotes": "JSON phẳng gồm sourceCommit, source và mảng files với size/sha256 cho từng asset."
+    },
+    {
+      "id": "document:app/src/main/assets/academy/README.md",
+      "type": "document",
+      "name": "README.md",
+      "filePath": "app/src/main/assets/academy/README.md",
+      "summary": "Tài liệu giới thiệu Neuralese Academy: lộ trình học song ngữ offline gồm 5 bài, hướng dẫn dùng trên trình duyệt PC/PWA và APK Android, quy ước nhãn bằng chứng (demo không phải đo lường) và lý do không cần mô hình đóng gói.",
+      "tags": [
+        "documentation",
+        "academy",
+        "offline-first",
+        "bilingual",
+        "evidence"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:app/src/main/assets/academy/index.html",
+      "type": "file",
+      "name": "index.html",
+      "filePath": "app/src/main/assets/academy/index.html",
+      "summary": "Khung HTML chính của Neuralese Academy với các vùng có thuộc tính data-* cho tiêu đề, điều khiển ngôn ngữ, thanh tiến độ, điều hướng 5 bài học, các bước khái niệm/thí nghiệm/bằng chứng/kiểm tra và bảng tổng kết; nạp styles.css và module app.mjs.",
+      "tags": [
+        "markup",
+        "entry-point",
+        "academy",
+        "shell",
+        "accessibility",
+        "tested"
+      ],
+      "complexity": "moderate",
+      "languageNotes": "HTML tĩnh dùng thuộc tính data-* làm móc gắn kết cho app.mjs, kèm thẻ noscript và skip-link để truy cập không cần JavaScript."
+    },
+    {
+      "id": "file:app/src/main/assets/academy/lab.html",
+      "type": "file",
+      "name": "lab.html",
+      "filePath": "app/src/main/assets/academy/lab.html",
+      "summary": "Trang 'Explore the lab' nhúng trang gốc ../index.html trong iframe same-origin (observatory 8 chế độ, WASM audit, split-privacy, NTP inspector, Tuned Lens), kèm hướng dẫn dự phòng bằng văn bản, CSS nội tuyến và đoạn script xử lý nút quay lại.",
+      "tags": [
+        "markup",
+        "lab",
+        "iframe",
+        "fallback",
+        "navigation",
+        "tested"
+      ],
+      "complexity": "moderate",
+      "languageNotes": "Chứa cả <style> nội tuyến cho bố cục lab và <script> IIFE điều hướng history.back() khi cùng origin."
+    },
+    {
+      "id": "file:app/src/main/assets/academy/styles.css",
+      "type": "file",
+      "name": "styles.css",
+      "filePath": "app/src/main/assets/academy/styles.css",
+      "summary": "Bộ stylesheet cho Academy: biến màu/chữ ở :root, bố cục responsive (breakpoint 48rem), trạng thái focus rõ ràng, hỗ trợ prefers-reduced-motion và forced-colors, kiểu thẻ bằng chứng theo nhãn trạng thái và các lớp giao diện thí nghiệm.",
+      "tags": [
+        "markup",
+        "stylesheet",
+        "responsive",
+        "accessibility",
+        "design-tokens"
+      ],
+      "complexity": "complex",
+      "languageNotes": "Dùng CSS custom properties, selector :has(), clamp() cho typography và media query cho reduced-motion/forced-colors."
+    },
+    {
+      "id": "document:lean/README.md",
+      "type": "document",
+      "name": "README.md",
+      "filePath": "lean/README.md",
+      "summary": "Tài liệu hướng dẫn cho thư mục Lean 4 của dự án: liệt kê các file model (PocketLab.lean, Basic.lean), cách build bằng `lake build` với toolchain Lean 4.39+, danh sách tên định lý chính (các vector X25519 RFC 7748, low-order check) và phạm vi giới hạn của mô hình đại số rút gọn.",
+      "tags": [
+        "documentation",
+        "lean4",
+        "formal-verification",
+        "x25519",
+        "entry-point"
+      ],
+      "complexity": "simple",
+      "languageNotes": "README tiếng Anh nêu rõ chỉ dùng `decide +kernel`, không có `sorry` hay axiom tùy chỉnh; các axiom bắc cầu mong đợi chỉ là propext, Classical.choice và Quot.sound."
+    },
+    {
+      "id": "config:lean/lake-manifest.json",
+      "type": "config",
+      "name": "lake-manifest.json",
+      "filePath": "lean/lake-manifest.json",
+      "summary": "Manifest do Lake sinh ra (version 1.3.0) ghi nhận danh sách package rỗng, tên package `neuralese-lean-neuralese_pocket_lab` và thư mục `.lake`, cho thấy dự án Lean không phụ thuộc package bên ngoài.",
+      "tags": [
+        "configuration",
+        "lean4",
+        "lake",
+        "manifest",
+        "build-system"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:lean/lakefile.toml",
+      "type": "config",
+      "name": "lakefile.toml",
+      "filePath": "lean/lakefile.toml",
+      "summary": "Cấu hình build Lake cho dự án Lean: khai báo package `neuralese-lean-neuralese_pocket_lab` phiên bản 1.0.0 với target mặc định và thư viện `NeuraleseVerify`, nơi chứa các định lý kiểm chứng X25519.",
+      "tags": [
+        "configuration",
+        "lean4",
+        "lake",
+        "build-system",
+        "toml"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:CITATION.cff",
+      "type": "file",
+      "name": "CITATION.cff",
+      "filePath": "CITATION.cff",
+      "summary": "Metadata trích dẫn chuẩn CFF 1.2.0 cho Neuralese Pocket Lab v4.0.2: tiêu đề, phiên bản, ngày phát hành, giấy phép MIT, tác giả Song Nguyet Research Collective và DOI Zenodo.",
+      "tags": [
+        "citation",
+        "metadata",
+        "cff",
+        "release"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:app/build.gradle",
+      "type": "config",
+      "name": "build.gradle",
+      "filePath": "app/build.gradle",
+      "summary": "Cấu hình Gradle cho module Android: applicationId vn.songnguyet.neuralesepocketlab, compileSdk/targetSdk 34, minSdk 24, version 4.0.2 và ký release từ release.keystore qua biến môi trường KEYSTORE_PASS/KEY_PASS, không dùng dependency bên thứ ba.",
+      "tags": [
+        "configuration",
+        "build-system",
+        "android",
+        "gradle",
+        "signing",
+        "tested"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "config:app/src/main/AndroidManifest.xml",
+      "type": "config",
+      "name": "AndroidManifest.xml",
+      "filePath": "app/src/main/AndroidManifest.xml",
+      "summary": "Manifest Android khai báo quyền INTERNET (chỉ cho Ollama/proxy LAN cục bộ), ứng dụng nhãn \"Neuralese Lab\" với cleartext traffic và activity launcher MainActivity.",
+      "tags": [
+        "configuration",
+        "android",
+        "manifest",
+        "entry-point"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:app/src/main/assets/index.html",
+      "type": "file",
+      "name": "index.html",
+      "filePath": "app/src/main/assets/index.html",
+      "summary": "Trang web chính đóng gói trong APK: đài quan sát 3D 8 chế độ trên canvas, 5 kernel LLVM wasm32 SIMD128 nhúng base64, trình kiểm tra khung NTP, bảng Tuned Lens/NeuraleseBench và các nút gọi cầu AndroidPocketBridge hoặc proxy LAN.",
+      "tags": [
+        "entry-point",
+        "observatory",
+        "wasm",
+        "ui",
+        "offline",
+        "tested"
+      ],
+      "complexity": "complex",
+      "languageNotes": "Một file HTML duy nhất chứa cả CSS, ba kernel WASM dạng base64 và toàn bộ script điều khiển; tồn tại song song với docs/index.html và được test ép giống hệt nhau trừ liên kết Academy."
+    },
+    {
+      "id": "file:app/src/main/assets/ntp_inspector.js",
+      "type": "file",
+      "name": "ntp_inspector.js",
+      "filePath": "app/src/main/assets/ntp_inspector.js",
+      "summary": "Bản trong APK của inspector NTP thuần JavaScript: tự cài SHA-256, HMAC, HKDF, ChaCha20-Poly1305, Poly1305 và X25519 để giải mã khung NTP v0.1–v0.4 kèm 15 vector tự kiểm và cửa sổ chống replay 64 gói.",
+      "tags": [
+        "crypto",
+        "inspector",
+        "ntp",
+        "pure-js",
+        "verification",
+        "tested"
+      ],
+      "complexity": "complex",
+      "languageNotes": "Toàn bộ mã nằm trong một IIFE nghiêm ngặt, phơi API qua window.NeuraleseNtpJs và các nút DOM; không dùng thư viện mật mã ngoài."
+    },
+    {
+      "id": "file:app/src/main/java/vn/songnguyet/neuralesepocketlab/MainActivity.kt",
+      "type": "file",
+      "name": "MainActivity.kt",
+      "filePath": "app/src/main/java/vn/songnguyet/neuralesepocketlab/MainActivity.kt",
+      "summary": "Activity Android duy nhất: dựng WebView nạp file:///android_asset/index.html, chặn điều hướng ra ngoài asset và cung cấp cầu JavaScript AndroidPocketBridge cho thông số thiết bị, demo probe và dò Ollama cục bộ.",
+      "tags": [
+        "android",
+        "webview",
+        "bridge",
+        "entry-point",
+        "security",
+        "tested"
+      ],
+      "complexity": "moderate",
+      "languageNotes": "Dùng Jetpack-free Android SDK thuần với Activity và WebView; cầu JS được bảo vệ bằng kiểm tra host loopback/private trước khi mở HttpURLConnection."
+    },
+    {
+      "id": "config:app/src/main/res/drawable/ic_launcher.xml",
+      "type": "config",
+      "name": "ic_launcher.xml",
+      "filePath": "app/src/main/res/drawable/ic_launcher.xml",
+      "summary": "Vector drawable 108dp làm biểu tượng launcher: nền tối, lục giác viền xanh lục chứa các đường chéo tinh thể màu xanh lam và tâm tròn phát sáng.",
+      "tags": [
+        "configuration",
+        "android",
+        "vector-drawable",
+        "icon"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:docs/explained.html",
+      "type": "file",
+      "name": "explained.html",
+      "filePath": "docs/explained.html",
+      "summary": "Bài giải thích song ngữ EN/VI 12 mục về Neuralese Pocket Lab: phân biệt phần tính thật (mật mã NTP, 5 kernel WASM, bộ vẽ 3D) với phần hiển thị cứng, và liệt kê các điểm yếu đã đo như v0.1 không kiểm MAC, audit không assert và nextGauss lệch dương.",
+      "tags": [
+        "documentation",
+        "bilingual",
+        "explainer",
+        "audit",
+        "html"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:docs/index.html",
+      "type": "file",
+      "name": "index.html",
+      "filePath": "docs/index.html",
+      "summary": "Bản xem web trên GitHub Pages của index.html trong APK: giống hệt bản assets trừ liên kết Neuralese Academy trỏ tới bản host trực tuyến; chứa đài quan sát 3D, kernel WASM, inspector NTP và cầu AndroidPocketBridge.",
+      "tags": [
+        "entry-point",
+        "web-preview",
+        "observatory",
+        "wasm",
+        "ui",
+        "tested"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:docs/ntp_inspector.js",
+      "type": "file",
+      "name": "ntp_inspector.js",
+      "filePath": "docs/ntp_inspector.js",
+      "summary": "Bản web của inspector NTP thuần JavaScript: cài SHA-256, HMAC, HKDF, ChaCha20-Poly1305, Poly1305 và X25519, giải mã khung NTP v0.1–v0.4, 15 vector tự kiểm và cửa sổ chống replay; được test Node nạp trực tiếp.",
+      "tags": [
+        "crypto",
+        "inspector",
+        "ntp",
+        "pure-js",
+        "browser",
+        "tested"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:lean/NeuraleseVerify.lean",
+      "type": "file",
+      "name": "NeuraleseVerify.lean",
+      "filePath": "lean/NeuraleseVerify.lean",
+      "summary": "Điểm vào thư viện Lean 4 của mô hình xác minh, import hai module NeuraleseVerify.Basic và NeuraleseVerify.PocketLab để gom toàn bộ định lý đã được kernel kiểm chứng.",
+      "tags": [
+        "lean4",
+        "entry-point",
+        "verification",
+        "theorem"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:lean/NeuraleseVerify/Basic.lean",
+      "type": "file",
+      "name": "Basic.lean",
+      "filePath": "lean/NeuraleseVerify/Basic.lean",
+      "summary": "Đại số hữu tỉ dùng chung trong namespace Neuralese: chứng minh các bổ đề về dấu của bình phương, phép chia, phép cộng và phép trừ trên Rat chỉ với Std, không dùng Mathlib.",
+      "tags": [
+        "lean4",
+        "theorem",
+        "rational-algebra",
+        "verification"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:lean/NeuraleseVerify/PocketLab.lean",
+      "type": "file",
+      "name": "PocketLab.lean",
+      "filePath": "lean/NeuraleseVerify/PocketLab.lean",
+      "summary": "Mô hình Lean 4 cho Pocket Lab: mã hóa ba vector khung NTP v0.2–v0.4, kiểm header 76 byte, cài thang Montgomery X25519 trên Nat và chứng minh các vector RFC 7748 cùng trường hợp khóa bậc thấp bằng decide +kernel.",
+      "tags": [
+        "lean4",
+        "x25519",
+        "ntp",
+        "verification",
+        "theorem"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:scripts/sync_academy_assets.py",
+      "type": "file",
+      "name": "sync_academy_assets.py",
+      "filePath": "scripts/sync_academy_assets.py",
+      "summary": "Script CLI đồng bộ thư mục academy chuẩn vào app/src/main/assets/academy: kiểm tra các file bắt buộc, chép lại cây thư mục và ghi manifest ACADEMY_BUILD.json gồm sourceCommit, kích thước và SHA-256 từng file.",
+      "tags": [
+        "script",
+        "sync",
+        "assets",
+        "manifest",
+        "cli",
+        "tested"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:tests/academy_assets.test.js",
+      "type": "file",
+      "name": "academy_assets.test.js",
+      "filePath": "tests/academy_assets.test.js",
+      "summary": "Smoke test Node cho mirror Neuralese Academy: kiểm đủ file bắt buộc, manifest ACADEMY_BUILD.json và hash SHA-256, đường dẫn tương đối không lộ đường dẫn máy, không tài nguyên từ xa, liên kết Academy ở root/docs/README và thứ tự bước CI.",
+      "tags": [
+        "test",
+        "academy",
+        "manifest",
+        "offline",
+        "ci"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:tests/ntp_inspector.test.js",
+      "type": "file",
+      "name": "ntp_inspector.test.js",
+      "filePath": "tests/ntp_inspector.test.js",
+      "summary": "Test Node cho inspector NTP và hardening Android: chạy 15 vector selfTest, kiểm HTML có đủ phần tử inspector, hai bản index.html chỉ khác liên kết Academy và kiểm các ràng buộc bảo mật trong MainActivity.kt, build.gradle và workflow.",
+      "tags": [
+        "test",
+        "crypto",
+        "ntp",
+        "security",
+        "regression"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:app/src/main/assets/ntp_inspector.js:sha256",
+      "type": "function",
+      "name": "sha256",
+      "filePath": "app/src/main/assets/ntp_inspector.js",
+      "lineRange": [
+        29,
+        54
+      ],
+      "summary": "Cài đặt SHA-256 thuần JavaScript trên Uint8Array: đệm thông điệp, mở rộng lịch 64 từ và nén 8 thanh ghi trạng thái theo FIPS 180-4. (bản APK của ntp_inspector.js).",
+      "tags": [
+        "crypto",
+        "sha256",
+        "hashing",
+        "pure-js"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:app/src/main/assets/ntp_inspector.js:hmacSha256",
+      "type": "function",
+      "name": "hmacSha256",
+      "filePath": "app/src/main/assets/ntp_inspector.js",
+      "lineRange": [
+        55,
+        60
+      ],
+      "summary": "Tính HMAC-SHA-256 với khóa chuẩn hóa 64 byte (băm khóa nếu dài hơn) và hai lớp ipad/opad. (bản APK của ntp_inspector.js).",
+      "tags": [
+        "crypto",
+        "hmac",
+        "authentication",
+        "pure-js"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:app/src/main/assets/ntp_inspector.js:hkdfExpand",
+      "type": "function",
+      "name": "hkdfExpand",
+      "filePath": "app/src/main/assets/ntp_inspector.js",
+      "lineRange": [
+        62,
+        66
+      ],
+      "summary": "Mở rộng khóa HKDF-SHA-256 thành độ dài yêu cầu bằng cách lặp HMAC với counter byte tăng dần. (bản APK của ntp_inspector.js).",
+      "tags": [
+        "crypto",
+        "hkdf",
+        "key-derivation",
+        "pure-js"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:app/src/main/assets/ntp_inspector.js:chachaBlock",
+      "type": "function",
+      "name": "chachaBlock",
+      "filePath": "app/src/main/assets/ntp_inspector.js",
+      "lineRange": [
+        67,
+        86
+      ],
+      "summary": "Sinh một khối keystream ChaCha20 64 byte từ khóa, counter và nonce 12 byte bằng 10 vòng quarter-round. (bản APK của ntp_inspector.js).",
+      "tags": [
+        "crypto",
+        "chacha20",
+        "cipher",
+        "pure-js"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:app/src/main/assets/ntp_inspector.js:poly1305",
+      "type": "function",
+      "name": "poly1305",
+      "filePath": "app/src/main/assets/ntp_inspector.js",
+      "lineRange": [
+        96,
+        108
+      ],
+      "summary": "Tính MAC Poly1305 bằng BigInt trên trường nguyên tố 2^130−5 với khóa one-time 32 byte và thông điệp tùy độ dài. (bản APK của ntp_inspector.js).",
+      "tags": [
+        "crypto",
+        "poly1305",
+        "mac",
+        "bigint"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:app/src/main/assets/ntp_inspector.js:x25519",
+      "type": "function",
+      "name": "x25519",
+      "filePath": "app/src/main/assets/ntp_inspector.js",
+      "lineRange": [
+        135,
+        158
+      ],
+      "summary": "Cài đặt nhân vô hướng X25519 theo RFC 7748 bằng BigInt: clamp khóa, thang Montgomery 255 bước và lũy đảo theo p = 2^255−19. (bản APK của ntp_inspector.js).",
+      "tags": [
+        "crypto",
+        "x25519",
+        "diffie-hellman",
+        "bigint"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:app/src/main/assets/ntp_inspector.js:x25519Dh",
+      "type": "function",
+      "name": "x25519Dh",
+      "filePath": "app/src/main/assets/ntp_inspector.js",
+      "lineRange": [
+        160,
+        164
+      ],
+      "summary": "Thực hiện trao đổi X25519 và từ chối khóa công khai bậc thấp nếu bí mật chung trả về toàn số 0. (bản APK của ntp_inspector.js).",
+      "tags": [
+        "crypto",
+        "x25519",
+        "validation",
+        "security"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:app/src/main/assets/ntp_inspector.js:deriveRefV04",
+      "type": "function",
+      "name": "deriveRefV04",
+      "filePath": "app/src/main/assets/ntp_inspector.js",
+      "lineRange": [
+        165,
+        182
+      ],
+      "summary": "Bắt tay tham chiếu NTP v0.4: sinh khóa công khai từ hai private key RFC 7748, tính bí mật DH, băm transcript và dẫn xuất session id, khóa/IV AEAD cho hai chiều C2S và S2C. (bản APK của ntp_inspector.js).",
+      "tags": [
+        "crypto",
+        "handshake",
+        "hkdf",
+        "ntp"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:app/src/main/assets/ntp_inspector.js:ReplayWindow",
+      "type": "class",
+      "name": "ReplayWindow",
+      "filePath": "app/src/main/assets/ntp_inspector.js",
+      "lineRange": [
+        186,
+        201
+      ],
+      "summary": "Lớp cửa sổ chống replay 64 gói: kiểm tra seq_nonce=0, độ lệch cửa sổ và bit đã thấy trước khi chấp nhận cập nhật bitmap và mốc cao nhất. (bản APK của ntp_inspector.js).",
+      "tags": [
+        "crypto",
+        "replay-protection",
+        "stateful",
+        "ntp"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:app/src/main/assets/ntp_inspector.js:decodeFrame",
+      "type": "function",
+      "name": "decodeFrame",
+      "filePath": "app/src/main/assets/ntp_inspector.js",
+      "lineRange": [
+        204,
+        261
+      ],
+      "summary": "Giải mã và xác thực khung NTP từ chuỗi hex: kiểm magic/length/flags/dimension/basis_id, xử lý v0.1 hiển thị, v0.2 HMAC-SHA-256-128, v0.3 ChaCha20-Poly1305 + HKDF và v0.4 X25519 theo hướng, rồi cập nhật cửa sổ replay và trả bốn float payload. (bản APK của ntp_inspector.js).",
+      "tags": [
+        "crypto",
+        "ntp",
+        "parser",
+        "validation"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:app/src/main/assets/ntp_inspector.js:selfTest",
+      "type": "function",
+      "name": "selfTest",
+      "filePath": "app/src/main/assets/ntp_inspector.js",
+      "lineRange": [
+        263,
+        293
+      ],
+      "summary": "Chạy 15 vector tự kiểm mật mã (RFC 4231, 5869, 8439, 7748), xác nhận giải mã các vector NTP v0.2–v0.4, phát hiện sửa 1 bit và phản xạ hướng C2S/S2C. (bản APK của ntp_inspector.js).",
+      "tags": [
+        "crypto",
+        "self-test",
+        "vectors",
+        "ntp"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:app/src/main/assets/ntp_inspector.js:ntpInspectorViaProxy",
+      "type": "function",
+      "name": "ntpInspectorViaProxy",
+      "filePath": "app/src/main/assets/ntp_inspector.js",
+      "lineRange": [
+        310,
+        322
+      ],
+      "summary": "Gửi một vector suy nghĩ 64 chiều tới proxy Rust cục bộ (/v2/ntp03-pack), nạp frame hex trả về và giải mã độc lập bằng JavaScript để đối chiếu. (bản APK của ntp_inspector.js).",
+      "tags": [
+        "crypto",
+        "proxy",
+        "interop",
+        "ui-handler"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:docs/ntp_inspector.js:sha256",
+      "type": "function",
+      "name": "sha256",
+      "filePath": "docs/ntp_inspector.js",
+      "lineRange": [
+        29,
+        54
+      ],
+      "summary": "Cài đặt SHA-256 thuần JavaScript trên Uint8Array: đệm thông điệp, mở rộng lịch 64 từ và nén 8 thanh ghi trạng thái theo FIPS 180-4. (bản docs/web của ntp_inspector.js).",
+      "tags": [
+        "crypto",
+        "sha256",
+        "hashing",
+        "pure-js"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:docs/ntp_inspector.js:hmacSha256",
+      "type": "function",
+      "name": "hmacSha256",
+      "filePath": "docs/ntp_inspector.js",
+      "lineRange": [
+        55,
+        60
+      ],
+      "summary": "Tính HMAC-SHA-256 với khóa chuẩn hóa 64 byte (băm khóa nếu dài hơn) và hai lớp ipad/opad. (bản docs/web của ntp_inspector.js).",
+      "tags": [
+        "crypto",
+        "hmac",
+        "authentication",
+        "pure-js"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:docs/ntp_inspector.js:hkdfExpand",
+      "type": "function",
+      "name": "hkdfExpand",
+      "filePath": "docs/ntp_inspector.js",
+      "lineRange": [
+        62,
+        66
+      ],
+      "summary": "Mở rộng khóa HKDF-SHA-256 thành độ dài yêu cầu bằng cách lặp HMAC với counter byte tăng dần. (bản docs/web của ntp_inspector.js).",
+      "tags": [
+        "crypto",
+        "hkdf",
+        "key-derivation",
+        "pure-js"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:docs/ntp_inspector.js:chachaBlock",
+      "type": "function",
+      "name": "chachaBlock",
+      "filePath": "docs/ntp_inspector.js",
+      "lineRange": [
+        67,
+        86
+      ],
+      "summary": "Sinh một khối keystream ChaCha20 64 byte từ khóa, counter và nonce 12 byte bằng 10 vòng quarter-round. (bản docs/web của ntp_inspector.js).",
+      "tags": [
+        "crypto",
+        "chacha20",
+        "cipher",
+        "pure-js"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:docs/ntp_inspector.js:poly1305",
+      "type": "function",
+      "name": "poly1305",
+      "filePath": "docs/ntp_inspector.js",
+      "lineRange": [
+        96,
+        108
+      ],
+      "summary": "Tính MAC Poly1305 bằng BigInt trên trường nguyên tố 2^130−5 với khóa one-time 32 byte và thông điệp tùy độ dài. (bản docs/web của ntp_inspector.js).",
+      "tags": [
+        "crypto",
+        "poly1305",
+        "mac",
+        "bigint"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:docs/ntp_inspector.js:x25519",
+      "type": "function",
+      "name": "x25519",
+      "filePath": "docs/ntp_inspector.js",
+      "lineRange": [
+        135,
+        158
+      ],
+      "summary": "Cài đặt nhân vô hướng X25519 theo RFC 7748 bằng BigInt: clamp khóa, thang Montgomery 255 bước và lũy đảo theo p = 2^255−19. (bản docs/web của ntp_inspector.js).",
+      "tags": [
+        "crypto",
+        "x25519",
+        "diffie-hellman",
+        "bigint"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:docs/ntp_inspector.js:x25519Dh",
+      "type": "function",
+      "name": "x25519Dh",
+      "filePath": "docs/ntp_inspector.js",
+      "lineRange": [
+        160,
+        164
+      ],
+      "summary": "Thực hiện trao đổi X25519 và từ chối khóa công khai bậc thấp nếu bí mật chung trả về toàn số 0. (bản docs/web của ntp_inspector.js).",
+      "tags": [
+        "crypto",
+        "x25519",
+        "validation",
+        "security"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:docs/ntp_inspector.js:deriveRefV04",
+      "type": "function",
+      "name": "deriveRefV04",
+      "filePath": "docs/ntp_inspector.js",
+      "lineRange": [
+        165,
+        182
+      ],
+      "summary": "Bắt tay tham chiếu NTP v0.4: sinh khóa công khai từ hai private key RFC 7748, tính bí mật DH, băm transcript và dẫn xuất session id, khóa/IV AEAD cho hai chiều C2S và S2C. (bản docs/web của ntp_inspector.js).",
+      "tags": [
+        "crypto",
+        "handshake",
+        "hkdf",
+        "ntp"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:docs/ntp_inspector.js:ReplayWindow",
+      "type": "class",
+      "name": "ReplayWindow",
+      "filePath": "docs/ntp_inspector.js",
+      "lineRange": [
+        186,
+        201
+      ],
+      "summary": "Lớp cửa sổ chống replay 64 gói: kiểm tra seq_nonce=0, độ lệch cửa sổ và bit đã thấy trước khi chấp nhận cập nhật bitmap và mốc cao nhất. (bản docs/web của ntp_inspector.js).",
+      "tags": [
+        "crypto",
+        "replay-protection",
+        "stateful",
+        "ntp"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:docs/ntp_inspector.js:decodeFrame",
+      "type": "function",
+      "name": "decodeFrame",
+      "filePath": "docs/ntp_inspector.js",
+      "lineRange": [
+        204,
+        261
+      ],
+      "summary": "Giải mã và xác thực khung NTP từ chuỗi hex: kiểm magic/length/flags/dimension/basis_id, xử lý v0.1 hiển thị, v0.2 HMAC-SHA-256-128, v0.3 ChaCha20-Poly1305 + HKDF và v0.4 X25519 theo hướng, rồi cập nhật cửa sổ replay và trả bốn float payload. (bản docs/web của ntp_inspector.js).",
+      "tags": [
+        "crypto",
+        "ntp",
+        "parser",
+        "validation"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:docs/ntp_inspector.js:selfTest",
+      "type": "function",
+      "name": "selfTest",
+      "filePath": "docs/ntp_inspector.js",
+      "lineRange": [
+        263,
+        293
+      ],
+      "summary": "Chạy 15 vector tự kiểm mật mã (RFC 4231, 5869, 8439, 7748), xác nhận giải mã các vector NTP v0.2–v0.4, phát hiện sửa 1 bit và phản xạ hướng C2S/S2C. (bản docs/web của ntp_inspector.js).",
+      "tags": [
+        "crypto",
+        "self-test",
+        "vectors",
+        "ntp"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:docs/ntp_inspector.js:ntpInspectorViaProxy",
+      "type": "function",
+      "name": "ntpInspectorViaProxy",
+      "filePath": "docs/ntp_inspector.js",
+      "lineRange": [
+        310,
+        322
+      ],
+      "summary": "Gửi một vector suy nghĩ 64 chiều tới proxy Rust cục bộ (/v2/ntp03-pack), nạp frame hex trả về và giải mã độc lập bằng JavaScript để đối chiếu. (bản docs/web của ntp_inspector.js).",
+      "tags": [
+        "crypto",
+        "proxy",
+        "interop",
+        "ui-handler"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:app/src/main/java/vn/songnguyet/neuralesepocketlab/MainActivity.kt:MainActivity",
+      "type": "class",
+      "name": "MainActivity",
+      "filePath": "app/src/main/java/vn/songnguyet/neuralesepocketlab/MainActivity.kt",
+      "lineRange": [
+        27,
+        197
+      ],
+      "summary": "Activity chính của ứng dụng Android, kế thừa Activity và quản lý WebView cùng vòng đời nút Back.",
+      "tags": [
+        "android",
+        "activity",
+        "webview",
+        "entry-point"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:app/src/main/java/vn/songnguyet/neuralesepocketlab/MainActivity.kt:MainActivity.PocketNativeBridge",
+      "type": "class",
+      "name": "MainActivity.PocketNativeBridge",
+      "filePath": "app/src/main/java/vn/songnguyet/neuralesepocketlab/MainActivity.kt",
+      "lineRange": [
+        74,
+        196
+      ],
+      "summary": "Lớp nội bộ cung cấp các hàm @JavascriptInterface cho WebView: thông số thiết bị, demo probe và dò Ollama cục bộ có kiểm soát host.",
+      "tags": [
+        "android",
+        "bridge",
+        "javascript-interface",
+        "security"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:app/src/main/java/vn/songnguyet/neuralesepocketlab/MainActivity.kt:onCreate",
+      "type": "function",
+      "name": "onCreate",
+      "filePath": "app/src/main/java/vn/songnguyet/neuralesepocketlab/MainActivity.kt",
+      "lineRange": [
+        31,
+        64
+      ],
+      "summary": "Khởi tạo WebView nền tối, bật JavaScript/DOM storage, tắt truy cập file-URL phổ quát, gắn PocketNativeBridge làm AndroidPocketBridge, chặn điều hướng ngoài file:///android_asset/ và nạp index.html.",
+      "tags": [
+        "android",
+        "lifecycle",
+        "webview",
+        "security"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:app/src/main/java/vn/songnguyet/neuralesepocketlab/MainActivity.kt:onBackPressed",
+      "type": "function",
+      "name": "onBackPressed",
+      "filePath": "app/src/main/java/vn/songnguyet/neuralesepocketlab/MainActivity.kt",
+      "lineRange": [
+        66,
+        72
+      ],
+      "summary": "Xử lý nút Back: lùi lịch sử WebView nếu có thể, ngược lại gọi hành vi mặc định của Activity.",
+      "tags": [
+        "android",
+        "lifecycle",
+        "navigation"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:app/src/main/java/vn/songnguyet/neuralesepocketlab/MainActivity.kt:getDeviceSpecs",
+      "type": "function",
+      "name": "getDeviceSpecs",
+      "filePath": "app/src/main/java/vn/songnguyet/neuralesepocketlab/MainActivity.kt",
+      "lineRange": [
+        76,
+        87
+      ],
+      "summary": "Trả JSON mô tả thiết bị (ABI, số nhân CPU, model, SDK, phiên bản app) cho phía JavaScript qua @JavascriptInterface.",
+      "tags": [
+        "android",
+        "bridge",
+        "device-info",
+        "json"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:app/src/main/java/vn/songnguyet/neuralesepocketlab/MainActivity.kt:runNativeDemoProbe",
+      "type": "function",
+      "name": "runNativeDemoProbe",
+      "filePath": "app/src/main/java/vn/songnguyet/neuralesepocketlab/MainActivity.kt",
+      "lineRange": [
+        89,
+        124
+      ],
+      "summary": "Chạy demo probe Kotlin tất định (SplitMix64/nextGauss, năng lượng đuôi SSPJ, hằng số sheaf/Lindblad/Fisher–Rao/RG) và trả JSON ghi rõ demo_only=true, certified=false kèm thời gian chạy.",
+      "tags": [
+        "android",
+        "demo-probe",
+        "deterministic",
+        "json"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:app/src/main/java/vn/songnguyet/neuralesepocketlab/MainActivity.kt:isAllowedLocalHost",
+      "type": "function",
+      "name": "isAllowedLocalHost",
+      "filePath": "app/src/main/java/vn/songnguyet/neuralesepocketlab/MainActivity.kt",
+      "lineRange": [
+        126,
+        143
+      ],
+      "summary": "Lọc host được phép: chỉ localhost, IPv4 riêng/loopback, IPv6 loopback/ULA/link-local và kiểm lại bằng InetAddress.isLoopback/isSiteLocal/isLinkLocal.",
+      "tags": [
+        "android",
+        "security",
+        "validation",
+        "network"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:app/src/main/java/vn/songnguyet/neuralesepocketlab/MainActivity.kt:parseLocalOllamaEndpoint",
+      "type": "function",
+      "name": "parseLocalOllamaEndpoint",
+      "filePath": "app/src/main/java/vn/songnguyet/neuralesepocketlab/MainActivity.kt",
+      "lineRange": [
+        145,
+        166
+      ],
+      "summary": "Phân tích URL đầu vào, chỉ chấp nhận HTTP tới host cục bộ hợp lệ không userinfo/query/fragment/đường dẫn lạ rồi trả URI tới /api/tags.",
+      "tags": [
+        "android",
+        "security",
+        "uri-parsing",
+        "validation"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:app/src/main/java/vn/songnguyet/neuralesepocketlab/MainActivity.kt:probeLocalOllama",
+      "type": "function",
+      "name": "probeLocalOllama",
+      "filePath": "app/src/main/java/vn/songnguyet/neuralesepocketlab/MainActivity.kt",
+      "lineRange": [
+        168,
+        195
+      ],
+      "summary": "Gọi GET /api/tags tới Ollama cục bộ với timeout ngắn, không theo redirect, đọc tối đa 4096 ký tự và trả JSON reachable kèm gợi ý khi lỗi.",
+      "tags": [
+        "android",
+        "bridge",
+        "http-client",
+        "ollama"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/sync_academy_assets.py:sha256",
+      "type": "function",
+      "name": "sha256",
+      "filePath": "scripts/sync_academy_assets.py",
+      "lineRange": [
+        35,
+        40
+      ],
+      "summary": "Tính SHA-256 của một tệp theo từng khối 1 MiB và trả chuỗi hex, dùng để ghi vào manifest mirror.",
+      "tags": [
+        "utility",
+        "hashing",
+        "sha256",
+        "file-io"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/sync_academy_assets.py:git_head",
+      "type": "function",
+      "name": "git_head",
+      "filePath": "scripts/sync_academy_assets.py",
+      "lineRange": [
+        43,
+        57
+      ],
+      "summary": "Lấy commit HEAD hiện tại bằng git rev-parse, thử lần lượt thư mục gốc nguồn và thư mục academy, trả None nếu không có git.",
+      "tags": [
+        "utility",
+        "git",
+        "metadata",
+        "subprocess"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/sync_academy_assets.py:main",
+      "type": "function",
+      "name": "main",
+      "filePath": "scripts/sync_academy_assets.py",
+      "lineRange": [
+        60,
+        113
+      ],
+      "summary": "Điểm vào CLI: xác thực thư mục academy nguồn và các file bắt buộc, sao chép toàn bộ cây tài nguyên vào đích, tính size/SHA-256 từng file và ghi ACADEMY_BUILD.json kèm sourceCommit.",
+      "tags": [
+        "entry-point",
+        "cli",
+        "sync",
+        "manifest"
+      ],
+      "complexity": "moderate"
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:app/src/main/assets/academy/app.mjs",
+      "target": "function:app/src/main/assets/academy/app.mjs:createAcademyApp",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:app/src/main/assets/academy/app.mjs:createAcademyApp",
+      "target": "function:app/src/main/assets/academy/runtime.mjs:createPlatformAdapter",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:app/src/main/assets/academy/app.mjs:createAcademyApp",
+      "target": "function:app/src/main/assets/academy/runtime.mjs:createProgressStore",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:app/src/main/assets/academy/app.mjs:createAcademyApp",
+      "target": "function:app/src/main/assets/academy/app.mjs:lessonFromHash",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:app/src/main/assets/academy/app.mjs:renderExperiment",
+      "target": "function:app/src/main/assets/academy/app.mjs:renderVector",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:app/src/main/assets/academy/app.mjs:renderExperiment",
+      "target": "function:app/src/main/assets/academy/app.mjs:renderRelay",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:app/src/main/assets/academy/app.mjs:renderExperiment",
+      "target": "function:app/src/main/assets/academy/app.mjs:renderWire",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:app/src/main/assets/academy/app.mjs:renderExperiment",
+      "target": "function:app/src/main/assets/academy/app.mjs:renderFirewall",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:app/src/main/assets/academy/app.mjs:renderExperiment",
+      "target": "function:app/src/main/assets/academy/app.mjs:renderEvidenceExperiment",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:app/src/main/assets/academy/app.mjs:renderVector",
+      "target": "function:app/src/main/assets/academy/experiments.mjs:runExperiment",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:app/src/main/assets/academy/app.mjs:renderRelay",
+      "target": "function:app/src/main/assets/academy/experiments.mjs:runExperiment",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:app/src/main/assets/academy/app.mjs:renderWire",
+      "target": "function:app/src/main/assets/academy/experiments.mjs:runExperiment",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:app/src/main/assets/academy/app.mjs:renderFirewall",
+      "target": "function:app/src/main/assets/academy/experiments.mjs:runExperiment",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:app/src/main/assets/academy/app.mjs:renderEvidenceExperiment",
+      "target": "function:app/src/main/assets/academy/experiments.mjs:runExperiment",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:app/src/main/assets/academy/content.mjs",
+      "target": "function:app/src/main/assets/academy/content.mjs:lesson",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:app/src/main/assets/academy/runtime.mjs:createProgressStore",
+      "target": "function:app/src/main/assets/academy/runtime.mjs:parseProgress",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:app/src/main/assets/academy/experiments.mjs:runExperiment",
+      "target": "function:app/src/main/assets/academy/experiments.mjs:vector",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:app/src/main/assets/academy/experiments.mjs:runExperiment",
+      "target": "function:app/src/main/assets/academy/experiments.mjs:relay",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:app/src/main/assets/academy/experiments.mjs:runExperiment",
+      "target": "function:app/src/main/assets/academy/experiments.mjs:wire",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:app/src/main/assets/academy/experiments.mjs:runExperiment",
+      "target": "function:app/src/main/assets/academy/experiments.mjs:firewall",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:app/src/main/assets/academy/experiments.mjs:runExperiment",
+      "target": "function:app/src/main/assets/academy/experiments.mjs:evidence",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:app/src/main/assets/academy/experiments.mjs:runExperiment",
+      "target": "class:app/src/main/assets/academy/experiments.mjs:UnknownExperimentError",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:app/src/main/assets/academy/app.mjs",
+      "target": "function:app/src/main/assets/academy/app.mjs:h",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:app/src/main/assets/academy/app.mjs",
+      "target": "function:app/src/main/assets/academy/app.mjs:lessonFromHash",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:app/src/main/assets/academy/app.mjs",
+      "target": "function:app/src/main/assets/academy/app.mjs:renderVector",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:app/src/main/assets/academy/app.mjs",
+      "target": "function:app/src/main/assets/academy/app.mjs:renderRelay",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:app/src/main/assets/academy/app.mjs",
+      "target": "function:app/src/main/assets/academy/app.mjs:renderWire",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:app/src/main/assets/academy/app.mjs",
+      "target": "function:app/src/main/assets/academy/app.mjs:renderFirewall",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:app/src/main/assets/academy/app.mjs",
+      "target": "function:app/src/main/assets/academy/app.mjs:renderEvidenceExperiment",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:app/src/main/assets/academy/app.mjs",
+      "target": "function:app/src/main/assets/academy/app.mjs:renderExperiment",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:app/src/main/assets/academy/app.mjs",
+      "target": "function:app/src/main/assets/academy/app.mjs:renderEvidenceCards",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:app/src/main/assets/academy/app.mjs",
+      "target": "function:app/src/main/assets/academy/app.mjs:createAcademyApp",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:app/src/main/assets/academy/content.mjs",
+      "target": "function:app/src/main/assets/academy/content.mjs:lesson",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:app/src/main/assets/academy/content.mjs",
+      "target": "function:app/src/main/assets/academy/content.mjs:validateLessonManifest",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:app/src/main/assets/academy/experiments.mjs",
+      "target": "function:app/src/main/assets/academy/experiments.mjs:vector",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:app/src/main/assets/academy/experiments.mjs",
+      "target": "function:app/src/main/assets/academy/experiments.mjs:relay",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:app/src/main/assets/academy/experiments.mjs",
+      "target": "function:app/src/main/assets/academy/experiments.mjs:wire",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:app/src/main/assets/academy/experiments.mjs",
+      "target": "function:app/src/main/assets/academy/experiments.mjs:firewall",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:app/src/main/assets/academy/experiments.mjs",
+      "target": "function:app/src/main/assets/academy/experiments.mjs:evidence",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:app/src/main/assets/academy/experiments.mjs",
+      "target": "function:app/src/main/assets/academy/experiments.mjs:runExperiment",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:app/src/main/assets/academy/experiments.mjs",
+      "target": "class:app/src/main/assets/academy/experiments.mjs:UnknownExperimentError",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:app/src/main/assets/academy/runtime.mjs",
+      "target": "function:app/src/main/assets/academy/runtime.mjs:parseProgress",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:app/src/main/assets/academy/runtime.mjs",
+      "target": "function:app/src/main/assets/academy/runtime.mjs:createProgressStore",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:app/src/main/assets/academy/runtime.mjs",
+      "target": "function:app/src/main/assets/academy/runtime.mjs:createPlatformAdapter",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "pipeline:.github/workflows/build_android_apk.yml",
+      "target": "file:tests/ntp_inspector.test.js",
+      "type": "triggers",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "pipeline:.github/workflows/build_android_apk.yml",
+      "target": "file:tests/academy_assets.test.js",
+      "type": "triggers",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "pipeline:.github/workflows/build_android_apk.yml",
+      "target": "config:app/build.gradle",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "pipeline:.github/workflows/build_android_apk.yml",
+      "target": "config:settings.gradle",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "pipeline:.github/workflows/build_android_apk.yml",
+      "target": "config:build.gradle",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "pipeline:.github/workflows/build_android_apk.yml",
+      "target": "config:gradle.properties",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:settings.gradle",
+      "target": "config:app/build.gradle",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:build.gradle",
+      "target": "config:app/build.gradle",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:gradle.properties",
+      "target": "config:app/build.gradle",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:.zenodo.json",
+      "target": "document:README.md",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "config:codemeta.json",
+      "target": "document:README.md",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:README.md",
+      "target": "file:app/src/main/assets/academy/index.html",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:README.md",
+      "target": "file:docs/index.html",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:README.md",
+      "target": "file:app/src/main/java/vn/songnguyet/neuralesepocketlab/MainActivity.kt",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:README.md",
+      "target": "config:app/build.gradle",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "config:app/src/main/assets/academy/ACADEMY_BUILD.json",
+      "target": "document:app/src/main/assets/academy/README.md",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "config:app/src/main/assets/academy/ACADEMY_BUILD.json",
+      "target": "file:app/src/main/assets/academy/app.mjs",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "config:app/src/main/assets/academy/ACADEMY_BUILD.json",
+      "target": "file:app/src/main/assets/academy/content.mjs",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "config:app/src/main/assets/academy/ACADEMY_BUILD.json",
+      "target": "file:app/src/main/assets/academy/experiments.mjs",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "config:app/src/main/assets/academy/ACADEMY_BUILD.json",
+      "target": "file:app/src/main/assets/academy/index.html",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "config:app/src/main/assets/academy/ACADEMY_BUILD.json",
+      "target": "file:app/src/main/assets/academy/lab.html",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "config:app/src/main/assets/academy/ACADEMY_BUILD.json",
+      "target": "file:app/src/main/assets/academy/runtime.mjs",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "config:app/src/main/assets/academy/ACADEMY_BUILD.json",
+      "target": "file:app/src/main/assets/academy/styles.css",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:app/src/main/assets/academy/README.md",
+      "target": "file:app/src/main/assets/academy/index.html",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:app/src/main/assets/academy/README.md",
+      "target": "file:app/src/main/assets/academy/lab.html",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:app/src/main/assets/academy/README.md",
+      "target": "file:app/src/main/assets/academy/app.mjs",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:app/src/main/assets/academy/README.md",
+      "target": "file:app/src/main/assets/academy/content.mjs",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:app/src/main/assets/academy/README.md",
+      "target": "file:app/src/main/assets/academy/runtime.mjs",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:app/src/main/assets/academy/README.md",
+      "target": "file:app/src/main/assets/academy/experiments.mjs",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:app/src/main/assets/academy/README.md",
+      "target": "file:app/src/main/assets/academy/styles.css",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:app/src/main/assets/academy/README.md",
+      "target": "file:app/src/main/assets/index.html",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:app/src/main/assets/academy/index.html",
+      "target": "file:app/src/main/assets/academy/app.mjs",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:app/src/main/assets/academy/index.html",
+      "target": "file:app/src/main/assets/academy/styles.css",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:app/src/main/assets/academy/index.html",
+      "target": "file:app/src/main/assets/academy/lab.html",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:app/src/main/assets/academy/lab.html",
+      "target": "file:app/src/main/assets/academy/styles.css",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:app/src/main/assets/academy/lab.html",
+      "target": "file:app/src/main/assets/index.html",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:app/src/main/assets/academy/lab.html",
+      "target": "file:app/src/main/assets/academy/index.html",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:app/src/main/assets/academy/styles.css",
+      "target": "file:app/src/main/assets/academy/index.html",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:app/src/main/assets/academy/styles.css",
+      "target": "file:app/src/main/assets/academy/lab.html",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:lean/README.md",
+      "target": "file:lean/NeuraleseVerify/PocketLab.lean",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:lean/README.md",
+      "target": "file:lean/NeuraleseVerify/Basic.lean",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:lean/README.md",
+      "target": "config:lean/lakefile.toml",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "config:lean/lakefile.toml",
+      "target": "file:lean/NeuraleseVerify.lean",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:lean/lakefile.toml",
+      "target": "file:lean/NeuraleseVerify/PocketLab.lean",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:lean/lakefile.toml",
+      "target": "file:lean/NeuraleseVerify/Basic.lean",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:lean/lake-manifest.json",
+      "target": "config:lean/lakefile.toml",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:app/src/main/assets/ntp_inspector.js",
+      "target": "function:app/src/main/assets/ntp_inspector.js:sha256",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:app/src/main/assets/ntp_inspector.js",
+      "target": "function:app/src/main/assets/ntp_inspector.js:hmacSha256",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:app/src/main/assets/ntp_inspector.js",
+      "target": "function:app/src/main/assets/ntp_inspector.js:hkdfExpand",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:app/src/main/assets/ntp_inspector.js",
+      "target": "function:app/src/main/assets/ntp_inspector.js:chachaBlock",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:app/src/main/assets/ntp_inspector.js",
+      "target": "function:app/src/main/assets/ntp_inspector.js:poly1305",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:app/src/main/assets/ntp_inspector.js",
+      "target": "function:app/src/main/assets/ntp_inspector.js:x25519",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:app/src/main/assets/ntp_inspector.js",
+      "target": "function:app/src/main/assets/ntp_inspector.js:x25519Dh",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:app/src/main/assets/ntp_inspector.js",
+      "target": "function:app/src/main/assets/ntp_inspector.js:deriveRefV04",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:app/src/main/assets/ntp_inspector.js",
+      "target": "class:app/src/main/assets/ntp_inspector.js:ReplayWindow",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:app/src/main/assets/ntp_inspector.js",
+      "target": "function:app/src/main/assets/ntp_inspector.js:decodeFrame",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:app/src/main/assets/ntp_inspector.js",
+      "target": "function:app/src/main/assets/ntp_inspector.js:selfTest",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:app/src/main/assets/ntp_inspector.js",
+      "target": "function:app/src/main/assets/ntp_inspector.js:ntpInspectorViaProxy",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:app/src/main/assets/ntp_inspector.js",
+      "target": "function:app/src/main/assets/ntp_inspector.js:sha256",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:app/src/main/assets/ntp_inspector.js",
+      "target": "function:app/src/main/assets/ntp_inspector.js:hmacSha256",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:app/src/main/assets/ntp_inspector.js",
+      "target": "function:app/src/main/assets/ntp_inspector.js:hkdfExpand",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:app/src/main/assets/ntp_inspector.js",
+      "target": "function:app/src/main/assets/ntp_inspector.js:chachaBlock",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:app/src/main/assets/ntp_inspector.js",
+      "target": "function:app/src/main/assets/ntp_inspector.js:poly1305",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:app/src/main/assets/ntp_inspector.js",
+      "target": "function:app/src/main/assets/ntp_inspector.js:x25519",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:app/src/main/assets/ntp_inspector.js",
+      "target": "function:app/src/main/assets/ntp_inspector.js:x25519Dh",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:app/src/main/assets/ntp_inspector.js",
+      "target": "function:app/src/main/assets/ntp_inspector.js:decodeFrame",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:app/src/main/assets/ntp_inspector.js",
+      "target": "function:app/src/main/assets/ntp_inspector.js:selfTest",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:app/src/main/assets/ntp_inspector.js:hmacSha256",
+      "target": "function:app/src/main/assets/ntp_inspector.js:sha256",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:app/src/main/assets/ntp_inspector.js:hkdfExpand",
+      "target": "function:app/src/main/assets/ntp_inspector.js:hmacSha256",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:app/src/main/assets/ntp_inspector.js:x25519Dh",
+      "target": "function:app/src/main/assets/ntp_inspector.js:x25519",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:app/src/main/assets/ntp_inspector.js:deriveRefV04",
+      "target": "function:app/src/main/assets/ntp_inspector.js:x25519",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:app/src/main/assets/ntp_inspector.js:deriveRefV04",
+      "target": "function:app/src/main/assets/ntp_inspector.js:x25519Dh",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:app/src/main/assets/ntp_inspector.js:deriveRefV04",
+      "target": "function:app/src/main/assets/ntp_inspector.js:hkdfExpand",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:app/src/main/assets/ntp_inspector.js:decodeFrame",
+      "target": "function:app/src/main/assets/ntp_inspector.js:hmacSha256",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:app/src/main/assets/ntp_inspector.js:decodeFrame",
+      "target": "function:app/src/main/assets/ntp_inspector.js:hkdfExpand",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:app/src/main/assets/ntp_inspector.js:decodeFrame",
+      "target": "function:app/src/main/assets/ntp_inspector.js:deriveRefV04",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:app/src/main/assets/ntp_inspector.js:selfTest",
+      "target": "function:app/src/main/assets/ntp_inspector.js:decodeFrame",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:app/src/main/assets/ntp_inspector.js:selfTest",
+      "target": "function:app/src/main/assets/ntp_inspector.js:hmacSha256",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:app/src/main/assets/ntp_inspector.js:selfTest",
+      "target": "function:app/src/main/assets/ntp_inspector.js:poly1305",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:app/src/main/assets/ntp_inspector.js:selfTest",
+      "target": "function:app/src/main/assets/ntp_inspector.js:x25519",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:app/src/main/assets/ntp_inspector.js:selfTest",
+      "target": "function:app/src/main/assets/ntp_inspector.js:x25519Dh",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:app/src/main/assets/ntp_inspector.js:ntpInspectorViaProxy",
+      "target": "function:app/src/main/assets/ntp_inspector.js:decodeFrame",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:docs/ntp_inspector.js",
+      "target": "function:docs/ntp_inspector.js:sha256",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:docs/ntp_inspector.js",
+      "target": "function:docs/ntp_inspector.js:hmacSha256",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:docs/ntp_inspector.js",
+      "target": "function:docs/ntp_inspector.js:hkdfExpand",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:docs/ntp_inspector.js",
+      "target": "function:docs/ntp_inspector.js:chachaBlock",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:docs/ntp_inspector.js",
+      "target": "function:docs/ntp_inspector.js:poly1305",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:docs/ntp_inspector.js",
+      "target": "function:docs/ntp_inspector.js:x25519",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:docs/ntp_inspector.js",
+      "target": "function:docs/ntp_inspector.js:x25519Dh",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:docs/ntp_inspector.js",
+      "target": "function:docs/ntp_inspector.js:deriveRefV04",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:docs/ntp_inspector.js",
+      "target": "class:docs/ntp_inspector.js:ReplayWindow",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:docs/ntp_inspector.js",
+      "target": "function:docs/ntp_inspector.js:decodeFrame",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:docs/ntp_inspector.js",
+      "target": "function:docs/ntp_inspector.js:selfTest",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:docs/ntp_inspector.js",
+      "target": "function:docs/ntp_inspector.js:ntpInspectorViaProxy",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:docs/ntp_inspector.js",
+      "target": "function:docs/ntp_inspector.js:sha256",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:docs/ntp_inspector.js",
+      "target": "function:docs/ntp_inspector.js:hmacSha256",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:docs/ntp_inspector.js",
+      "target": "function:docs/ntp_inspector.js:hkdfExpand",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:docs/ntp_inspector.js",
+      "target": "function:docs/ntp_inspector.js:chachaBlock",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:docs/ntp_inspector.js",
+      "target": "function:docs/ntp_inspector.js:poly1305",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:docs/ntp_inspector.js",
+      "target": "function:docs/ntp_inspector.js:x25519",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:docs/ntp_inspector.js",
+      "target": "function:docs/ntp_inspector.js:x25519Dh",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:docs/ntp_inspector.js",
+      "target": "function:docs/ntp_inspector.js:decodeFrame",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:docs/ntp_inspector.js",
+      "target": "function:docs/ntp_inspector.js:selfTest",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:docs/ntp_inspector.js:hmacSha256",
+      "target": "function:docs/ntp_inspector.js:sha256",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:docs/ntp_inspector.js:hkdfExpand",
+      "target": "function:docs/ntp_inspector.js:hmacSha256",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:docs/ntp_inspector.js:x25519Dh",
+      "target": "function:docs/ntp_inspector.js:x25519",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:docs/ntp_inspector.js:deriveRefV04",
+      "target": "function:docs/ntp_inspector.js:x25519",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:docs/ntp_inspector.js:deriveRefV04",
+      "target": "function:docs/ntp_inspector.js:x25519Dh",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:docs/ntp_inspector.js:deriveRefV04",
+      "target": "function:docs/ntp_inspector.js:hkdfExpand",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:docs/ntp_inspector.js:decodeFrame",
+      "target": "function:docs/ntp_inspector.js:hmacSha256",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:docs/ntp_inspector.js:decodeFrame",
+      "target": "function:docs/ntp_inspector.js:hkdfExpand",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:docs/ntp_inspector.js:decodeFrame",
+      "target": "function:docs/ntp_inspector.js:deriveRefV04",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:docs/ntp_inspector.js:selfTest",
+      "target": "function:docs/ntp_inspector.js:decodeFrame",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:docs/ntp_inspector.js:selfTest",
+      "target": "function:docs/ntp_inspector.js:hmacSha256",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:docs/ntp_inspector.js:selfTest",
+      "target": "function:docs/ntp_inspector.js:poly1305",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:docs/ntp_inspector.js:selfTest",
+      "target": "function:docs/ntp_inspector.js:x25519",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:docs/ntp_inspector.js:selfTest",
+      "target": "function:docs/ntp_inspector.js:x25519Dh",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:docs/ntp_inspector.js:ntpInspectorViaProxy",
+      "target": "function:docs/ntp_inspector.js:decodeFrame",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:app/src/main/java/vn/songnguyet/neuralesepocketlab/MainActivity.kt:MainActivity",
+      "target": "function:app/src/main/java/vn/songnguyet/neuralesepocketlab/MainActivity.kt:onCreate",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "class:app/src/main/java/vn/songnguyet/neuralesepocketlab/MainActivity.kt:MainActivity",
+      "target": "function:app/src/main/java/vn/songnguyet/neuralesepocketlab/MainActivity.kt:onBackPressed",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "class:app/src/main/java/vn/songnguyet/neuralesepocketlab/MainActivity.kt:MainActivity",
+      "target": "class:app/src/main/java/vn/songnguyet/neuralesepocketlab/MainActivity.kt:MainActivity.PocketNativeBridge",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "class:app/src/main/java/vn/songnguyet/neuralesepocketlab/MainActivity.kt:MainActivity.PocketNativeBridge",
+      "target": "function:app/src/main/java/vn/songnguyet/neuralesepocketlab/MainActivity.kt:getDeviceSpecs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "class:app/src/main/java/vn/songnguyet/neuralesepocketlab/MainActivity.kt:MainActivity.PocketNativeBridge",
+      "target": "function:app/src/main/java/vn/songnguyet/neuralesepocketlab/MainActivity.kt:runNativeDemoProbe",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "class:app/src/main/java/vn/songnguyet/neuralesepocketlab/MainActivity.kt:MainActivity.PocketNativeBridge",
+      "target": "function:app/src/main/java/vn/songnguyet/neuralesepocketlab/MainActivity.kt:isAllowedLocalHost",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "class:app/src/main/java/vn/songnguyet/neuralesepocketlab/MainActivity.kt:MainActivity.PocketNativeBridge",
+      "target": "function:app/src/main/java/vn/songnguyet/neuralesepocketlab/MainActivity.kt:parseLocalOllamaEndpoint",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "class:app/src/main/java/vn/songnguyet/neuralesepocketlab/MainActivity.kt:MainActivity.PocketNativeBridge",
+      "target": "function:app/src/main/java/vn/songnguyet/neuralesepocketlab/MainActivity.kt:probeLocalOllama",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "function:app/src/main/java/vn/songnguyet/neuralesepocketlab/MainActivity.kt:probeLocalOllama",
+      "target": "function:app/src/main/java/vn/songnguyet/neuralesepocketlab/MainActivity.kt:parseLocalOllamaEndpoint",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:app/src/main/java/vn/songnguyet/neuralesepocketlab/MainActivity.kt:parseLocalOllamaEndpoint",
+      "target": "function:app/src/main/java/vn/songnguyet/neuralesepocketlab/MainActivity.kt:isAllowedLocalHost",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:scripts/sync_academy_assets.py",
+      "target": "function:scripts/sync_academy_assets.py:sha256",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:scripts/sync_academy_assets.py",
+      "target": "function:scripts/sync_academy_assets.py:git_head",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:scripts/sync_academy_assets.py",
+      "target": "function:scripts/sync_academy_assets.py:main",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:scripts/sync_academy_assets.py",
+      "target": "function:scripts/sync_academy_assets.py:main",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:scripts/sync_academy_assets.py:main",
+      "target": "function:scripts/sync_academy_assets.py:sha256",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:scripts/sync_academy_assets.py:main",
+      "target": "function:scripts/sync_academy_assets.py:git_head",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "config:app/build.gradle",
+      "target": "file:app/src/main/java/vn/songnguyet/neuralesepocketlab/MainActivity.kt",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:app/build.gradle",
+      "target": "file:app/src/main/assets/index.html",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:app/src/main/AndroidManifest.xml",
+      "target": "file:app/src/main/java/vn/songnguyet/neuralesepocketlab/MainActivity.kt",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:app/src/main/AndroidManifest.xml",
+      "target": "config:app/src/main/res/drawable/ic_launcher.xml",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:app/src/main/assets/index.html",
+      "target": "file:app/src/main/assets/ntp_inspector.js",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:app/src/main/assets/index.html",
+      "target": "file:app/src/main/assets/academy/index.html",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:docs/index.html",
+      "target": "file:docs/ntp_inspector.js",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:docs/index.html",
+      "target": "file:app/src/main/assets/index.html",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:docs/ntp_inspector.js",
+      "target": "file:app/src/main/assets/ntp_inspector.js",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:docs/explained.html",
+      "target": "file:docs/index.html",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:docs/explained.html",
+      "target": "file:docs/ntp_inspector.js",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:docs/explained.html",
+      "target": "file:app/src/main/assets/index.html",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:docs/explained.html",
+      "target": "file:app/src/main/java/vn/songnguyet/neuralesepocketlab/MainActivity.kt",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:CITATION.cff",
+      "target": "document:README.md",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:CITATION.cff",
+      "target": "config:codemeta.json",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:CITATION.cff",
+      "target": "config:.zenodo.json",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:lean/NeuraleseVerify.lean",
+      "target": "file:lean/NeuraleseVerify/Basic.lean",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:lean/NeuraleseVerify.lean",
+      "target": "file:lean/NeuraleseVerify/PocketLab.lean",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:lean/NeuraleseVerify/PocketLab.lean",
+      "target": "file:lean/NeuraleseVerify/Basic.lean",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:lean/NeuraleseVerify/PocketLab.lean",
+      "target": "file:docs/ntp_inspector.js",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:scripts/sync_academy_assets.py",
+      "target": "config:app/src/main/assets/academy/ACADEMY_BUILD.json",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:scripts/sync_academy_assets.py",
+      "target": "file:app/src/main/assets/academy/index.html",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:docs/ntp_inspector.js",
+      "target": "file:tests/ntp_inspector.test.js",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:app/src/main/assets/ntp_inspector.js",
+      "target": "file:tests/ntp_inspector.test.js",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:docs/index.html",
+      "target": "file:tests/ntp_inspector.test.js",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:app/src/main/assets/index.html",
+      "target": "file:tests/ntp_inspector.test.js",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:app/src/main/java/vn/songnguyet/neuralesepocketlab/MainActivity.kt",
+      "target": "file:tests/ntp_inspector.test.js",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "config:app/build.gradle",
+      "target": "file:tests/ntp_inspector.test.js",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "pipeline:.github/workflows/build_android_apk.yml",
+      "target": "file:tests/ntp_inspector.test.js",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:tests/ntp_inspector.test.js",
+      "target": "function:docs/ntp_inspector.js:selfTest",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:scripts/sync_academy_assets.py",
+      "target": "file:tests/academy_assets.test.js",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:README.md",
+      "target": "file:tests/academy_assets.test.js",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:app/src/main/assets/academy/index.html",
+      "target": "file:tests/academy_assets.test.js",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:app/src/main/assets/academy/lab.html",
+      "target": "file:tests/academy_assets.test.js",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:app/src/main/assets/academy/app.mjs",
+      "target": "file:tests/academy_assets.test.js",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "config:app/src/main/assets/academy/ACADEMY_BUILD.json",
+      "target": "file:tests/academy_assets.test.js",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:app/src/main/java/vn/songnguyet/neuralesepocketlab/MainActivity.kt",
+      "target": "class:app/src/main/java/vn/songnguyet/neuralesepocketlab/MainActivity.kt:MainActivity",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/sync_academy_assets.py",
+      "target": "function:scripts/sync_academy_assets.py:sha256",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/sync_academy_assets.py",
+      "target": "function:scripts/sync_academy_assets.py:git_head",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/sync_academy_assets.py",
+      "target": "function:scripts/sync_academy_assets.py:main",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:app/src/main/assets/academy/app.mjs",
+      "target": "file:app/src/main/assets/academy/content.mjs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:app/src/main/assets/academy/app.mjs",
+      "target": "file:app/src/main/assets/academy/experiments.mjs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:app/src/main/assets/academy/app.mjs",
+      "target": "file:app/src/main/assets/academy/runtime.mjs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:app/src/main/assets/academy/experiments.mjs",
+      "target": "file:app/src/main/assets/academy/content.mjs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:app/src/main/assets/academy/runtime.mjs",
+      "target": "file:app/src/main/assets/academy/content.mjs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    }
+  ],
+  "layers": [
+    {
+      "id": "layer:observatory-web",
+      "name": "Tầng Observatory & Inspector NTP",
+      "description": "Trang web đài quan sát 3D 8 chế độ với 5 kernel WASM SIMD128 và trình giải mã/verifier khung NTP thuần JavaScript, cùng bản xem web mirror trên GitHub Pages trong thư mục docs.",
+      "nodeIds": [
+        "file:app/src/main/assets/index.html",
+        "file:app/src/main/assets/ntp_inspector.js",
+        "file:docs/index.html",
+        "file:docs/ntp_inspector.js"
+      ]
+    },
+    {
+      "id": "layer:android-shell",
+      "name": "Tầng vỏ Android & WebView",
+      "description": "Activity Android duy nhất nạp tài nguyên đóng gói vào WebView, chặn điều hướng ra ngoài asset, cung cấp cầu JavaScript AndroidPocketBridge cùng manifest và biểu tượng launcher của ứng dụng.",
+      "nodeIds": [
+        "file:app/src/main/java/vn/songnguyet/neuralesepocketlab/MainActivity.kt",
+        "config:app/src/main/AndroidManifest.xml",
+        "config:app/src/main/res/drawable/ic_launcher.xml"
+      ]
+    },
+    {
+      "id": "layer:academy",
+      "name": "Tầng Neuralese Academy",
+      "description": "Ứng dụng học song ngữ offline gồm manifest 5 bài học, 5 thí nghiệm mẫu tất định, kho lưu tiến độ/thích nghi nền tảng, SPA dựng DOM, khung HTML, style và manifest kiểm tra toàn vẹn gói asset.",
+      "nodeIds": [
+        "file:app/src/main/assets/academy/app.mjs",
+        "file:app/src/main/assets/academy/content.mjs",
+        "file:app/src/main/assets/academy/experiments.mjs",
+        "file:app/src/main/assets/academy/runtime.mjs",
+        "file:app/src/main/assets/academy/index.html",
+        "file:app/src/main/assets/academy/lab.html",
+        "file:app/src/main/assets/academy/styles.css",
+        "config:app/src/main/assets/academy/ACADEMY_BUILD.json"
+      ]
+    },
+    {
+      "id": "layer:lean-verification",
+      "name": "Tầng xác minh Lean 4",
+      "description": "Mô hình xác minh hình thức NeuraleseVerify: đại số hữu tỉ dùng chung, mô hình X25519/khung NTP với các định lý RFC 7748 kiểm chứng bằng kernel, kèm cấu hình build Lake.",
+      "nodeIds": [
+        "file:lean/NeuraleseVerify.lean",
+        "file:lean/NeuraleseVerify/Basic.lean",
+        "file:lean/NeuraleseVerify/PocketLab.lean",
+        "config:lean/lakefile.toml",
+        "config:lean/lake-manifest.json"
+      ]
+    },
+    {
+      "id": "layer:build-ci",
+      "name": "Hạ tầng build, CI/CD & đồng bộ tài nguyên",
+      "description": "Cấu hình Gradle gốc và module app, workflow GitHub Actions kiểm thử và ký phát hành APK, cùng script CLI Python đồng bộ thư mục Academy vào asset và sinh manifest ACADEMY_BUILD.json.",
+      "nodeIds": [
+        "pipeline:.github/workflows/build_android_apk.yml",
+        "config:build.gradle",
+        "config:settings.gradle",
+        "config:gradle.properties",
+        "config:app/build.gradle",
+        "file:scripts/sync_academy_assets.py"
+      ]
+    },
+    {
+      "id": "layer:tests",
+      "name": "Tầng kiểm thử",
+      "description": "Bộ smoke test và regression chạy bằng Node kiểm tra 15 vector tự kiểm của inspector NTP, ràng buộc bảo mật Android, tính nhất quán của mirror Academy và thứ tự bước CI.",
+      "nodeIds": [
+        "file:tests/ntp_inspector.test.js",
+        "file:tests/academy_assets.test.js"
+      ]
+    },
+    {
+      "id": "layer:documentation",
+      "name": "Tài liệu & siêu dữ liệu dự án",
+      "description": "README tổng quan và README của Academy/Lean, bài giải thích song ngữ EN/VI về phần tính thật so với hiển thị cứng, cùng siêu dữ liệu trích dẫn, lưu trữ Zenodo và CodeMeta của bản phát hành.",
+      "nodeIds": [
+        "document:README.md",
+        "document:app/src/main/assets/academy/README.md",
+        "document:lean/README.md",
+        "file:docs/explained.html",
+        "config:.zenodo.json",
+        "config:codemeta.json",
+        "file:CITATION.cff"
+      ]
+    }
+  ],
+  "tour": [
+    {
+      "order": 1,
+      "title": "Tổng quan dự án",
+      "description": "Bắt đầu với README.md để nắm Neuralese Pocket Lab là gì: một APK Android offline đóng gói đài quan sát 3D 8 chế độ, 5 kernel WASM SIMD128, trình kiểm tra/verifier khung NTP và Neuralese Academy song ngữ. Tài liệu cũng nêu rõ ranh giới an ninh và bằng chứng — ứng dụng là bản demo, không phải bản đã kiểm toán độc lập — cùng hướng dẫn tải và cài đặt. Hãy xem đây như bản đồ tổng thể trước khi đi vào từng tầng mã nguồn.",
+      "nodeIds": [
+        "document:README.md"
+      ]
+    },
+    {
+      "order": 2,
+      "title": "Vỏ Android & WebView",
+      "description": "Ứng dụng Android chỉ có một Activity duy nhất: MainActivity.kt dựng WebView nạp file:///android_asset/index.html, chặn điều hướng ra ngoài asset và cung cấp cầu JavaScript AndroidPocketBridge cho thông số thiết bị, demo probe và dò Ollama cục bộ. AndroidManifest.xml khai báo quyền INTERNET (chỉ cho Ollama/proxy LAN cục bộ), nhãn ứng dụng, cleartext traffic và activity launcher, còn ic_launcher.xml lo biểu tượng launcher. Đây là lớp vỏ mỏng bọc quanh toàn bộ nội dung web đóng gói bên trong APK.",
+      "nodeIds": [
+        "file:app/src/main/java/vn/songnguyet/neuralesepocketlab/MainActivity.kt",
+        "config:app/src/main/AndroidManifest.xml",
+        "config:app/src/main/res/drawable/ic_launcher.xml"
+      ]
+    },
+    {
+      "order": 3,
+      "title": "Trang đài quan sát & bản web",
+      "description": "index.html trong thư mục assets là trang web chính được WebView nạp: đài quan sát 3D 8 chế độ trên canvas, 5 kernel LLVM wasm32 SIMD128 nhúng base64, trình kiểm tra khung NTP, bảng Tuned Lens/NeuraleseBench và các nút gọi cầu AndroidPocketBridge hoặc proxy LAN. docs/index.html là bản xem web trên GitHub Pages, giống hệt bản trong APK trừ liên kết Neuralese Academy trỏ tới bản host trực tuyến. Cả hai trang đều phụ thuộc vào inspector NTP sẽ gặp ở bước sau.",
+      "nodeIds": [
+        "file:app/src/main/assets/index.html",
+        "file:docs/index.html"
+      ]
+    },
+    {
+      "order": 4,
+      "title": "Inspector NTP thuần JavaScript",
+      "description": "ntp_inspector.js là bản cài thuần JavaScript của bộ mật mã dùng để giải mã khung NTP v0.1–v0.4: tự cài SHA-256, HMAC, HKDF, ChaCha20-Poly1305, Poly1305 và X25519, kèm 15 vector tự kiểm và cửa sổ chống replay 64 gói. Bản trong assets phục vụ APK, còn bản trong docs được test Node nạp trực tiếp. Toàn bộ logic xác minh chạy offline, không cần WebCrypto.",
+      "nodeIds": [
+        "file:app/src/main/assets/ntp_inspector.js",
+        "file:docs/ntp_inspector.js"
+      ],
+      "languageLesson": "Các khung NTP dùng HMAC-SHA-256 và HKDF để dẫn xuất khóa, rồi ChaCha20-Poly1305 cho AEAD; X25519 cung cấp trao đổi khóa cho v0.4. Việc tự cài primitive bằng JavaScript thuần cho phép chạy trong WebView offline, nhưng mọi thay đổi phải được chứng minh bằng bộ 15 vector selfTest."
+    },
+    {
+      "order": 5,
+      "title": "Neuralese Academy: học offline",
+      "description": "Academy là lộ trình học song ngữ offline gồm 5 bài; README của Academy mô tả cách dùng trên trình duyệt PC/PWA và APK, quy ước nhãn bằng chứng (demo không phải đo lường) và lý do không cần mô hình đóng gói. index.html cung cấp khung HTML với các vùng data-* cho tiêu đề, điều khiển ngôn ngữ, thanh tiến độ, điều hướng bài học và các bước khái niệm/thí nghiệm/bằng chứng/kiểm tra. lab.html nhúng trang gốc ../index.html trong iframe same-origin để mở phòng thí nghiệm, còn styles.css lo bố cục responsive, trạng thái focus, prefers-reduced-motion và kiểu thẻ bằng chứng.",
+      "nodeIds": [
+        "document:app/src/main/assets/academy/README.md",
+        "file:app/src/main/assets/academy/index.html",
+        "file:app/src/main/assets/academy/lab.html",
+        "file:app/src/main/assets/academy/styles.css"
+      ]
+    },
+    {
+      "order": 6,
+      "title": "Bài học & thí nghiệm tất định",
+      "description": "content.mjs chứa manifest 5 bài học song ngữ Việt/Anh (vectors, relay, wire, firewall, evidence) cùng bộ kiểm tra tính hợp lệ của manifest. experiments.mjs cài năm thí nghiệm mẫu tất định tương ứng và cơ chế tra cứu runExperiment, ném UnknownExperimentError khi gặp tên thí nghiệm lạ. Sự tách biệt giữa nội dung và thí nghiệm giúp bài học có thể kiểm chứng mà không cần mạng hay WebAssembly.",
+      "nodeIds": [
+        "file:app/src/main/assets/academy/content.mjs",
+        "file:app/src/main/assets/academy/experiments.mjs"
+      ]
+    },
+    {
+      "order": 7,
+      "title": "Ứng dụng SPA & runtime Academy",
+      "description": "app.mjs là điểm vào giao diện của Academy: dựng DOM bằng hàm h(), dựng chrome/nav, render từng bài học và thí nghiệm, rồi xử lý điều hướng hash, ngôn ngữ và tiến độ thông qua các kho lưu trữ của runtime. runtime.mjs cung cấp kho lưu tiến độ theo khóa localStorage (có chuẩn hóa dữ liệu cũ qua parseProgress) và bộ thích nghi nền tảng phát hiện WebAssembly/WebGL/WebGPU/Android bridge. Nhờ lớp runtime này, Academy vẫn hoàn thành bài học ngay cả khi thiếu các năng lực nền tảng.",
+      "nodeIds": [
+        "file:app/src/main/assets/academy/app.mjs",
+        "file:app/src/main/assets/academy/runtime.mjs"
+      ],
+      "languageLesson": "ES module cho phép app.mjs import content.mjs, experiments.mjs và runtime.mjs; tiến độ được lưu dưới dạng JSON trong localStorage nên cần chuẩn hóa khi đọc để tương thích với phiên bản cũ."
+    },
+    {
+      "order": 8,
+      "title": "Đồng bộ gói Academy",
+      "description": "Vì Academy được đóng gói vào APK dưới dạng asset, scripts/sync_academy_assets.py đồng bộ thư mục academy chuẩn vào app/src/main/assets/academy: kiểm tra các tệp bắt buộc, chép lại cây thư mục và ghi manifest ACADEMY_BUILD.json với sourceCommit, kích thước và SHA-256 từng tệp. ACADEMY_BUILD.json ghi commit nguồn 64913ce và danh sách 8 tệp kèm hash, cho phép xác minh tính nhất quán của bộ asset đóng gói. Đây là mắt xích giữa mã nguồn Academy và APK thực sự được phát hành.",
+      "nodeIds": [
+        "file:scripts/sync_academy_assets.py",
+        "config:app/src/main/assets/academy/ACADEMY_BUILD.json"
+      ],
+      "languageLesson": "Script CLI Python dùng hashlib để tính SHA-256 và gọi git để lấy commit hiện tại; manifest sinh ra là dữ liệu kiểm tra toàn vẹn mà smoke test và workflow CI có thể đối chiếu."
+    },
+    {
+      "order": 9,
+      "title": "Mô hình xác minh Lean 4",
+      "description": "Lean 4 được dùng để xác minh hình thức các thành phần mật mã của dự án; lean/README.md liệt kê các file model, cách build bằng lake build với toolchain Lean 4.39+ và phạm vi giới hạn của mô hình đại số rút gọn. lakefile.toml khai báo package neuralese-lean-neuralese_pocket_lab với thư viện NeuraleseVerify, còn lake-manifest.json cho thấy dự án không phụ thuộc package bên ngoài. NeuraleseVerify.lean là điểm vào thư viện, gom hai module Basic và PocketLab để mọi định lý được kernel kiểm chứng.",
+      "nodeIds": [
+        "document:lean/README.md",
+        "config:lean/lakefile.toml",
+        "config:lean/lake-manifest.json",
+        "file:lean/NeuraleseVerify.lean"
+      ]
+    },
+    {
+      "order": 10,
+      "title": "Đại số & chứng minh X25519",
+      "description": "Basic.lean thiết lập đại số hữu tỉ dùng chung trong namespace Neuralese, chứng minh các bổ đề về dấu của bình phương, phép chia, phép cộng và phép trừ trên Rat chỉ với Std, không dùng Mathlib. PocketLab.lean dựng mô hình cho Pocket Lab: mã hóa ba vector khung NTP v0.2–v0.4, kiểm header 76 byte và cài thang Montgomery X25519 trên Nat. Các vector RFC 7748 cùng trường hợp khóa bậc thấp được chứng minh bằng decide +kernel, tạo cầu nối hình thức với inspector NTP ở Bước 4.",
+      "nodeIds": [
+        "file:lean/NeuraleseVerify/Basic.lean",
+        "file:lean/NeuraleseVerify/PocketLab.lean"
+      ],
+      "languageLesson": "Trong Lean 4, `decide` biến mệnh đề thành bài toán tính toán mà kernel kiểm tra trực tiếp; `+kernel` yêu cầu kernel thực thi thay vì elaborator, phù hợp với các chứng minh số học như vector RFC 7748."
+    },
+    {
+      "order": 11,
+      "title": "Giải thích khoa học & giới hạn",
+      "description": "docs/explained.html là bài giải thích song ngữ EN/VI gồm 12 mục về Neuralese Pocket Lab, giúp người đọc phân biệt phần tính thật (mật mã NTP, 5 kernel WASM, bộ vẽ 3D) với phần hiển thị cứng. Bài cũng liệt kê các điểm yếu đã đo như v0.1 không kiểm MAC, audit không assert và nextGauss lệch dương. Đây là tài liệu nên đọc trước khi đánh giá các tuyên bố kỹ thuật của dự án.",
+      "nodeIds": [
+        "file:docs/explained.html"
+      ]
+    },
+    {
+      "order": 12,
+      "title": "Kiểm thử tự động",
+      "description": "Hai bộ test Node bảo vệ các cam kết chính: ntp_inspector.test.js chạy 15 vector selfTest, kiểm HTML có đủ phần tử inspector, so sánh hai bản index.html và kiểm ràng buộc bảo mật trong MainActivity.kt, build.gradle và workflow. academy_assets.test.js kiểm mirror Academy: đủ tệp bắt buộc, manifest ACADEMY_BUILD.json và hash SHA-256, đường dẫn tương đối không lộ đường dẫn máy, không tài nguyên từ xa và thứ tự bước CI. Chúng có fan-in cao nhất đồ thị vì nhiều tệp sản phẩm được xác nhận tới đây.",
+      "nodeIds": [
+        "file:tests/ntp_inspector.test.js",
+        "file:tests/academy_assets.test.js"
+      ]
+    },
+    {
+      "order": 13,
+      "title": "Build Gradle & CI/CD",
+      "description": "Khối build Android được chia làm cấu hình gốc và module app: build.gradle khai báo plugin AGP 8.5.2 và Kotlin 1.9.24 ở chế độ apply false, settings.gradle khai báo repository và include module :app, còn gradle.properties đặt JVM heap 3072 MB, UTF-8 và phong cách Kotlin chính thức. app/build.gradle chốt applicationId vn.songnguyet.neuralesepocketlab, SDK 34/24, phiên bản 4.0.2 và ký release qua biến môi trường KEYSTORE_PASS/KEY_PASS, không dùng dependency bên thứ ba. Workflow build_android_apk.yml chạy test offline cho inspector và Academy, thiết lập JDK 17/Gradle 8.7, ký APK release rồi đính kèm artifact và GitHub Release khi tag khớp versionName.",
+      "nodeIds": [
+        "config:build.gradle",
+        "config:settings.gradle",
+        "config:gradle.properties",
+        "config:app/build.gradle",
+        "pipeline:.github/workflows/build_android_apk.yml"
+      ],
+      "languageLesson": "Gradle tách khai báo plugin ở build script gốc rồi áp dụng trong module con; workflow GitHub Actions dùng trigger, job và step để chạy test trước khi build. Việc ký lấy từ biến môi trường giúp không lộ mật khẩu mặc định trong mã."
+    },
+    {
+      "order": 14,
+      "title": "Siêu dữ liệu phát hành",
+      "description": "Ba tệp siêu dữ liệu ghi lại thông tin phát hành v4.0.2 để trích dẫn và lưu trữ lâu dài: .zenodo.json khai báo metadata Zenodo (tiêu đề, loại tải lên, giấy phép MIT, ngày công bố, người tạo), codemeta.json mô tả mã nguồn theo chuẩn CodeMeta 2.0 gồm kho GitHub và các ngôn ngữ Kotlin/JavaScript/WebAssembly, còn CITATION.cff theo CFF 1.2.0 cho tác giả Song Nguyet Research Collective và DOI Zenodo. Chúng đều liên kết tới README, khép lại tour bằng câu trả lời cho câu hỏi làm sao trích dẫn và định danh phiên bản này.",
+      "nodeIds": [
+        "config:.zenodo.json",
+        "config:codemeta.json",
+        "file:CITATION.cff"
+      ]
+    }
+  ]
+}
