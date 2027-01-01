@@ -48,10 +48,10 @@ assert.ok(
   "Android asset copy of ntp_inspector.js is missing",
 );
 const docsWithoutAcademyLink = docsHtml.replace(
-  /<a class="btn green" href="https:\/\/song-nguyet\.github\.io\/academy\/">🎓 Neuralese Academy — 5 bài học \(offline trong APK tại <code>app\/src\/main\/assets\/academy\/index\.html<\/code>\)<\/a>/,
-  '<a class="btn green" href="academy/index.html">🎓 Neuralese Academy — 5 bài học offline</a>',
+  /<a class="btn green" href="https:\/\/song-nguyet\.github\.io\/academy\/">🎓 Neuralese Academy — 7 bài học \+ Claim Explorer C01–C56 \+ xuất\/nhập tiến độ \(offline trong APK tại <code>app\/src\/main\/assets\/academy\/index\.html<\/code>\)<\/a>/,
+  '<a class="btn green" href="academy/index.html">🎓 Neuralese Academy — 7 bài học + Claim Explorer C01–C56 + xuất/nhập tiến độ offline</a>',
 );
-assert.doesNotMatch(docsWithoutAcademyLink, /Neuralese Academy — 5 bài học \(offline trong APK/, "docs preview must link to hosted Academy");
+assert.doesNotMatch(docsWithoutAcademyLink, /Neuralese Academy — 7 bài học \+ Claim Explorer C01–C56 \+ xuất\/nhập tiến độ \(offline trong APK/, "docs preview must link to hosted Academy");
 assert.match(docsHtml, /href="https:\/\/song-nguyet\.github\.io\/academy\/"/, "docs preview must link to hosted Academy");
 assert.match(appHtml, /href="academy\/index\.html"/, "Android asset must keep the relative Academy link");
 assert.equal(
