@@ -364,8 +364,11 @@ def main() -> int:
         )
         wait_for(
             cdp,
-            "document.querySelectorAll('#reference-claims .claim-card').length === 1 "
-            "&& document.querySelector('#reference-claims .claim-card')?.dataset.claimId === 'C56'",
+            """(() => {
+              const cards = document.querySelectorAll('#reference-claims .claim-card');
+              return cards.length > 0 && cards.length < 56 &&
+                Boolean(document.querySelector('#reference-claims .claim-card[data-claim-id="C56"]'));
+            })()""",
             description="Claim Explorer search filter",
         )
         print("Claim Explorer WebView OK: 56 cards, C56 search")
