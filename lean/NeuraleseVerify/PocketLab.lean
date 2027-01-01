@@ -169,4 +169,16 @@ theorem cswap_involutive (sw : Bool) (a b : Nat) :
     cswap sw p.1 p.2 = (a, b) := by
   cases sw <;> simp [cswap]
 
+theorem addP_comm (a b : Nat) : addP a b = addP b a := by
+  simp [addP, Nat.add_comm]
+
+theorem mulP_comm (a b : Nat) : mulP a b = mulP b a := by
+  simp [mulP, Nat.mul_comm]
+
+theorem maskUB_length (u : List Nat) : (maskUB u).length = 32 := by
+  simp [maskUB]
+
+theorem cswap_false (a b : Nat) : cswap false a b = (a, b) := rfl
+theorem cswap_true (a b : Nat) : cswap true a b = (b, a) := rfl
+
 end Neuralese.PocketLab
