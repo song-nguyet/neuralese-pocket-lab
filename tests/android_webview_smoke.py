@@ -16,13 +16,16 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import socket
 import subprocess
 import sys
+import tempfile
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
+import xml.etree.ElementTree as ET
 
 import websocket
 
@@ -500,9 +503,26 @@ def main() -> int:
             description="Academy reset",
         )
         cdp.evaluate("document.getElementById('academy-import').click()")
-        # Exercise the native WebChromeClient file chooser with a real user
-        # gesture (CDP mouse click): it should open a system document picker,
-        # and BACK should cleanly return to the WebView.
+        # Exercise the native WebChromeClient file chooser end-to-end: put an
+        # exported JSON file in Download, click the file input with a real CDP
+        # mouse gesture, select the file in DocumentsUI, and apply the import.
+        with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False, encoding="utf-8") as handle:
+            handle.write(exported)
+            local_export = handle.name
+        try:
+            adb("push", local_export, "/sdcard/Download/neuralese-smoke-progress.json")
+        finally:
+            os.unlink(local_export)
+        adb(
+            "shell",
+            "am",
+            "broadcast",
+            "-a",
+            "android.intent.action.MEDIA_SCANNER_SCAN_FILE",
+            "-d",
+            "file:///sdcard/Download/neuralese-smoke-progress.json",
+            check=False,
+        )
         click_element(cdp, "#academy-import-file")
         chooser = wait_resumed(
             lambda line: "neuralesepocketlab" not in line
@@ -510,33 +530,48 @@ def main() -> int:
             "Android system file chooser",
         )
         print(f"native file chooser opened: {chooser.split('u0 ')[-1].split(' ')[0]}")
-        adb("shell", "input", "keyevent", "4")
+
+        def document_picker_point(needle: str):
+            adb("shell", "uiautomator", "dump", "/sdcard/window.xml", check=False)
+            xml = adb("shell", "cat", "/sdcard/window.xml", check=False)
+            if "<hierarchy" not in xml:
+                return None
+            try:
+                root = ET.fromstring(xml)
+            except ET.ParseError:
+                return None
+            for node in root.iter("node"):
+                for attr in ("text", "content-desc"):
+                    if needle in node.attrib.get(attr, ""):
+                        match = re.match(
+                            r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]",
+                            node.attrib.get("bounds", ""),
+                        )
+                        if match:
+                            x1, y1, x2, y2 = map(int, match.groups())
+                            return (x1 + x2) // 2, (y1 + y2) // 2
+            return None
+
+        deadline = time.monotonic() + 20
+        point = None
+        while time.monotonic() < deadline:
+            point = document_picker_point("neuralese-smoke-progress")
+            if point:
+                break
+            time.sleep(0.5)
+        if not point:
+            xml_snippet = adb("shell", "cat", "/sdcard/window.xml", check=False)[:3000]
+            raise AssertionError(f"pushed file not visible in Android document picker: {xml_snippet}")
+        adb("shell", "input", "tap", str(point[0]), str(point[1]))
         wait_resumed(
             lambda line: PACKAGE in line,
-            "return to Pocket Lab after cancelling file chooser",
-        )
-        wait_for(
-            cdp,
-            "document.querySelectorAll('#academy-transfer-panel').length === 1 "
-            "&& !document.getElementById('academy-transfer-panel').hidden",
-            description="Academy import panel after file chooser cancel",
-        )
-        cdp.evaluate(
-            """(() => {
-              const input = document.getElementById('academy-import-file');
-              const file = new File([EXPORTED_JSON], 'progress.json', { type: 'application/json' });
-              const transfer = new DataTransfer();
-              transfer.items.add(file);
-              input.files = transfer.files;
-              input.dispatchEvent(new Event('change', { bubbles: true }));
-              return true;
-            })()""".replace("EXPORTED_JSON", json.dumps(exported))
+            "return to Pocket Lab after selecting file",
         )
         wait_for(
             cdp,
             "document.getElementById('academy-transfer-json')?.value || ''",
             predicate=lambda value: "neuralese-academy-progress" in str(value),
-            description="progress JSON file load in WebView",
+            description="progress JSON file load from native picker in WebView",
         )
         cdp.evaluate("document.getElementById('academy-apply-import').click()")
         wait_for(
