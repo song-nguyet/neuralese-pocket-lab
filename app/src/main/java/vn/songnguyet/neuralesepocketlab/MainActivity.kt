@@ -69,12 +69,15 @@ class MainActivity : Activity() {
         val s = webView.settings
         s.javaScriptEnabled = true
         s.domStorageEnabled = true
-        s.allowFileAccess = true
+        s.allowFileAccess = false
         s.allowContentAccess = false
         @Suppress("DEPRECATION")
         s.allowFileAccessFromFileURLs = false
         @Suppress("DEPRECATION")
         s.allowUniversalAccessFromFileURLs = false
+        s.javaScriptCanOpenWindowsAutomatically = false
+        s.setSupportMultipleWindows(false)
+        s.mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
         s.cacheMode = WebSettings.LOAD_DEFAULT
         s.mediaPlaybackRequiresUserGesture = false
 
@@ -104,7 +107,9 @@ class MainActivity : Activity() {
                         mime == "application/manifest+json" ||
                         mime == "image/svg+xml"
                     ) "utf-8" else null
-                    WebResourceResponse(mime, encoding, stream)
+                    WebResourceResponse(mime, encoding, stream).apply {
+                        setResponseHeaders(mapOf("X-Content-Type-Options" to "nosniff"))
+                    }
                 } catch (_: Exception) {
                     notFound()
                 }
