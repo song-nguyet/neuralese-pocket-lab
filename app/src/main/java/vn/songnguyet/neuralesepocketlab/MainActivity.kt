@@ -2,12 +2,16 @@ package vn.songnguyet.neuralesepocketlab
 
 import android.annotation.SuppressLint
 import android.app.Activity
+import android.content.Intent
+import android.content.pm.ApplicationInfo
 import android.graphics.Color
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.view.View
 import android.view.Window
 import android.webkit.JavascriptInterface
+import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebSettings
@@ -27,6 +31,8 @@ import kotlin.math.sqrt
 class MainActivity : Activity() {
 
     private lateinit var webView: WebView
+    private var fileChooserCallback: ValueCallback<Array<Uri>>? = null
+    private val fileChooserRequestCode = 1001
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -34,6 +40,14 @@ class MainActivity : Activity() {
         requestWindowFeature(Window.FEATURE_NO_TITLE)
         window.statusBarColor = Color.parseColor("#050811")
         window.navigationBarColor = Color.parseColor("#050811")
+
+        // WebView DevTools is off for normal release launches. Debug builds or
+        // an explicit adb launch extra (`--ez webview_debug true`) enable it for
+        // the CI emulator smoke only.
+        val debuggable = (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
+        if (debuggable || intent.getBooleanExtra("webview_debug", false)) {
+            WebView.setWebContentsDebuggingEnabled(true)
+        }
 
         webView = WebView(this)
         webView.setBackgroundColor(Color.parseColor("#050811"))
@@ -56,11 +70,51 @@ class MainActivity : Activity() {
                 return request?.url?.toString()?.startsWith("file:///android_asset/") != true
             }
         }
-        webView.webChromeClient = WebChromeClient()
+        webView.webChromeClient = object : WebChromeClient() {
+            override fun onShowFileChooser(
+                webView: WebView?,
+                filePathCallback: ValueCallback<Array<Uri>>?,
+                fileChooserParams: WebChromeClient.FileChooserParams?
+            ): Boolean {
+                fileChooserCallback?.onReceiveValue(null)
+                fileChooserCallback = filePathCallback
+                val chooser = try {
+                    fileChooserParams?.createIntent() ?: Intent(Intent.ACTION_GET_CONTENT).apply {
+                        addCategory(Intent.CATEGORY_OPENABLE)
+                        type = "application/json"
+                    }
+                } catch (_: Exception) {
+                    fileChooserCallback = null
+                    filePathCallback?.onReceiveValue(null)
+                    return false
+                }
+                return try {
+                    @Suppress("DEPRECATION")
+                    startActivityForResult(chooser, fileChooserRequestCode)
+                    true
+                } catch (_: Exception) {
+                    fileChooserCallback = null
+                    filePathCallback?.onReceiveValue(null)
+                    false
+                }
+            }
+        }
         webView.addJavascriptInterface(PocketNativeBridge(), "AndroidPocketBridge")
 
         setContentView(webView)
         webView.loadUrl("file:///android_asset/index.html")
+    }
+
+    @Deprecated("Activity result API is not needed for this single file chooser request")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (requestCode == fileChooserRequestCode) {
+            val callback = fileChooserCallback
+            fileChooserCallback = null
+            val result = WebChromeClient.FileChooserParams.parseResult(resultCode, data)
+            callback?.onReceiveValue(result)
+            return
+        }
+        super.onActivityResult(requestCode, resultCode, data)
     }
 
     override fun onBackPressed() {

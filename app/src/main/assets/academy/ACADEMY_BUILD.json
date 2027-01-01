@@ -1,16 +1,16 @@
 {
-  "sourceCommit": "c49a1d6ee11837c89d4970834256bbd3399ca53d",
+  "sourceCommit": "f75e3ad9c3c8038aa913d09157b5488a92d218d0",
   "source": "academy/",
   "files": [
     {
       "path": "README.md",
-      "size": 4414,
-      "sha256": "b3d0ce37814d7e2902760583394a31df18b2ca36d8f5145ad7a3193e93b65384"
+      "size": 5011,
+      "sha256": "424b11b1e00ae9315a7fbc15f44e778e3c73c989e8abcf26414162661a175c1d"
     },
     {
       "path": "app.mjs",
-      "size": 42679,
-      "sha256": "8efcaec5da22dab903e0f4f2da8ec35250f8704de092bd8e0d7edab867f653b1"
+      "size": 52377,
+      "sha256": "7d43364e082a048f349e86b96f6c44750a92992032428d7c0b2a5848ccbcb6ef"
     },
     {
       "path": "appendix.html",
@@ -21,6 +21,11 @@
       "path": "appendix.mjs",
       "size": 4717,
       "sha256": "bb017aabe60b816e731779be7cddde8e2372d38b51a456dcc498a77a29dd7a49"
+    },
+    {
+      "path": "claims-data.mjs",
+      "size": 209081,
+      "sha256": "45e3ac0956a0a563ea3d828e5a21413bd96b18fd836c01ac4e89408e3c93cee2"
     },
     {
       "path": "content.mjs",
@@ -34,8 +39,8 @@
     },
     {
       "path": "index.html",
-      "size": 7488,
-      "sha256": "74a4b113cf4a006bca38e955bbe9fd47caf2a8968bb5f1f8ef44f88f31f19ddb"
+      "size": 9241,
+      "sha256": "c0036d3caf655a0f2359338a1de6fd95a795a1e932f2cb0f0fb29292525421e5"
     },
     {
       "path": "lab.html",
@@ -49,23 +54,23 @@
     },
     {
       "path": "reference.html",
-      "size": 3233,
-      "sha256": "2aae2abc6e5eb5cf5406b7011b10b522065e5862c32f1d5908798eb15ca17dd2"
+      "size": 3435,
+      "sha256": "ad85a10c0597881abf9d8fd9ac19373e0aeb57929058a6509ee5c3228cbc6ed2"
     },
     {
       "path": "reference.mjs",
-      "size": 11854,
-      "sha256": "d52138f1be56e3cd5bf2d85aa0bb584692439ceffe7e6360c9e647f3d33b3eca"
+      "size": 13816,
+      "sha256": "ec20baea523610ae1b4f71e3f884fabcd1ce517bc3e36aa4be9b17b7b02298d8"
     },
     {
       "path": "runtime.mjs",
-      "size": 4187,
-      "sha256": "40934db454ab372340a00e6b2e3735b5e2c1f6d346d0b738413a43dde34cdf66"
+      "size": 6659,
+      "sha256": "d63c4fd1614f75a310e2858fcdbee2cdbf7341d4ff9385cf0e1b7691a861352f"
     },
     {
       "path": "styles.css",
-      "size": 10063,
-      "sha256": "4d14fe1b5bba3d1f316bedfbd6572e489349c573039008d917c4b3e0e713c35f"
+      "size": 11332,
+      "sha256": "b6ae3458b5822ecf36d9727c4341ff0e8cc1db0980977b54a0badc78276c02e3"
     }
   ]
 }

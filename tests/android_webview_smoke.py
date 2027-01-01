@@ -1,0 +1,425 @@
+#!/usr/bin/env python3
+"""Real Android emulator + WebView smoke for Neuralese Pocket Lab.
+
+The workflow installs the signed release APK, launches MainActivity with the
+opt-in `webview_debug` boolean extra, forwards the WebView DevTools socket over
+adb, and drives the real WebView through the Chrome DevTools Protocol.
+
+This checks what static archive inspection cannot:
+  * the release APK launches and its WebView loads file:///android_asset pages;
+  * the AndroidPocketBridge JavaScript interface works;
+  * all seven Academy lessons mount, progress completes, export/import works;
+  * the C01-C56 Claim Explorer renders 56 ledger cards and filters by search;
+  * the lab iframe loads the bundled observatory root page.
+"""
+from __future__ import annotations
+
+import json
+import os
+import socket
+import subprocess
+import sys
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+
+import websocket
+
+PACKAGE = "vn.songnguyet.neuralesepocketlab"
+ACTIVITY = f"{PACKAGE}/.MainActivity"
+
+
+def adb(*args: str, check: bool = True, timeout: int = 60) -> str:
+    command = ["adb", *args]
+    result = subprocess.run(
+        command,
+        text=True,
+        capture_output=True,
+        timeout=timeout,
+        check=False,
+    )
+    if check and result.returncode != 0:
+        raise RuntimeError(
+            f"adb {' '.join(args)} failed ({result.returncode}): {result.stderr.strip()}"
+        )
+    return result.stdout
+
+
+def free_port() -> int:
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
+        sock.bind(("127.0.0.1", 0))
+        return int(sock.getsockname()[1])
+
+
+def wait_for_boot(timeout: int = 120) -> None:
+    adb("wait-for-device", timeout=timeout)
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        value = adb("shell", "getprop", "sys.boot_completed", check=False).strip()
+        if value == "1":
+            return
+        time.sleep(1)
+    raise TimeoutError("Android emulator did not finish booting")
+
+
+def launch_app() -> None:
+    adb("shell", "am", "force-stop", PACKAGE)
+    # Explicit opt-in extra: normal release launches keep WebView debugging off.
+    adb(
+        "shell",
+        "am",
+        "start",
+        "-W",
+        "-n",
+        ACTIVITY,
+        "--ez",
+        "webview_debug",
+        "true",
+        timeout=120,
+    )
+
+
+def devtools_candidates() -> list[str]:
+    candidates: list[str] = []
+    pid = adb("shell", "pidof", PACKAGE, check=False).strip().split()
+    for item in pid:
+        candidates.append(f"webview_devtools_remote_{item}")
+    unix = adb("shell", "cat", "/proc/net/unix", check=False)
+    for line in unix.splitlines():
+        if "webview_devtools_remote" not in line:
+            continue
+        name = line.split()[-1].lstrip("@")
+        if name and name not in candidates:
+            candidates.append(name)
+    return candidates
+
+
+class DevToolsEndpoint:
+    def __init__(self) -> None:
+        self.forwarded: dict[str, int] = {}
+
+    def target_for(self, timeout: int = 45) -> dict:
+        deadline = time.monotonic() + timeout
+        last_error = "no WebView DevTools socket yet"
+        while time.monotonic() < deadline:
+            for name in devtools_candidates():
+                if name not in self.forwarded:
+                    port = free_port()
+                    adb("forward", f"tcp:{port}", f"localabstract:{name}")
+                    self.forwarded[name] = port
+                port = self.forwarded[name]
+                try:
+                    with urllib.request.urlopen(
+                        f"http://127.0.0.1:{port}/json/list", timeout=2
+                    ) as response:
+                        targets = json.loads(response.read().decode("utf-8"))
+                    pages = [
+                        item
+                        for item in targets
+                        if item.get("type") == "page" and item.get("webSocketDebuggerUrl")
+                    ]
+                    if pages:
+                        pages.sort(
+                            key=lambda item: not str(item.get("url", "")).startswith(
+                                "file:///android_asset/"
+                            )
+                        )
+                        target = pages[0]
+                        target["_localPort"] = port
+                        return target
+                    last_error = f"{name}: no page target yet ({len(targets)} targets)"
+                except Exception as error:  # noqa: BLE001 - diagnostic retained below
+                    last_error = f"{name}: {error}"
+            time.sleep(0.5)
+        raise TimeoutError(f"WebView DevTools endpoint unavailable: {last_error}")
+
+    def close(self) -> None:
+        for port in self.forwarded.values():
+            adb("forward", "--remove", f"tcp:{port}", check=False)
+
+
+class CDP:
+    def __init__(self, websocket_url: str) -> None:
+        self.ws = websocket.create_connection(websocket_url, timeout=10, suppress_origin=True)
+        self.next_id = 0
+        self.events: list[dict] = []
+
+    def close(self) -> None:
+        try:
+            self.ws.close()
+        except Exception:  # noqa: BLE001
+            pass
+
+    def call(self, method: str, params: dict | None = None, timeout: float = 25) -> dict:
+        self.next_id += 1
+        request_id = self.next_id
+        self.ws.send(json.dumps({"id": request_id, "method": method, "params": params or {}}))
+        deadline = time.monotonic() + timeout
+        self.ws.settimeout(0.5)
+        while time.monotonic() < deadline:
+            try:
+                raw = self.ws.recv()
+            except websocket.WebSocketTimeoutException:
+                continue
+            if not raw:
+                continue
+            message = json.loads(raw)
+            if message.get("id") == request_id:
+                if "error" in message:
+                    raise RuntimeError(f"{method} failed: {message['error']}")
+                return message.get("result", {})
+            self.events.append(message)
+        raise TimeoutError(f"CDP command timed out: {method}")
+
+    def evaluate(self, expression: str, context_id: int | None = None) -> object:
+        params = {
+            "expression": expression,
+            "returnByValue": True,
+            "awaitPromise": True,
+        }
+        if context_id is not None:
+            params["contextId"] = context_id
+        result = self.call("Runtime.evaluate", params)
+        if "exceptionDetails" in result:
+            details = result["exceptionDetails"]
+            raise RuntimeError(
+                f"JavaScript exception: {details.get('text')} "
+                f"{details.get('exception', {}).get('description', '')}".strip()
+            )
+        return result.get("result", {}).get("value")
+
+
+def wait_for(
+    cdp: CDP,
+    expression: str,
+    predicate=lambda value: bool(value),
+    timeout: int = 30,
+    description: str = "",
+    context_id: int | None = None,
+):
+    deadline = time.monotonic() + timeout
+    last_value = None
+    last_error = None
+    while time.monotonic() < deadline:
+        try:
+            last_value = cdp.evaluate(expression, context_id=context_id)
+            if predicate(last_value):
+                return last_value
+        except Exception as error:  # noqa: BLE001 - context resets during navigation
+            last_error = error
+        time.sleep(0.25)
+    raise AssertionError(
+        f"Timed out waiting for {description or expression}; "
+        f"last value={last_value!r}, last error={last_error!r}"
+    )
+
+
+def navigate(cdp: CDP, url: str, title_contains: str, timeout: int = 30) -> None:
+    try:
+        cdp.evaluate(f"location.href = {json.dumps(url)};")
+    except Exception:  # noqa: BLE001 - navigation often destroys the execution context
+        pass
+    wait_for(
+        cdp,
+        "document.readyState === 'complete' && location.href === "
+        + json.dumps(url)
+        + " ? document.title : ''",
+        predicate=lambda value: title_contains in str(value),
+        timeout=timeout,
+        description=f"navigation to {url} ({title_contains})",
+    )
+
+
+def local_websocket_url(websocket_url: str, local_port: int) -> str:
+    parsed = urllib.parse.urlparse(websocket_url)
+    url = f"ws://127.0.0.1:{local_port}{parsed.path}"
+    if parsed.query:
+        url += f"?{parsed.query}"
+    return url
+
+
+def child_frames(tree: dict) -> list[dict]:
+    frames: list[dict] = []
+    stack = [tree.get("frameTree", tree)]
+    while stack:
+        node = stack.pop()
+        frame = node.get("frame")
+        if frame:
+            frames.append(frame)
+        stack.extend(node.get("childFrames", []))
+    return frames
+
+
+def main() -> int:
+    if len(sys.argv) > 1:
+        print(f"APK under test: {os.path.basename(sys.argv[1])}")
+    wait_for_boot()
+    launch_app()
+
+    endpoint = DevToolsEndpoint()
+    cdp = None
+    try:
+        target = endpoint.target_for()
+        target_url = target.get("url", "")
+        if "file:///android_asset/index.html" not in target_url:
+            raise AssertionError(f"unexpected initial WebView target: {target_url}")
+        cdp = CDP(local_websocket_url(target["webSocketDebuggerUrl"], target["_localPort"]))
+        cdp.call("Runtime.enable")
+        cdp.call("Page.enable")
+
+        # 1. Bundled observatory root and Android bridge.
+        wait_for(cdp, "document.readyState === 'complete' && document.title.length > 0",
+                 description="root page load")
+        specs_raw = cdp.evaluate("window.AndroidPocketBridge.getDeviceSpecs()")
+        specs = json.loads(specs_raw)
+        assert str(specs.get("platform", "")).startswith("Android Native APK v"), specs
+        assert int(specs.get("sdk", 0)) >= 24, specs
+        probe = json.loads(cdp.evaluate("window.AndroidPocketBridge.runNativeDemoProbe()"))
+        assert probe.get("demo_only") is True and probe.get("certified") is False, probe
+        root_title = cdp.evaluate("document.title")
+        print(f"root WebView OK: {root_title!r}; bridge SDK {specs['sdk']}")
+
+        # 2. Academy: seven lessons, check completion, export/import in WebView.
+        navigate(cdp, "file:///android_asset/academy/index.html", "Neuralese Academy")
+        wait_for(
+            cdp,
+            "document.querySelectorAll('#academy-nav a').length === 7 "
+            "&& document.querySelector('[data-lesson-title]')?.textContent === 'Trạng thái vectơ'",
+            description="seven Academy lessons and initial lesson",
+        )
+        cdp.evaluate(
+            """(() => {
+              const input = document.getElementById('vector-x');
+              input.value = '4';
+              input.dispatchEvent(new Event('input', { bubbles: true }));
+              return true;
+            })()"""
+        )
+        wait_for(
+            cdp,
+            "document.getElementById('academy-progress')?.textContent.includes('1 / 7')",
+            description="first Academy check completion",
+        )
+        cdp.evaluate("document.getElementById('academy-export').click()")
+        exported = wait_for(
+            cdp,
+            "document.getElementById('academy-transfer-json')?.value || ''",
+            predicate=lambda value: "neuralese-academy-progress" in str(value)
+            and "vectors" in str(value),
+            description="progress JSON export in WebView",
+        )
+        parsed_export = json.loads(exported)
+        assert "vectors" in parsed_export["progress"]["completedLessons"], parsed_export
+        cdp.evaluate("document.getElementById('academy-close-transfer').click()")
+        cdp.evaluate("document.getElementById('academy-reset').click()")
+        wait_for(
+            cdp,
+            "document.getElementById('academy-progress')?.textContent.includes('0 / 7')",
+            description="Academy reset",
+        )
+        cdp.evaluate("document.getElementById('academy-import').click()")
+        cdp.evaluate(
+            "(() => { const area = document.getElementById('academy-transfer-json'); "
+            f"area.value = {json.dumps(exported)}; "
+            "document.getElementById('academy-apply-import').click(); return true; })()"
+        )
+        wait_for(
+            cdp,
+            "document.getElementById('academy-progress')?.textContent.includes('1 / 7') "
+            "&& (localStorage.getItem('neuralese.academy.progress.v1') || '').includes('vectors')",
+            description="progress JSON import in WebView",
+        )
+        print("Academy WebView OK: 7 lessons, check progress, export/import")
+
+        # 3. Full C01-C56 Claim Explorer in the WebView.
+        navigate(cdp, "file:///android_asset/academy/reference.html", "Thuật ngữ")
+        wait_for(
+            cdp,
+            "document.querySelectorAll('#reference-claims .claim-card').length",
+            predicate=lambda value: value == 56,
+            description="56 Claim Explorer cards",
+        )
+        cdp.evaluate(
+            """(() => {
+              const input = document.getElementById('reference-search');
+              input.value = 'C56';
+              input.dispatchEvent(new Event('input', { bubbles: true }));
+              return true;
+            })()"""
+        )
+        wait_for(
+            cdp,
+            "document.querySelectorAll('#reference-claims .claim-card').length === 1 "
+            "&& document.querySelector('#reference-claims .claim-card')?.dataset.claimId === 'C56'",
+            description="Claim Explorer search filter",
+        )
+        print("Claim Explorer WebView OK: 56 cards, C56 search")
+
+        # 4. Appendix renders offline.
+        navigate(cdp, "file:///android_asset/academy/appendix.html", "Advanced appendix")
+        wait_for(
+            cdp,
+            "document.getElementById('appendix-remaining')?.textContent || ''",
+            predicate=lambda value: str(value).strip() == "13",
+            description="appendix initial remaining layers",
+        )
+
+        # 5. Lab page and its bundled root iframe.
+        navigate(cdp, "file:///android_asset/academy/lab.html", "Explore the lab")
+        wait_for(
+            cdp,
+            "document.getElementById('lab-frame')?.getAttribute('src') || ''",
+            predicate=lambda value: value == "../index.html",
+            description="lab iframe source",
+        )
+        frame_id = None
+        deadline = time.monotonic() + 30
+        while time.monotonic() < deadline:
+            tree = cdp.call("Page.getFrameTree")
+            for frame in child_frames(tree):
+                frame_url = frame.get("url", "")
+                if frame_url == "file:///android_asset/index.html" or frame_url.endswith(
+                    "/android_asset/index.html"
+                ):
+                    frame_id = frame.get("id")
+                    break
+            if frame_id:
+                break
+            time.sleep(0.25)
+        assert frame_id, "lab iframe did not load /assets/index.html"
+        try:
+            world = cdp.call(
+                "Page.createIsolatedWorld",
+                {"frameId": frame_id, "worldName": "pocket-lab-smoke"},
+            )
+            context_id = world["executionContextId"]
+            iframe_title = wait_for(
+                cdp,
+                "document.readyState === 'complete' ? document.title : ''",
+                predicate=lambda value: bool(str(value).strip()),
+                timeout=15,
+                description="lab iframe document title",
+                context_id=context_id,
+            )
+            print(f"lab WebView OK: iframe title {iframe_title!r}")
+        except Exception as error:  # noqa: BLE001 - frame URL check already passed
+            print(f"lab WebView iframe loaded; isolated-world title unavailable: {error}")
+
+        print(
+            "android WebView smoke OK: signed APK launch, bridge, Academy, "
+            "Claim Explorer, appendix, lab iframe"
+        )
+        return 0
+    finally:
+        if cdp is not None:
+            cdp.close()
+        endpoint.close()
+
+
+if __name__ == "__main__":
+    try:
+        raise SystemExit(main())
+    except Exception as exc:  # noqa: BLE001
+        print(f"android WebView smoke FAILED: {exc}", file=sys.stderr)
+        raise SystemExit(1)

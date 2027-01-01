@@ -23,6 +23,11 @@ const requiredAssets = [
   "experiments.mjs",
   "styles.css",
   "lab.html",
+  "appendix.html",
+  "appendix.mjs",
+  "reference.html",
+  "reference.mjs",
+  "claims-data.mjs",
 ];
 
 function sha256(file) {
@@ -88,6 +93,15 @@ for (const file of mirrorTextFiles) {
   }
   assert.doesNotMatch(text, /(?:src|href)=["'](?:file:|\/data\/|\/Users\/|[A-Za-z]:[\\/])/i, `absolute local path in ${path.relative(mirrorDir, file)}`);
 }
+
+const claimsData = fs.readFileSync(path.join(mirrorDir, "claims-data.mjs"), "utf8");
+assert.match(claimsData, /"id": "C01"/, "Academy mirror claims data must start at C01");
+assert.match(claimsData, /"id": "C56"/, "Academy mirror claims data must include C56");
+assert.match(
+  fs.readFileSync(path.join(mirrorDir, "reference.mjs"), "utf8"),
+  /from '\.\/claims-data\.mjs'/,
+  "Academy mirror reference page must load local claims data",
+);
 
 const labHtml = fs.readFileSync(path.join(mirrorDir, "lab.html"), "utf8");
 assert.match(labHtml, /<iframe\b[^>]*\bsrc=["']\.\.\/index\.html["']/i, "lab iframe must use the relative ../index.html path");

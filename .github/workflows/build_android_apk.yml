@@ -21,6 +21,9 @@ permissions:
 jobs:
   build-apk:
     runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.apk_version.outputs.version }}
+      apk_name: ${{ steps.apk_version.outputs.apk_name }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
@@ -123,3 +126,47 @@ jobs:
             exit 1
           fi
           gh release upload "$TAG" "$APK_NAME"
+
+  webview-smoke:
+    name: Android emulator WebView smoke
+    needs: build-apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: Neuralese_Pocket_Lab_v${{ needs.build-apk.outputs.version }}_APK
+          path: ${{ runner.temp }}/apk
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+
+      - name: Install WebSocket CDP client
+        run: python -m pip install --disable-pip-version-check websocket-client==1.8.0
+
+      - name: Enable KVM for hardware-accelerated emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Install signed APK and drive real WebView over adb
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_5
+          cores: 2
+          disable-animations: true
+          emulator-options: -no-snapshot -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -camera-back none
+          script: |
+            set -eu
+            APK=$(find "$RUNNER_TEMP/apk" -name '*.apk' -print -quit)
+            test -n "$APK"
+            adb install -r "$APK"
+            python3 tests/android_webview_smoke.py "$APK"

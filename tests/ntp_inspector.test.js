@@ -78,6 +78,14 @@ assert.match(activity, /parseLocalOllamaEndpoint/);
 assert.match(activity, /only_loopback_or_private_http_targets_allowed/);
 assert.match(activity, /allowUniversalAccessFromFileURLs = false/);
 assert.match(activity, /instanceFollowRedirects = false/);
+assert.match(
+  activity,
+  /if \(debuggable \|\| intent\.getBooleanExtra\("webview_debug", false\)\)/,
+  "WebView DevTools must be opt-in via debug build or adb extra",
+);
+assert.match(activity, /WebView\.setWebContentsDebuggingEnabled\(true\)/);
+assert.match(activity, /override fun onShowFileChooser\(/, "WebView must support Academy JSON file import");
+assert.match(activity, /onActivityResult\(/, "WebView file chooser result must be delivered");
 for (const [label, html] of [
   ["docs/index.html", docsHtml],
   ["app/src/main/assets/index.html", appHtml],
@@ -93,5 +101,14 @@ assert.doesNotMatch(workflow, /Neuralese_Pocket_Lab_v4\.0\.0\.apk/, "workflow mu
 assert.doesNotMatch(workflow, /neuralese2026/, "workflow must not embed a default signing password");
 assert.match(workflow, /steps\.apk_version\.outputs\.apk_name/);
 assert.match(workflow, /Release tag \$TAG does not match app version/);
+assert.match(workflow, /webview-smoke:/, "workflow must run the Android emulator WebView smoke");
+assert.match(workflow, /reactivecircus\/android-emulator-runner@[0-9a-f]{40}/);
+assert.match(workflow, /tests\/android_webview_smoke\.py/);
+const webviewSmoke = fs.readFileSync(
+  path.join(root, "tests", "android_webview_smoke.py"),
+  "utf8",
+);
+assert.match(webviewSmoke, /--ez",\s*"webview_debug",\s*"true"/);
+assert.match(webviewSmoke, /document\.querySelectorAll\('#reference-claims \.claim-card'\)\.length/);
 
 console.log("ntp_inspector: 15/15 crypto vectors + Android hardening + claim scope OK");
