@@ -540,12 +540,20 @@ def main() -> int:
                 root = ET.fromstring(xml)
             except ET.ParseError:
                 return None
+            parents = {child: parent for parent in root.iter() for child in parent}
             for node in root.iter("node"):
                 for attr in ("text", "content-desc"):
                     if needle in node.attrib.get(attr, ""):
+                        target = node
+                        ancestor = parents.get(node)
+                        while ancestor is not None:
+                            if ancestor.attrib.get("clickable") == "true":
+                                target = ancestor
+                                break
+                            ancestor = parents.get(ancestor)
                         match = re.match(
                             r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]",
-                            node.attrib.get("bounds", ""),
+                            target.attrib.get("bounds", ""),
                         )
                         if match:
                             x1, y1, x2, y2 = map(int, match.groups())
@@ -600,11 +608,24 @@ def main() -> int:
         if not point:
             xml_snippet = adb("shell", "cat", "/sdcard/window.xml", check=False)[:6000]
             raise AssertionError(f"pushed file not visible in Android document picker: {xml_snippet}")
-        adb("shell", "input", "tap", str(point[0]), str(point[1]))
-        wait_resumed(
-            lambda line: PACKAGE in line,
-            "return to Pocket Lab after selecting file",
-        )
+        returned = False
+        for _ in range(4):
+            point = document_picker_point("neuralese-smoke-progress")
+            if point:
+                adb("shell", "input", "tap", str(point[0]), str(point[1]))
+                try:
+                    wait_resumed(
+                        lambda line: PACKAGE in line,
+                        "return to Pocket Lab after selecting file",
+                        timeout=8,
+                    )
+                    returned = True
+                    break
+                except AssertionError:
+                    pass
+            time.sleep(0.5)
+        if not returned:
+            raise AssertionError("native document picker did not return after selecting file")
         wait_for(
             cdp,
             "document.getElementById('academy-transfer-json')?.value || ''",
