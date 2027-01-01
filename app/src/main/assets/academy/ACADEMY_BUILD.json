@@ -1,5 +1,5 @@
 {
-  "sourceCommit": "18f00e8daead18eda636d67674e7597b6e854635",
+  "sourceCommit": "6bbedcc88ce3c81cb4381a93266caa971b54e0c7",
   "source": "academy/",
   "files": [
     {
@@ -29,8 +29,8 @@
     },
     {
       "path": "content.mjs",
-      "size": 21530,
-      "sha256": "80f1a807815434af33f95a3042488e2799cd52d9d93acbf888054c538f5f27d5"
+      "size": 21532,
+      "sha256": "0716e7a30018d1f38937dd5973b4386304e1b3cf89c75c096f4091d4a799c575"
     },
     {
       "path": "experiments.mjs",
