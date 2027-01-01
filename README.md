@@ -26,4 +26,4 @@
 - Cleartext HTTP is enabled only for local/offline Ollama and LAN proxy use. The native Ollama bridge rejects non-`http` schemes, credentials, redirects, and any target outside loopback/private IPv4 or local IPv6 addresses; WebView navigation is restricted to bundled `file:///android_asset/` content.
 
 ## Download & Install on Android
-Download **[`Neuralese_Pocket_Lab_v4.0.4.apk`](https://github.com/song-nguyet/neuralese-pocket-lab/releases/download/v4.0.5/Neuralese_Pocket_Lab_v4.0.5.apk)** from [Release `v4.0.4`](https://github.com/song-nguyet/neuralese-pocket-lab/releases/tag/v4.0.4).
+Download **[`Neuralese_Pocket_Lab_v4.0.5.apk`](https://github.com/song-nguyet/neuralese-pocket-lab/releases/download/v4.0.5/Neuralese_Pocket_Lab_v4.0.5.apk)** from [Release `v4.0.5`](https://github.com/song-nguyet/neuralese-pocket-lab/releases/tag/v4.0.5).
