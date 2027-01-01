@@ -1,31 +1,41 @@
 {
-  "sourceCommit": "f4b591d1868c4baa7fe2781abd67675f74f4fc01",
+  "sourceCommit": "c49a1d6ee11837c89d4970834256bbd3399ca53d",
   "source": "academy/",
   "files": [
     {
       "path": "README.md",
-      "size": 3705,
-      "sha256": "65d3efd5502608ab8b756ee8bc16c46aabe1b58e25cd5acdb00976006c4f56cf"
+      "size": 4414,
+      "sha256": "b3d0ce37814d7e2902760583394a31df18b2ca36d8f5145ad7a3193e93b65384"
     },
     {
       "path": "app.mjs",
-      "size": 37007,
-      "sha256": "7851ae0776eafbcee5332ac5e8addc452ae5478df92be37a6ab5eeba30a6e053"
+      "size": 42679,
+      "sha256": "8efcaec5da22dab903e0f4f2da8ec35250f8704de092bd8e0d7edab867f653b1"
+    },
+    {
+      "path": "appendix.html",
+      "size": 3561,
+      "sha256": "e2f5a961cc9fc05377617497349bf685e73f9d2cadc252d0dfe381b599d65a99"
+    },
+    {
+      "path": "appendix.mjs",
+      "size": 4717,
+      "sha256": "bb017aabe60b816e731779be7cddde8e2372d38b51a456dcc498a77a29dd7a49"
     },
     {
       "path": "content.mjs",
-      "size": 15694,
-      "sha256": "885d82752a7dc974b750e89dbe0dd339ba3fe760b08d51685cf95589bf15ce43"
+      "size": 21526,
+      "sha256": "eed40d495e33cb2d9f8fd6de943c5c1259456484352393f1d01d0a4d16367252"
     },
     {
       "path": "experiments.mjs",
-      "size": 5182,
-      "sha256": "83cf6ead59cb3dde50fdbabf528fbf242d4879e36e7d084c1dca567523b5813c"
+      "size": 7427,
+      "sha256": "fd65ed41e4754270075cb995a304f83a2160839b100c4e0ebfe91c8e6f020a76"
     },
     {
       "path": "index.html",
-      "size": 7164,
-      "sha256": "4cc8633f1df218ca84726e80cb3065cd4f50d934ce219dc6e527d930d58822ea"
+      "size": 7488,
+      "sha256": "74a4b113cf4a006bca38e955bbe9fd47caf2a8968bb5f1f8ef44f88f31f19ddb"
     },
     {
       "path": "lab.html",
@@ -36,6 +46,16 @@
       "path": "manifest.webmanifest",
       "size": 482,
       "sha256": "ad3c2fa451cec4237c5a1f92c7ae7dacb349bed0d340cef75e924b9b74d5eaaa"
+    },
+    {
+      "path": "reference.html",
+      "size": 3233,
+      "sha256": "2aae2abc6e5eb5cf5406b7011b10b522065e5862c32f1d5908798eb15ca17dd2"
+    },
+    {
+      "path": "reference.mjs",
+      "size": 11854,
+      "sha256": "d52138f1be56e3cd5bf2d85aa0bb584692439ceffe7e6360c9e647f3d33b3eca"
     },
     {
       "path": "runtime.mjs",
