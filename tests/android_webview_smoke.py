@@ -6,7 +6,7 @@ opt-in `webview_debug` boolean extra, forwards the WebView DevTools socket over
 adb, and drives the real WebView through the Chrome DevTools Protocol.
 
 This checks what static archive inspection cannot:
-  * the release APK launches and its WebView loads file:///android_asset pages;
+  * the release APK launches and its WebView loads bundled appassets pages;
   * the AndroidPocketBridge JavaScript interface works;
   * all seven Academy lessons mount, progress completes, export/import works;
   * the C01-C56 Claim Explorer renders 56 ledger cards and filters by search;
@@ -122,7 +122,7 @@ class DevToolsEndpoint:
                     if pages:
                         pages.sort(
                             key=lambda item: not str(item.get("url", "")).startswith(
-                                "file:///android_asset/"
+                                "https://appassets.androidplatform.net/assets/"
                             )
                         )
                         target = pages[0]
@@ -262,7 +262,7 @@ def main() -> int:
     try:
         target = endpoint.target_for()
         target_url = target.get("url", "")
-        if "file:///android_asset/index.html" not in target_url:
+        if "https://appassets.androidplatform.net/assets/index.html" not in target_url:
             raise AssertionError(f"unexpected initial WebView target: {target_url}")
         cdp = CDP(local_websocket_url(target["webSocketDebuggerUrl"], target["_localPort"]))
         cdp.call("Runtime.enable")
@@ -281,7 +281,7 @@ def main() -> int:
         print(f"root WebView OK: {root_title!r}; bridge SDK {specs['sdk']}")
 
         # 2. Academy: seven lessons, check completion, export/import in WebView.
-        navigate(cdp, "file:///android_asset/academy/index.html", "Neuralese Academy")
+        navigate(cdp, "https://appassets.androidplatform.net/assets/academy/index.html", "Neuralese Academy")
         wait_for(
             cdp,
             "document.querySelectorAll('#academy-nav a').length === 7 "
@@ -333,7 +333,7 @@ def main() -> int:
         print("Academy WebView OK: 7 lessons, check progress, export/import")
 
         # 3. Full C01-C56 Claim Explorer in the WebView.
-        navigate(cdp, "file:///android_asset/academy/reference.html", "Thuật ngữ")
+        navigate(cdp, "https://appassets.androidplatform.net/assets/academy/reference.html", "Thuật ngữ")
         wait_for(
             cdp,
             "document.querySelectorAll('#reference-claims .claim-card').length",
@@ -357,7 +357,7 @@ def main() -> int:
         print("Claim Explorer WebView OK: 56 cards, C56 search")
 
         # 4. Appendix renders offline.
-        navigate(cdp, "file:///android_asset/academy/appendix.html", "Advanced appendix")
+        navigate(cdp, "https://appassets.androidplatform.net/assets/academy/appendix.html", "Advanced appendix")
         wait_for(
             cdp,
             "document.getElementById('appendix-remaining')?.textContent || ''",
@@ -366,7 +366,7 @@ def main() -> int:
         )
 
         # 5. Lab page and its bundled root iframe.
-        navigate(cdp, "file:///android_asset/academy/lab.html", "Explore the lab")
+        navigate(cdp, "https://appassets.androidplatform.net/assets/academy/lab.html", "Explore the lab")
         wait_for(
             cdp,
             "document.getElementById('lab-frame')?.getAttribute('src') || ''",
@@ -379,8 +379,8 @@ def main() -> int:
             tree = cdp.call("Page.getFrameTree")
             for frame in child_frames(tree):
                 frame_url = frame.get("url", "")
-                if frame_url == "file:///android_asset/index.html" or frame_url.endswith(
-                    "/android_asset/index.html"
+                if frame_url == "https://appassets.androidplatform.net/assets/index.html" or frame_url.endswith(
+                    "/assets/index.html"
                 ):
                     frame_id = frame.get("id")
                     break

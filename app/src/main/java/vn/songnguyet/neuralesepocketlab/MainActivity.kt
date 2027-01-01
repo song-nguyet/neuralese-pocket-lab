@@ -14,10 +14,12 @@ import android.webkit.JavascriptInterface
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import java.io.BufferedReader
+import java.io.ByteArrayInputStream
 import java.io.InputStreamReader
 import java.net.HttpURLConnection
 import java.net.InetAddress
@@ -29,6 +31,12 @@ import kotlin.math.ln
 import kotlin.math.sqrt
 
 class MainActivity : Activity() {
+
+    companion object {
+        private const val ASSET_HOST = "appassets.androidplatform.net"
+        private const val ASSET_PREFIX = "/assets/"
+        private const val START_URL = "https://$ASSET_HOST${ASSET_PREFIX}index.html"
+    }
 
     private lateinit var webView: WebView
     private var fileChooserCallback: ValueCallback<Array<Uri>>? = null
@@ -67,7 +75,34 @@ class MainActivity : Activity() {
 
         webView.webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
-                return request?.url?.toString()?.startsWith("file:///android_asset/") != true
+                val url = request?.url ?: return true
+                return url.host != ASSET_HOST || url.path?.startsWith(ASSET_PREFIX) != true
+            }
+
+            override fun shouldInterceptRequest(view: WebView?, request: WebResourceRequest?): WebResourceResponse? {
+                val url = request?.url ?: return null
+                if (url.host != ASSET_HOST) return null
+                val path = url.path ?: return notFound()
+                if (!path.startsWith(ASSET_PREFIX)) return notFound()
+                val relative = path.removePrefix(ASSET_PREFIX)
+                if (relative.isEmpty() || relative.contains("..") || relative.startsWith("/")) {
+                    return notFound()
+                }
+                return try {
+                    val stream = assets.open(relative)
+                    val mime = assetMimeType(relative)
+                    val encoding = if (
+                        mime.startsWith("text/") ||
+                        mime == "text/javascript" ||
+                        mime == "application/javascript" ||
+                        mime == "application/json" ||
+                        mime == "application/manifest+json" ||
+                        mime == "image/svg+xml"
+                    ) "utf-8" else null
+                    WebResourceResponse(mime, encoding, stream)
+                } catch (_: Exception) {
+                    notFound()
+                }
             }
         }
         webView.webChromeClient = object : WebChromeClient() {
@@ -102,7 +137,30 @@ class MainActivity : Activity() {
         webView.addJavascriptInterface(PocketNativeBridge(), "AndroidPocketBridge")
 
         setContentView(webView)
-        webView.loadUrl("file:///android_asset/index.html")
+        webView.loadUrl(START_URL)
+    }
+
+    private fun notFound(): WebResourceResponse {
+        return WebResourceResponse(
+            "text/plain",
+            "utf-8",
+            404,
+            "Not Found",
+            emptyMap(),
+            ByteArrayInputStream(ByteArray(0))
+        )
+    }
+
+    private fun assetMimeType(path: String): String = when {
+        path.endsWith(".html", ignoreCase = true) -> "text/html"
+        path.endsWith(".mjs", ignoreCase = true) || path.endsWith(".js", ignoreCase = true) -> "text/javascript"
+        path.endsWith(".css", ignoreCase = true) -> "text/css"
+        path.endsWith(".json", ignoreCase = true) -> "application/json"
+        path.endsWith(".webmanifest", ignoreCase = true) -> "application/manifest+json"
+        path.endsWith(".svg", ignoreCase = true) -> "image/svg+xml"
+        path.endsWith(".png", ignoreCase = true) -> "image/png"
+        path.endsWith(".wasm", ignoreCase = true) -> "application/wasm"
+        else -> "application/octet-stream"
     }
 
     @Deprecated("Activity result API is not needed for this single file chooser request")

@@ -78,6 +78,10 @@ assert.match(activity, /parseLocalOllamaEndpoint/);
 assert.match(activity, /only_loopback_or_private_http_targets_allowed/);
 assert.match(activity, /allowUniversalAccessFromFileURLs = false/);
 assert.match(activity, /instanceFollowRedirects = false/);
+assert.match(activity, /appassets\.androidplatform\.net/, "bundled assets must use the virtual HTTPS asset host");
+assert.match(activity, /shouldInterceptRequest\(/, "virtual asset host must serve bundled assets");
+assert.match(activity, /text\/javascript/, "Academy ES modules must be served with a JavaScript MIME type");
+assert.doesNotMatch(activity, /loadUrl\("file:\/\/\/android_asset\/index\.html"\)/);
 assert.match(
   activity,
   /if \(debuggable \|\| intent\.getBooleanExtra\("webview_debug", false\)\)/,
