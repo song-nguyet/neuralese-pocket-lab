@@ -157,4 +157,16 @@ theorem x25519_bob_public :
       0x4f2b886f147efcad4d67785bc843833f3735e4ecc2615bd3b4c17d7b7ddb9ede := by
   decide +kernel
 
+theorem vecV02_length : vecV02.length = 76 := by decide +kernel
+theorem vecV03_length : vecV03.length = 76 := by decide +kernel
+theorem vecV04_length : vecV04.length = 76 := by decide +kernel
+
+theorem clampScalar_length (s : List Nat) : (clampScalar s).length = 32 := by
+  simp [clampScalar]
+
+theorem cswap_involutive (sw : Bool) (a b : Nat) :
+    let p := cswap sw a b
+    cswap sw p.1 p.2 = (a, b) := by
+  cases sw <;> simp [cswap]
+
 end Neuralese.PocketLab
