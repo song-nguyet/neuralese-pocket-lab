@@ -1,5 +1,5 @@
 {
-  "sourceCommit": "2d88010174f7527798057408334381e1677b93ef",
+  "sourceCommit": "f4b591d1868c4baa7fe2781abd67675f74f4fc01",
   "source": "academy/",
   "files": [
     {
@@ -9,8 +9,8 @@
     },
     {
       "path": "app.mjs",
-      "size": 36669,
-      "sha256": "d5f4b32707dec0fb4fa41c3c80678c7fa0333200c958a67c317364ed0202b5ad"
+      "size": 37007,
+      "sha256": "7851ae0776eafbcee5332ac5e8addc452ae5478df92be37a6ab5eeba30a6e053"
     },
     {
       "path": "content.mjs",
@@ -24,13 +24,18 @@
     },
     {
       "path": "index.html",
-      "size": 7050,
-      "sha256": "8b0025586355cb3500d0d0dacfec269ff0a97ccc83f0423956cef0dd5487c0d0"
+      "size": 7164,
+      "sha256": "4cc8633f1df218ca84726e80cb3065cd4f50d934ce219dc6e527d930d58822ea"
     },
     {
       "path": "lab.html",
-      "size": 10926,
-      "sha256": "01f45ff61d035bc4067cce0fe810710db9bb6ef92eeeb019871603c47ed0724a"
+      "size": 11040,
+      "sha256": "2a8ec93cf492c5a4c245a7d21b6807be906b61c6397fb7561cb2b26b4c7a4cf3"
+    },
+    {
+      "path": "manifest.webmanifest",
+      "size": 482,
+      "sha256": "ad3c2fa451cec4237c5a1f92c7ae7dacb349bed0d340cef75e924b9b74d5eaaa"
     },
     {
       "path": "runtime.mjs",
