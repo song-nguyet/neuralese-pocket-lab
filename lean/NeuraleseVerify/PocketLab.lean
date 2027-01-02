@@ -181,4 +181,22 @@ theorem maskUB_length (u : List Nat) : (maskUB u).length = 32 := by
 theorem cswap_false (a b : Nat) : cswap false a b = (a, b) := rfl
 theorem cswap_true (a b : Nat) : cswap true a b = (b, a) := rfl
 
+theorem P25519_pos : 0 < P25519 := by decide +kernel
+
+theorem modP_lt (x : Nat) : modP x < P25519 := by
+  unfold modP
+  exact Nat.mod_lt x (by decide +kernel : 0 < P25519)
+
+theorem addP_lt (a b : Nat) : addP a b < P25519 := by
+  unfold addP
+  exact Nat.mod_lt (a + b) (by decide +kernel : 0 < P25519)
+
+theorem mulP_lt (a b : Nat) : mulP a b < P25519 := by
+  unfold mulP
+  exact Nat.mod_lt (a * b) (by decide +kernel : 0 < P25519)
+
+theorem subP_lt (a b : Nat) : subP a b < P25519 := by
+  unfold subP
+  exact Nat.mod_lt _ (by decide +kernel : 0 < P25519)
+
 end Neuralese.PocketLab
