@@ -27,3 +27,11 @@
 
 ## Download & Install on Android
 Download **[`Neuralese_Pocket_Lab_v4.0.10.apk`](https://github.com/song-nguyet/neuralese-pocket-lab/releases/download/v4.0.10/Neuralese_Pocket_Lab_v4.0.10.apk)** from [Release `v4.0.10`](https://github.com/song-nguyet/neuralese-pocket-lab/releases/tag/v4.0.10).
+
+## JEPA World Model observatory mode
+
+The offline asset bundle includes `jepa_studio.wasm` (compact 32 KB forward-only kernel) and `jepa_studio_data.json`. Mode 9 provides an L2 / TD Energy CEM toggle and SJ-6–SJ-8 telemetry view with no network calls.
+
+```bash
+node tests/jepa_studio.test.js
+```

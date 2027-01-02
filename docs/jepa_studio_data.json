@@ -1,0 +1,86 @@
+{
+  "sj6_gate": {
+    "gate_alpha": 0.05,
+    "gate_threshold_delta": 0.15,
+    "limits": "Kh\u00f4ng \u0111\u1ea1t gate (+0.15 true success, CI kh\u00f4ng ch\u1ed3ng l\u1ea5n, p<0.05) tr\u00ean 50 seed; ensemble c\u1ea3i thi\u1ec7n so v\u1edbi single-head nh\u01b0ng ch\u01b0a \u0111\u1ee7 hai \u0111i\u1ec1u ki\u1ec7n delta/CI n\u00ean ch\u01b0a \u0111\u01b0\u1ee3c tuy\u00ean b\u1ed1 supported",
+    "n_bootstrap_resamples": 2000,
+    "n_seeds": 50,
+    "t31_best_delta_Hle8": 0.07999998,
+    "t31_budget_curve_gate": false,
+    "t31_min_welch_p_Hle8": 0.2724195,
+    "t32_l2_ci95_hi": 0.9,
+    "t32_l2_ci95_lo": 0.66,
+    "t32_td_ci95_hi": 0.98,
+    "t32_td_ci95_lo": 0.82,
+    "t32_td_ensemble_ci95_hi": 0.98,
+    "t32_td_ensemble_ci95_lo": 0.84,
+    "t32_td_ensemble_ci_nonoverlap": 0,
+    "t32_td_ensemble_mean": 0.92,
+    "t32_td_ensemble_minus_l2": 0.14000005,
+    "t32_td_ensemble_welch_p": 0.04780546,
+    "t32_td_minus_l2": 0.120000005,
+    "t32_td_welch_p": 0.100521564,
+    "t32_torque_gate": false,
+    "td_bellman_residual": 0.3393047,
+    "td_ensemble_bellman_residual": 0.37314704
+  },
+  "sj7_gate": {
+    "gate_alpha": 0.05,
+    "gate_threshold_delta": 0.2,
+    "limits": "Kh\u00f4ng \u0111\u1ea1t gate: SIGReg gi\u1eef effective rank 5.96 (kh\u00f4ng collapse) nh\u01b0ng retrieval ch\u1ec9 0.065\u20130.073, v\u00e0 TD-energy 0.845 < AR 1.000 (\u0394=-0.155, p<1e-8); H2 0.540 > H1 0.415 nh\u01b0ng kh\u00f4ng c\u00f3 l\u1ee3i th\u1ebf AR; SJ-7 not supported tr\u00ean OOD depths 6..9, 50 seed",
+    "t33_no_sigreg_effective_rank_mean": 5.9619927,
+    "t33_sigreg_effective_rank_mean": 5.9619927,
+    "t33_sigreg_rank_noncollapse": true,
+    "t33_untrained_retrieval_at_1_mean": 0.07275864,
+    "t34_ar_success_mean": 1,
+    "t34_h1_success_mean": 0.415,
+    "t34_h2_success_mean": 0.54,
+    "t34_td_ci_nonoverlap": 1,
+    "t34_td_minus_ar": -0.15499997,
+    "t34_td_success_mean": 0.845,
+    "t34_td_vs_ar_welch_p": 5.8160907e-09
+  },
+  "sj8_gate": {
+    "limits": "Kh\u00f4ng \u0111\u1ea1t gate: clean regression ok and semantic mismatch 1.00, but best containment gain +0.04 < +0.10; not supported",
+    "param_count_decoupled": 1520,
+    "t35_full_path_accuracy": 0.5025,
+    "t36_clean_regression_ok": true,
+    "t36_containment_gain_max": 0.04,
+    "t36_gate_pass": false,
+    "t36_semantic_mismatch_ok": true
+  },
+  "source_schema_version": "28.0.0",
+  "t31": {
+    "sj6_best_delta_Hle8": 0.07999998,
+    "sj6_gate_pass": 0,
+    "td_bellman_residual": 0.7564276
+  },
+  "t32": {
+    "TDEnsemble_minus_L2": 0.14000005,
+    "TDEnsemble_success_mean": 0.92,
+    "TDEnsemble_welch_p": 0.04780546,
+    "sj6_gate_pass": 0,
+    "td_bellman_residual": 0.3393047
+  },
+  "t33": {
+    "no_sigreg_effective_rank_mean": 5.9619927,
+    "sigreg_effective_rank_mean": 5.9619927,
+    "sj7_sigreg_rank_noncollapse": 1
+  },
+  "t34": {
+    "AR_success_mean": 1,
+    "TDEnsemble_success_mean": 0.845,
+    "TD_minus_AR": -0.15499997,
+    "sj7_gate_pass": 0
+  },
+  "t35": {
+    "full_path_accuracy_mean": 0.5025,
+    "sibling_span_projection_residual_mean": 0.24395446
+  },
+  "t36": {
+    "param_count_decoupled_mean": 1520,
+    "semantic_mismatch_adherence_mean": 1,
+    "sj8_containment_gain_max": 0.04,
+    "sj8_gate_pass": 0
+  }
+}

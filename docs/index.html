@@ -48,7 +48,22 @@
       <button class="btn" id="tb5" onclick="setMode(5)">6. AdS₃/CFT₂ Poincaré</button>
       <button class="btn" id="tb6" onclick="setMode(6)">7. Sừng Kan ∞ &amp; Topos</button>
       <button class="btn" id="tb7" onclick="setMode(7)">8. Universal Cognitive Bus</button>
+      <button class="btn" id="tb8" onclick="setMode(8)">9. JEPA World Model</button>
     </div>
+  </div>
+
+  <div class="card" id="jepa-world">
+    <h2>
+      <span>JEPA WORLD MODEL · KJEPA STYLE (offline WASM)</span>
+      <select id="jepa-cost" style="background:#050914;border:1px solid #24365e;border-radius:7px;color:#eef4ff;padding:5px 8px;font-size:11px;">
+        <option value="l2">L2</option>
+        <option value="td">TD Energy</option>
+      </select>
+      <button class="btn green" id="jepa-run">Run CEM</button>
+    </h2>
+    <canvas id="jepa-canvas" width="300" height="180"></canvas>
+    <pre id="jepa-out">JEPA WASM ready</pre>
+    <div id="jepa-telemetry"></div>
   </div>
 
   <div class="card">
@@ -118,6 +133,7 @@
   </div>
 
 <script src="ntp_inspector.js"></script>
+<script src="jepa_studio.js"></script>
 <script>
 const TUNED_LENS_DATA = [
   { l: 0,  rk: 16.82, tk: 5.15, ra: 0.9,  ta: 37.5, raw: "Âł (72.4%), the (14.4%), a (11.0%)",   tuned: "the (32.2%), Ċ (28.1%), a (3.6%)" },
@@ -301,7 +317,7 @@ function proj(x, y, z, w, h, sc) {
 
 function setMode(m) {
   mode = m;
-  for (let i = 0; i < 8; i++) document.getElementById('tb'+i).className = (i === m) ? 'btn active' : 'btn';
+  for (let i = 0; i < 9; i++) document.getElementById('tb'+i).className = (i === m) ? 'btn active' : 'btn';
   updLog();
 }
 function toggleShield() {
@@ -320,7 +336,8 @@ function updLog() {
     "5. Trường Chuẩn SO(3) Yang-Mills & RG: Bất biến chuẩn 0.0, san phẳng xoáy >99.99% & lọc UV 99.9921%.",
     "6. AdS₃/CFT₂ Poincaré & MERA: Bất biến PSU(1,1) 1e-15, Strong Subadditivity +0.611 & Nén 16× MERA (<1e-15).",
     "7. Topos Grothendieck Ω & Sừng Kan ∞-Groupoid: 729/729 bộ ba Heyting (0 lỗi), Lawvere-Tierney ¬¬ & lấp sừng Λ³₁ (8.38e-16).",
-    "8. Universal Cognitive Bus (3-LLM Multi-Slot + NTP/2): K=3 khe GPT-2+Qwen2.5→30L SmolLM2 (68.75% Top-5), bất biến Casimir 2.7e-16."
+    "8. Universal Cognitive Bus (3-LLM Multi-Slot + NTP/2): K=3 khe GPT-2+Qwen2.5→30L SmolLM2 (68.75% Top-5), bất biến Casimir 2.7e-16.",
+    "9. JEPA World Model (offline WASM): L2 / TD Energy CEM toggle + SJ-6–SJ-8 telemetry; KJEPA-style synthetic observatory."
   ];
   document.getElementById('log3d').textContent = desc[mode] + "\nTrạng thái Khiên: " + (shield ? "ĐÃ KÍCH HOẠT ✓" : "TẮT (ĐANG MÔ PHỎNG TẤN CÔNG) ✕");
 }
